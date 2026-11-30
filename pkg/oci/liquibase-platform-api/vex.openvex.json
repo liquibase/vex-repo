@@ -1,94 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-dddd112a8fdbbc35fc0bc5e6e4c951a976201969d71163feb68519ce94f9f092",
+  "@id": "merged-vex-50afd5506741a43292a98d417cff7ff3def7384f15adf1211bd2d446e7469255",
   "author": "Liquibase New Technologies Team",
-  "timestamp": "2026-11-26T15:55:38.683123268Z",
+  "timestamp": "2026-11-30T17:40:07.622315975Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
-        "name": "CVE-2023-54404",
-        "aliases": [
-          "GHSA-mrhx-c7xc-m3w5"
-        ]
-      },
-      "timestamp": "2026-11-26T15:55:38.51816665Z",
-      "products": [
-        {
-          "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
-          "subcomponents": [
-            {
-              "@id": "pkg:npm/zod"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/liquibase-platform-web?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-web",
-          "subcomponents": [
-            {
-              "@id": "pkg:npm/zod"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/liquibase-platform-migrate?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-migrate",
-          "subcomponents": [
-            {
-              "@id": "pkg:npm/zod"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/liquibase-platform-llt?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-llt",
-          "subcomponents": [
-            {
-              "@id": "pkg:npm/zod"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/liquibase-platform-api?repository_url=registry.liquibase.com%2Fliquibase-platform-api",
-          "subcomponents": [
-            {
-              "@id": "pkg:npm/zod"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/liquibase-platform-web?repository_url=registry.liquibase.com%2Fliquibase-platform-web",
-          "subcomponents": [
-            {
-              "@id": "pkg:npm/zod"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/liquibase-platform-migrate?repository_url=registry.liquibase.com%2Fliquibase-platform-migrate",
-          "subcomponents": [
-            {
-              "@id": "pkg:npm/zod"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/liquibase-platform-llt?repository_url=registry.liquibase.com%2Fliquibase-platform-llt",
-          "subcomponents": [
-            {
-              "@id": "pkg:npm/zod"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "status_notes": "Zod schema-validation library through 4.6.5 contains an uncontrolled resource consumption vulnerability that allows attackers to exhaust memory by submitting a large array to an application using an array schema without a length constraint. The handleArrayResult parse logic in $ZodArray accumulates every validation issue for each failing element with no cap or early termination, causing the process to allocate excessive issue objects and crash due to out-of-memory conditions.",
-      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "Every zod copy in the images carries a patch applied at build time that bounds the issue list during array and record parsing: once an invalid array or record holds 100 validation issues, the remaining elements are not parsed. This covers zod 4.3.6, which validates the api's own request bodies, and zod 4.6.7, which the authentication library validates its endpoints with. The 4.6.6 upstream fix only stops early when a schema declares a maximum length, so 4.6.7 is patched too. Both the api's request validation and the authentication library parse request bodies synchronously, which is the path the patch bounds, so the unbounded issue accumulation the advisory describes cannot happen, whether or not a schema declares a length limit. With the patch, a request carrying one million invalid array or record entries uses tens of megabytes of memory at most instead of over a gigabyte. Valid input is parsed in full."
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2025-60876"
       },
-      "timestamp": "2026-11-26T15:55:37.434527561Z",
+      "timestamp": "2026-11-30T17:40:06.54313858Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -167,7 +88,7 @@
           "GHSA-r4gj-5m52-g5wh"
         ]
       },
-      "timestamp": "2026-11-26T15:55:37.673555362Z",
+      "timestamp": "2026-11-30T17:40:06.750291051Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -246,7 +167,7 @@
           "GHSA-x97p-jq2g-jp4f"
         ]
       },
-      "timestamp": "2026-11-26T15:55:37.698102969Z",
+      "timestamp": "2026-11-30T17:40:06.771315653Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -325,7 +246,7 @@
           "GHSA-6j4f-fj2g-mc7p"
         ]
       },
-      "timestamp": "2026-11-26T15:55:37.722273931Z",
+      "timestamp": "2026-11-30T17:40:06.792074978Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -404,7 +325,7 @@
           "GHSA-qhr7-859c-m2p7"
         ]
       },
-      "timestamp": "2026-11-26T15:55:37.74624608Z",
+      "timestamp": "2026-11-30T17:40:06.812883094Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -483,7 +404,7 @@
           "GHSA-2gc4-cqfq-p2gv"
         ]
       },
-      "timestamp": "2026-11-26T15:55:37.458266101Z",
+      "timestamp": "2026-11-30T17:40:06.563890637Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -561,7 +482,7 @@
           "GHSA-h694-7cp9-m8p3"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.156119059Z",
+      "timestamp": "2026-11-30T17:40:07.169238241Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -637,7 +558,7 @@
       "vulnerability": {
         "name": "CVE-2026-107494"
       },
-      "timestamp": "2026-11-26T15:55:38.614646186Z",
+      "timestamp": "2026-11-30T17:40:07.562555956Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -713,7 +634,7 @@
       "vulnerability": {
         "name": "CVE-2026-107494"
       },
-      "timestamp": "2026-11-26T15:55:38.638667458Z",
+      "timestamp": "2026-11-30T17:40:07.583583759Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -789,7 +710,7 @@
       "vulnerability": {
         "name": "CVE-2026-107494"
       },
-      "timestamp": "2026-11-26T15:55:38.662775852Z",
+      "timestamp": "2026-11-30T17:40:07.604849136Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -865,7 +786,7 @@
       "vulnerability": {
         "name": "CVE-2026-107891"
       },
-      "timestamp": "2026-11-26T15:55:38.44445301Z",
+      "timestamp": "2026-11-30T17:40:07.434117416Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -944,7 +865,7 @@
           "GHSA-f72v-6w45-q472"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.275409787Z",
+      "timestamp": "2026-11-30T17:40:07.281621796Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -1023,7 +944,7 @@
           "GHSA-4qv8-2p9j-2685"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.299012647Z",
+      "timestamp": "2026-11-30T17:40:07.304019645Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -1102,7 +1023,7 @@
           "GHSA-xhq7-xmqj-769h"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.345946019Z",
+      "timestamp": "2026-11-30T17:40:07.348799618Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -1181,7 +1102,7 @@
           "GHSA-wjr9-j795-jxcr"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.371008591Z",
+      "timestamp": "2026-11-30T17:40:07.369722298Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -1260,7 +1181,7 @@
           "GHSA-w74x-v6f9-j3xg"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.394677913Z",
+      "timestamp": "2026-11-30T17:40:07.391675662Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -1339,7 +1260,7 @@
           "GHSA-333x-w4r6-6crp"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.419120775Z",
+      "timestamp": "2026-11-30T17:40:07.413098921Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -1418,7 +1339,7 @@
           "GHSA-44jh-23m7-hpcf"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.469290464Z",
+      "timestamp": "2026-11-30T17:40:07.455114713Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -1497,7 +1418,7 @@
           "GHSA-39m8-27wv-hr27"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.251882109Z",
+      "timestamp": "2026-11-30T17:40:07.259452911Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -1576,7 +1497,7 @@
           "GHSA-8r9p-f939-6h3c"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.204658919Z",
+      "timestamp": "2026-11-30T17:40:07.214325985Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -1655,7 +1576,7 @@
           "GHSA-q3jh-wrc6-jgq8"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.228585315Z",
+      "timestamp": "2026-11-30T17:40:07.237084397Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -1734,7 +1655,7 @@
           "GHSA-rxp7-6hxx-x8q5"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.180039146Z",
+      "timestamp": "2026-11-30T17:40:07.191205225Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -1813,7 +1734,7 @@
           "GHSA-q7qp-rjg7-q26m"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.322378041Z",
+      "timestamp": "2026-11-30T17:40:07.326450794Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -1889,7 +1810,7 @@
       "vulnerability": {
         "name": "CVE-2026-124709"
       },
-      "timestamp": "2026-11-26T15:55:38.541870859Z",
+      "timestamp": "2026-11-30T17:40:07.497719763Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -1965,7 +1886,7 @@
       "vulnerability": {
         "name": "CVE-2026-124709"
       },
-      "timestamp": "2026-11-26T15:55:38.565832778Z",
+      "timestamp": "2026-11-30T17:40:07.520329301Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -2041,7 +1962,7 @@
       "vulnerability": {
         "name": "CVE-2026-124709"
       },
-      "timestamp": "2026-11-26T15:55:38.590382618Z",
+      "timestamp": "2026-11-30T17:40:07.541433509Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -2117,7 +2038,7 @@
       "vulnerability": {
         "name": "CVE-2026-18374"
       },
-      "timestamp": "2026-11-26T15:55:37.292894366Z",
+      "timestamp": "2026-11-30T17:40:06.421793029Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -2193,7 +2114,7 @@
       "vulnerability": {
         "name": "CVE-2026-19499"
       },
-      "timestamp": "2026-11-26T15:55:37.127979776Z",
+      "timestamp": "2026-11-30T17:40:06.275583851Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -2269,7 +2190,7 @@
       "vulnerability": {
         "name": "CVE-2026-19542"
       },
-      "timestamp": "2026-11-26T15:55:37.270077826Z",
+      "timestamp": "2026-11-30T17:40:06.401588201Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -2345,7 +2266,7 @@
       "vulnerability": {
         "name": "CVE-2026-27171"
       },
-      "timestamp": "2026-11-26T15:55:37.104105431Z",
+      "timestamp": "2026-11-30T17:40:06.254867232Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -2424,7 +2345,7 @@
           "GHSA-vpq2-c234-7xj6"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.493924719Z",
+      "timestamp": "2026-11-30T17:40:07.47605519Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -2500,7 +2421,7 @@
       "vulnerability": {
         "name": "CVE-2026-5435"
       },
-      "timestamp": "2026-11-26T15:55:37.151090355Z",
+      "timestamp": "2026-11-30T17:40:06.296659797Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -2576,7 +2497,7 @@
       "vulnerability": {
         "name": "CVE-2026-54873"
       },
-      "timestamp": "2026-11-26T15:55:37.770523168Z",
+      "timestamp": "2026-11-30T17:40:06.833027802Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -2652,7 +2573,7 @@
       "vulnerability": {
         "name": "CVE-2026-54873"
       },
-      "timestamp": "2026-11-26T15:55:37.795314505Z",
+      "timestamp": "2026-11-30T17:40:06.852700256Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -2728,7 +2649,7 @@
       "vulnerability": {
         "name": "CVE-2026-54873"
       },
-      "timestamp": "2026-11-26T15:55:37.820028357Z",
+      "timestamp": "2026-11-30T17:40:06.872107697Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -2804,7 +2725,7 @@
       "vulnerability": {
         "name": "CVE-2026-6238"
       },
-      "timestamp": "2026-11-26T15:55:37.175103164Z",
+      "timestamp": "2026-11-30T17:40:06.317351499Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -2880,7 +2801,7 @@
       "vulnerability": {
         "name": "CVE-2026-6368"
       },
-      "timestamp": "2026-11-26T15:55:37.386914227Z",
+      "timestamp": "2026-11-30T17:40:06.502237033Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -2956,7 +2877,7 @@
       "vulnerability": {
         "name": "CVE-2026-6791"
       },
-      "timestamp": "2026-11-26T15:55:37.246794518Z",
+      "timestamp": "2026-11-30T17:40:06.380936224Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -3032,7 +2953,7 @@
       "vulnerability": {
         "name": "CVE-2026-72897"
       },
-      "timestamp": "2026-11-26T15:55:37.844694303Z",
+      "timestamp": "2026-11-30T17:40:06.892708186Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -3108,7 +3029,7 @@
       "vulnerability": {
         "name": "CVE-2026-72897"
       },
-      "timestamp": "2026-11-26T15:55:37.868528148Z",
+      "timestamp": "2026-11-30T17:40:06.913901278Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -3184,7 +3105,7 @@
       "vulnerability": {
         "name": "CVE-2026-72897"
       },
-      "timestamp": "2026-11-26T15:55:37.892060338Z",
+      "timestamp": "2026-11-30T17:40:06.934213553Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -3260,7 +3181,7 @@
       "vulnerability": {
         "name": "CVE-2026-75804"
       },
-      "timestamp": "2026-11-26T15:55:37.626036527Z",
+      "timestamp": "2026-11-30T17:40:06.709281706Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -3336,7 +3257,7 @@
       "vulnerability": {
         "name": "CVE-2026-77117"
       },
-      "timestamp": "2026-11-26T15:55:37.199293288Z",
+      "timestamp": "2026-11-30T17:40:06.338386598Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -3412,7 +3333,7 @@
       "vulnerability": {
         "name": "CVE-2026-80489"
       },
-      "timestamp": "2026-11-26T15:55:37.223387101Z",
+      "timestamp": "2026-11-30T17:40:06.359802517Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -3488,7 +3409,7 @@
       "vulnerability": {
         "name": "CVE-2026-84782"
       },
-      "timestamp": "2026-11-26T15:55:37.649604054Z",
+      "timestamp": "2026-11-30T17:40:06.729784413Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -3564,7 +3485,7 @@
       "vulnerability": {
         "name": "CVE-2026-84784"
       },
-      "timestamp": "2026-11-26T15:55:37.916141503Z",
+      "timestamp": "2026-11-30T17:40:06.953982007Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -3640,7 +3561,7 @@
       "vulnerability": {
         "name": "CVE-2026-84784"
       },
-      "timestamp": "2026-11-26T15:55:37.940057654Z",
+      "timestamp": "2026-11-30T17:40:06.973355672Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -3716,7 +3637,7 @@
       "vulnerability": {
         "name": "CVE-2026-84784"
       },
-      "timestamp": "2026-11-26T15:55:37.964146916Z",
+      "timestamp": "2026-11-30T17:40:06.993762294Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -3795,7 +3716,7 @@
           "RUSTSEC-2026-0544"
         ]
       },
-      "timestamp": "2026-11-26T15:55:37.080914324Z",
+      "timestamp": "2026-11-30T17:40:06.234905025Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -3871,7 +3792,7 @@
       "vulnerability": {
         "name": "CVE-2026-8674"
       },
-      "timestamp": "2026-11-26T15:55:37.363579598Z",
+      "timestamp": "2026-11-30T17:40:06.48150471Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -3947,7 +3868,7 @@
       "vulnerability": {
         "name": "CVE-2026-86805"
       },
-      "timestamp": "2026-11-26T15:55:37.33989314Z",
+      "timestamp": "2026-11-30T17:40:06.461392577Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -4023,7 +3944,7 @@
       "vulnerability": {
         "name": "CVE-2026-89092"
       },
-      "timestamp": "2026-11-26T15:55:37.31628956Z",
+      "timestamp": "2026-11-30T17:40:06.441840569Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -4102,7 +4023,7 @@
           "GHSA-jqcg-44mw-7w3h"
         ]
       },
-      "timestamp": "2026-11-26T15:55:37.987903792Z",
+      "timestamp": "2026-11-30T17:40:07.015864056Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -4178,7 +4099,7 @@
       "vulnerability": {
         "name": "CVE-2026-93748"
       },
-      "timestamp": "2026-11-26T15:55:38.012270513Z",
+      "timestamp": "2026-11-30T17:40:07.03837759Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -4257,7 +4178,7 @@
           "GHSA-68fv-2mgg-jv7q"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.036131067Z",
+      "timestamp": "2026-11-30T17:40:07.059462038Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -4336,7 +4257,7 @@
           "GHSA-p3m5-59mp-jv5r"
         ]
       },
-      "timestamp": "2026-11-26T15:55:38.132515809Z",
+      "timestamp": "2026-11-30T17:40:07.146889541Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -4412,7 +4333,7 @@
       "vulnerability": {
         "name": "CVE-2026-95818"
       },
-      "timestamp": "2026-11-26T15:55:37.410226173Z",
+      "timestamp": "2026-11-30T17:40:06.522999466Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -4488,7 +4409,7 @@
       "vulnerability": {
         "name": "GHSA-2464-fhr4-w9xw"
       },
-      "timestamp": "2026-11-26T15:55:38.083929349Z",
+      "timestamp": "2026-11-30T17:40:07.103272155Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -4567,7 +4488,7 @@
           "CVE-2026-102599"
         ]
       },
-      "timestamp": "2026-11-26T15:55:37.481843428Z",
+      "timestamp": "2026-11-30T17:40:06.585497419Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -4645,7 +4566,7 @@
           "CVE-2026-101898"
         ]
       },
-      "timestamp": "2026-11-26T15:55:37.506071474Z",
+      "timestamp": "2026-11-30T17:40:06.606154949Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -4724,7 +4645,7 @@
           "CVE-2026-101901"
         ]
       },
-      "timestamp": "2026-11-26T15:55:37.529676707Z",
+      "timestamp": "2026-11-30T17:40:06.626969945Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -4800,7 +4721,7 @@
       "vulnerability": {
         "name": "GHSA-673q-mjm6-r5xr"
       },
-      "timestamp": "2026-11-26T15:55:38.10846216Z",
+      "timestamp": "2026-11-30T17:40:07.125220121Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -4879,7 +4800,7 @@
           "CVE-2026-101903"
         ]
       },
-      "timestamp": "2026-11-26T15:55:37.553907116Z",
+      "timestamp": "2026-11-30T17:40:06.647939131Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -4958,7 +4879,7 @@
           "CVE-2026-101905"
         ]
       },
-      "timestamp": "2026-11-26T15:55:37.577759258Z",
+      "timestamp": "2026-11-30T17:40:06.668515674Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -5037,7 +4958,7 @@
           "CVE-2026-101906"
         ]
       },
-      "timestamp": "2026-11-26T15:55:37.602124406Z",
+      "timestamp": "2026-11-30T17:40:06.688606805Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
@@ -5113,7 +5034,7 @@
       "vulnerability": {
         "name": "GHSA-vcvr-r3jv-pc5j"
       },
-      "timestamp": "2026-11-26T15:55:38.059912875Z",
+      "timestamp": "2026-11-30T17:40:07.080906755Z",
       "products": [
         {
           "@id": "pkg:oci/liquibase-platform-api?repository_url=ghcr.io%2Fliquibase%2Fliquibase-platform-api",
