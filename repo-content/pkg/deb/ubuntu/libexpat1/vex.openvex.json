@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-a6c26c675aac90f76bd1bed71d341b978fbf28871a9e66f6085fb6cb8619bd8f",
+  "@id": "merged-vex-26239b88b3f96fd8bfee866cbc111bba697467d37d7487547ea5692bbc24bc8a",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-01T16:04:32.827499962Z",
+  "timestamp": "2026-12-02T15:34:59.0551678Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2025-59375"
       },
-      "timestamp": "2026-12-01T16:04:32.131093819Z",
+      "timestamp": "2026-12-02T15:34:57.972484788Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -24,7 +24,7 @@
       "vulnerability": {
         "name": "CVE-2025-66382"
       },
-      "timestamp": "2026-12-01T16:04:32.086137652Z",
+      "timestamp": "2026-12-02T15:34:57.926576312Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -39,7 +39,7 @@
       "vulnerability": {
         "name": "CVE-2026-102633"
       },
-      "timestamp": "2026-12-01T16:04:32.718677361Z",
+      "timestamp": "2026-12-02T15:34:58.571269278Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -52,9 +52,114 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-115506"
+      },
+      "timestamp": "2026-12-02T15:34:58.711282269Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libexpat1"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "libexpat through 2.9.0 contains a denial of service vulnerability because billion laughs protection in accountingDiffTolerated() in xmlparse.c detects entity amplification too late. Attackers can supply a moderately sized XML document with a large DTD and nested entity expansions to consume tens of seconds of CPU per parse.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Liquibase parses changelogs and every other XML it reads with the Java runtime's own XML parsers and never calls system libexpat. In every liquibase/liquibase-secure image from 5.0.0 through 6.0.3, the only consumer of libexpat is fontconfig: libfontconfig links it directly and the fc-* command-line tools load it through libfontconfig. Liquibase does not run the fc-* tools. The Java runtime can load libfontconfig at run time when its font subsystem is used, and fontconfig then uses libexpat only to parse its own configuration files, which ship with the OS; no changelog, snapshot, or other input supplied to Liquibase is passed to it, so an attacker cannot deliver the crafted XML this flaw requires. Every tag ships a libexpat1 version below the Ubuntu fix (2.4.7-1ubuntu0.10 on 22.04, 2.6.1-2ubuntu0.7 on 24.04), so this assessment rests on reachability, not on the version."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-117610"
+      },
+      "timestamp": "2026-12-02T15:34:58.757048268Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libexpat1"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "libexpat through 2.9.0 contains a NULL pointer dereference vulnerability in externalEntityInitProcessor2() in lib/xmlparse.c that mishandles the XML_TOK_NONE token from empty input. Attackers who control stream chunking can force an empty non-final first parse on an external entity subparser, causing a later parse to crash the application.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Liquibase parses changelogs and every other XML it reads with the Java runtime's own XML parsers and never calls system libexpat. In every liquibase/liquibase-secure image from 5.0.0 through 6.0.3, the only consumer of libexpat is fontconfig: libfontconfig links it directly and the fc-* command-line tools load it through libfontconfig. Liquibase does not run the fc-* tools. The Java runtime can load libfontconfig at run time when its font subsystem is used, and fontconfig then uses libexpat only to parse its own configuration files, which ship with the OS; no changelog, snapshot, or other input supplied to Liquibase is passed to it, so an attacker cannot deliver the crafted XML this flaw requires. Every tag ships a libexpat1 version below the Ubuntu fix (2.4.7-1ubuntu0.10 on 22.04, 2.6.1-2ubuntu0.7 on 24.04), so this assessment rests on reachability, not on the version."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-118370"
+      },
+      "timestamp": "2026-12-02T15:34:58.803975992Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libexpat1"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "libexpat through 2.9.0 contains a signed integer overflow vulnerability in storeAtts() in lib/xmlparse.c that allows attackers to trigger out-of-bounds writes via oversized attribute counts. Attackers can supply a multi-gigabyte document with a start tag carrying over 2^30 attributes to overflow attIndex and nPrefixes, crashing applications or corrupting heap memory.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Exploitation requires an application to hand libexpat an attacker-supplied, multi-gigabyte XML document whose start tag carries more than 2^30 attributes. In every liquibase/liquibase-secure image from 5.0.3 through 6.0.3, the only objects that load libexpat are libfontconfig and the fontconfig command-line tools (fc-cache, fc-list and the other fc-* utilities). Fontconfig uses libexpat only to read its own font configuration files. Liquibase Secure parses changelogs and snapshots with the JVM's Java XML parser. It never calls libexpat and never runs the fontconfig tools. The images ship libexpat1 2.6.1-2ubuntu0.3 through 2.6.1-2ubuntu0.6, which are older than the Ubuntu 24.04 fix in 2.6.1-2ubuntu0.7 (USN-9196-1), except 6.0.3 as republished on 2026-11-30, which ships the fixed 2.6.1-2ubuntu0.7, so this assessment relies on reachability, not on the package version."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124317"
+      },
+      "timestamp": "2026-12-02T15:34:58.850609685Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libexpat1"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "libexpat through 2.10.0 contains an out-of-bounds read vulnerability in unknown_toUtf8() and unknown_toUtf16() in xmltok.c when handling application-registered unknown encodings. Attackers can supply a document ending in a truncated multibyte sequence so the convert callback reads past the parse buffer, leaking adjacent memory or crashing applications.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The out-of-bounds read is reachable only when an application registers an unknown-encoding handler with libexpat (XML_SetUnknownEncodingHandler) and then parses an attacker-supplied document. In every liquibase/liquibase-secure image from 5.0.3 through 6.0.3, the only objects that load libexpat are libfontconfig and the fontconfig command-line tools (fc-*). Fontconfig uses libexpat only to read its own font configuration files. Liquibase Secure parses XML with the JVM's Java XML parser. It never calls libexpat, never registers an encoding handler with it, and never runs the fontconfig tools. The images ship libexpat1 2.6.1-2ubuntu0.3 through 2.6.1-2ubuntu0.6, which are older than the Ubuntu 24.04 fix in 2.6.1-2ubuntu0.7 (USN-9196-1), except 6.0.3 as republished on 2026-11-30, which ships the fixed 2.6.1-2ubuntu0.7."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-128241"
+      },
+      "timestamp": "2026-12-02T15:34:58.896283927Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libexpat1"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "The xmlwf tool in libexpat through 2.10.0 contains a symlink following vulnerability because -d output mode opens files with fopen(\"wb\"), which follows symbolic links. Local attackers with write access to the output directory can plant a symlink at the expected output name to truncate or overwrite files writable by the xmlwf user.",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The flaw is in the xmlwf command-line tool, not in the libexpat shared library. Ubuntu ships xmlwf in the separate expat binary package. That package is not installed in any liquibase/liquibase-secure image from 5.0.3 through 6.0.3, and none of those images contains an xmlwf binary. They contain only the libexpat1 library package (2.6.1-2ubuntu0.3 through 2.6.1-2ubuntu0.6, and 2.6.1-2ubuntu0.7 in 6.0.3 as republished on 2026-11-30). Liquibase Secure does not invoke xmlwf."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-134703"
+      },
+      "timestamp": "2026-12-02T15:34:58.943203043Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libexpat1"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "libexpat through 2.10.0 contains an improper Unicode handling vulnerability in DEFINE_UTF16_TO_UTF16 conversion functions in xmltok.c that can split valid surrogate pairs when output space is limited. In XML_UNICODE builds parsing non-native byte order UTF-16 input, attackers can supply crafted documents that deliver lone high surrogates to character data and default handlers.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw affects only XML_UNICODE builds of libexpat. On Ubuntu that build is libexpatw. Every liquibase/liquibase-secure image from 5.0.3 through 6.0.3 contains libexpatw, but no binary or library in any of those images loads it. The UTF-8 libexpat library is loaded only by libfontconfig and the fontconfig command-line tools (fc-*), and fontconfig uses it only to read its own configuration files. Liquibase Secure parses XML with the JVM's Java XML parser and never calls either libexpat library. The images ship libexpat1 2.6.1-2ubuntu0.3 through 2.6.1-2ubuntu0.6, which are older than the Ubuntu 24.04 fix in 2.6.1-2ubuntu0.7 (USN-9196-1), except 6.0.3 as republished on 2026-11-30, which ships the fixed 2.6.1-2ubuntu0.7."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137992"
+      },
+      "timestamp": "2026-12-02T15:34:59.036532692Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libexpat1"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "libexpat through 2.11.0 contains a denial of service vulnerability in defineAttribute() of lib/xmlparse.c that fails to detect duplicate non-ID #IMPLIED or #REQUIRED attribute declarations. Attackers can supply a crafted XML document with repeated ATTLIST declarations in an internal DTD subset to cause quadratic CPU consumption in storeAtts() during parsing.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The quadratic CPU consumption is in libexpat's handling of duplicate ATTLIST declarations in a document's internal DTD subset, and is reached only when a process parses attacker-controlled XML with system libexpat. libexpat1 is an inherited base-image library. In every Liquibase Secure image from 5.0.3 through 6.0.3, the only objects that load it are libfontconfig and the fontconfig fc-* utilities; no Java runtime library links it, and the container entrypoint runs only the Liquibase CLI. Liquibase Secure parses changelogs and other XML with the JVM's own XML parser, not libexpat. If the JDK's font subsystem loads libfontconfig, libexpat reads only fontconfig's own configuration files, never Liquibase input, so no attacker-controlled DTD reaches it. Ubuntu fixed this in 2.6.1-2ubuntu0.8 (noble). The images carry unfixed builds: 5.0.3 ships 2.6.1-2ubuntu0.3, 5.1.0 through 5.2.1 ship 2.6.1-2ubuntu0.4, 5.2.2 ships 2.6.1-2ubuntu0.5, 6.0.0 through 6.0.2 ship 2.6.1-2ubuntu0.6 and 6.0.3 ships 2.6.1-2ubuntu0.7."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-24515"
       },
-      "timestamp": "2026-12-01T16:04:32.763476828Z",
+      "timestamp": "2026-12-02T15:34:58.618567183Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -69,7 +174,7 @@
       "vulnerability": {
         "name": "CVE-2026-25210"
       },
-      "timestamp": "2026-12-01T16:04:32.809134888Z",
+      "timestamp": "2026-12-02T15:34:58.665182053Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -84,7 +189,7 @@
       "vulnerability": {
         "name": "CVE-2026-32776"
       },
-      "timestamp": "2026-12-01T16:04:32.490397404Z",
+      "timestamp": "2026-12-02T15:34:58.341744039Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -99,7 +204,7 @@
       "vulnerability": {
         "name": "CVE-2026-32777"
       },
-      "timestamp": "2026-12-01T16:04:32.444790689Z",
+      "timestamp": "2026-12-02T15:34:58.295836357Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -114,7 +219,7 @@
       "vulnerability": {
         "name": "CVE-2026-32778"
       },
-      "timestamp": "2026-12-01T16:04:32.627569587Z",
+      "timestamp": "2026-12-02T15:34:58.479642959Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -129,7 +234,7 @@
       "vulnerability": {
         "name": "CVE-2026-41080"
       },
-      "timestamp": "2026-12-01T16:04:32.536649018Z",
+      "timestamp": "2026-12-02T15:34:58.387178009Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -144,7 +249,7 @@
       "vulnerability": {
         "name": "CVE-2026-45186"
       },
-      "timestamp": "2026-12-01T16:04:32.581498569Z",
+      "timestamp": "2026-12-02T15:34:58.433244674Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -159,7 +264,7 @@
       "vulnerability": {
         "name": "CVE-2026-50219"
       },
-      "timestamp": "2026-12-01T16:04:32.400270603Z",
+      "timestamp": "2026-12-02T15:34:58.249365444Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -174,7 +279,7 @@
       "vulnerability": {
         "name": "CVE-2026-56131"
       },
-      "timestamp": "2026-12-01T16:04:31.996224997Z",
+      "timestamp": "2026-12-02T15:34:57.832239271Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -189,7 +294,7 @@
       "vulnerability": {
         "name": "CVE-2026-56132"
       },
-      "timestamp": "2026-12-01T16:04:31.860960152Z",
+      "timestamp": "2026-12-02T15:34:57.691356566Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -204,7 +309,7 @@
       "vulnerability": {
         "name": "CVE-2026-56403"
       },
-      "timestamp": "2026-12-01T16:04:32.220733377Z",
+      "timestamp": "2026-12-02T15:34:58.065014269Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -219,7 +324,7 @@
       "vulnerability": {
         "name": "CVE-2026-56404"
       },
-      "timestamp": "2026-12-01T16:04:32.176485983Z",
+      "timestamp": "2026-12-02T15:34:58.018325607Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -234,7 +339,7 @@
       "vulnerability": {
         "name": "CVE-2026-56405"
       },
-      "timestamp": "2026-12-01T16:04:32.265513921Z",
+      "timestamp": "2026-12-02T15:34:58.110884652Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -249,7 +354,7 @@
       "vulnerability": {
         "name": "CVE-2026-56406"
       },
-      "timestamp": "2026-12-01T16:04:31.679538957Z",
+      "timestamp": "2026-12-02T15:34:57.504711921Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -264,7 +369,7 @@
       "vulnerability": {
         "name": "CVE-2026-56407"
       },
-      "timestamp": "2026-12-01T16:04:31.815982763Z",
+      "timestamp": "2026-12-02T15:34:57.644980923Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -279,7 +384,7 @@
       "vulnerability": {
         "name": "CVE-2026-56408"
       },
-      "timestamp": "2026-12-01T16:04:32.310214582Z",
+      "timestamp": "2026-12-02T15:34:58.156737188Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -294,7 +399,7 @@
       "vulnerability": {
         "name": "CVE-2026-56409"
       },
-      "timestamp": "2026-12-01T16:04:31.906877208Z",
+      "timestamp": "2026-12-02T15:34:57.737837246Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -309,7 +414,7 @@
       "vulnerability": {
         "name": "CVE-2026-56410"
       },
-      "timestamp": "2026-12-01T16:04:31.770673992Z",
+      "timestamp": "2026-12-02T15:34:57.597943777Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -324,7 +429,7 @@
       "vulnerability": {
         "name": "CVE-2026-56411"
       },
-      "timestamp": "2026-12-01T16:04:31.724993593Z",
+      "timestamp": "2026-12-02T15:34:57.551601976Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -339,7 +444,7 @@
       "vulnerability": {
         "name": "CVE-2026-56412"
       },
-      "timestamp": "2026-12-01T16:04:32.355204455Z",
+      "timestamp": "2026-12-02T15:34:58.202697226Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -354,7 +459,7 @@
       "vulnerability": {
         "name": "CVE-2026-66046"
       },
-      "timestamp": "2026-12-01T16:04:31.634761002Z",
+      "timestamp": "2026-12-02T15:34:57.458411192Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -369,7 +474,7 @@
       "vulnerability": {
         "name": "CVE-2026-72522"
       },
-      "timestamp": "2026-12-01T16:04:31.951762566Z",
+      "timestamp": "2026-12-02T15:34:57.78470681Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -384,7 +489,7 @@
       "vulnerability": {
         "name": "CVE-2026-76641"
       },
-      "timestamp": "2026-12-01T16:04:31.589409598Z",
+      "timestamp": "2026-12-02T15:34:57.410929046Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -399,7 +504,7 @@
       "vulnerability": {
         "name": "CVE-2026-76957"
       },
-      "timestamp": "2026-12-01T16:04:32.041258574Z",
+      "timestamp": "2026-12-02T15:34:57.879602116Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -412,9 +517,24 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-77214"
+      },
+      "timestamp": "2026-12-02T15:34:58.990398916Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libexpat1"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "libexpat before commit 13c5f63 contains a heap buffer over-read vulnerability in xmlparse.c. XML_ParseBuffer advances the parse buffer end with parser->m_bufferEnd += len using a caller-supplied length that is not validated against the allocated buffer size, so repeated XML_ParseBuffer calls move m_bufferEnd past the end of the heap allocation and subsequent parsing reads out of bounds. Reaching this path requires a parse buffer to already be present; otherwise XML_ParseBuffer returns XML_ERROR_NO_BUFFER. A buffer is present after a prior call to XML_GetBuffer, either directly (the common case) or indirectly through a prior XML_Parse call that allocates the buffer internally. The over-read discloses adjacent heap memory to the calling application, recovering heap pointers, libc function pointers, and code pointers sufficient to defeat ASLR and build further exploitation primitives.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The heap over-read is triggered when an application calls libexpat's XML_ParseBuffer with a length larger than the buffer it obtained. In every liquibase/liquibase-secure image from 5.0.3 through 6.0.3, the only objects that load libexpat are libfontconfig and the fontconfig command-line tools (fc-*). Fontconfig uses libexpat only to read its own font configuration files. Liquibase Secure parses XML with the JVM's Java XML parser. It never calls libexpat's buffer API and never runs the fontconfig tools. The images ship libexpat1 2.6.1-2ubuntu0.3 through 2.6.1-2ubuntu0.6, which are older than the Ubuntu 24.04 fix in 2.6.1-2ubuntu0.7 (USN-9196-1), except 6.0.3 as republished on 2026-11-30, which ships the fixed 2.6.1-2ubuntu0.7."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-93990"
       },
-      "timestamp": "2026-12-01T16:04:32.673074332Z",
+      "timestamp": "2026-12-02T15:34:58.525302597Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"

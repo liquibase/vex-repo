@@ -1086,6 +1086,130 @@
       ]
     },
     {
+      "id": "CVE-2026-115506",
+      "description": "libexpat through 2.9.0 contains a denial of service vulnerability because billion laughs protection in accountingDiffTolerated() in xmlparse.c detects entity amplification too late. Attackers can supply a moderately sized XML document with a large DTD and nested entity expansions to consume tens of seconds of CPU per parse.",
+      "recommendation": "No action required. Liquibase does not pass any XML it processes to system libexpat.",
+      "ratings": [
+        {
+          "source": {
+            "name": "CNA"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "justification": "CNA (VulnCheck) score; NVD had not published its own CVSS v3.1 score at assessment time.\n"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires attacker-controlled XML reaching libexpat; in the image libexpat only parses fontconfig's own configuration files, and Liquibase parses XML with the Java runtime's parsers.\n"
+        }
+      ],
+      "cwes": [
+        776
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-115506",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-115506",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9196-1",
+          "title": "Ubuntu Security Notice USN-9196-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Liquibase parses changelogs and every other XML it reads with the Java runtime's own XML parsers and never calls system libexpat. In every liquibase/liquibase-secure image from 5.0.0 through 6.0.3, the only consumer of libexpat is fontconfig: libfontconfig links it directly and the fc-* command-line tools load it through libfontconfig. Liquibase does not run the fc-* tools. The Java runtime can load libfontconfig at run time when its font subsystem is used, and fontconfig then uses libexpat only to parse its own configuration files, which ship with the OS; no changelog, snapshot, or other input supplied to Liquibase is passed to it, so an attacker cannot deliver the crafted XML this flaw requires. Every tag ships a libexpat1 version below the Ubuntu fix (2.4.7-1ubuntu0.10 on 22.04, 2.6.1-2ubuntu0.7 on 24.04), so this assessment rests on reachability, not on the version.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-11-26T00:00:00Z",
+        "lastUpdated": "2026-11-26T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libexpat1",
+          "versions": [
+            {
+              "range": "vers:deb/<2.6.1-2ubuntu0.7",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-117610",
+      "description": "libexpat through 2.9.0 contains a NULL pointer dereference vulnerability in externalEntityInitProcessor2() in lib/xmlparse.c that mishandles the XML_TOK_NONE token from empty input. Attackers who control stream chunking can force an empty non-final first parse on an external entity subparser, causing a later parse to crash the application.",
+      "recommendation": "No action required. Liquibase does not pass any XML it processes to system libexpat.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "justification": "NVD primary score.\n"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires attacker-controlled XML reaching libexpat; in the image libexpat only parses fontconfig's own configuration files, and Liquibase parses XML with the Java runtime's parsers.\n"
+        }
+      ],
+      "cwes": [
+        476
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117610",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-117610",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9196-1",
+          "title": "Ubuntu Security Notice USN-9196-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Liquibase parses changelogs and every other XML it reads with the Java runtime's own XML parsers and never calls system libexpat. In every liquibase/liquibase-secure image from 5.0.0 through 6.0.3, the only consumer of libexpat is fontconfig: libfontconfig links it directly and the fc-* command-line tools load it through libfontconfig. Liquibase does not run the fc-* tools. The Java runtime can load libfontconfig at run time when its font subsystem is used, and fontconfig then uses libexpat only to parse its own configuration files, which ship with the OS; no changelog, snapshot, or other input supplied to Liquibase is passed to it, so an attacker cannot deliver the crafted XML this flaw requires. Every tag ships a libexpat1 version below the Ubuntu fix (2.4.7-1ubuntu0.10 on 22.04, 2.6.1-2ubuntu0.7 on 24.04), so this assessment rests on reachability, not on the version.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-11-26T00:00:00Z",
+        "lastUpdated": "2026-11-26T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libexpat1",
+          "versions": [
+            {
+              "range": "vers:deb/<2.6.1-2ubuntu0.7",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-56411",
       "description": "xmlwf in libexpat before 2.8.2 has an integer overflow in endDoctypeDecl via NOTATION declarations.",
       "recommendation": "No action required. Liquibase Secure does not ship or invoke xmlwf, and never links against or invokes system libexpat.",
@@ -1132,6 +1256,392 @@
       "affects": [
         {
           "ref": "pkg:deb/ubuntu/libexpat1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-118370",
+      "description": "libexpat through 2.9.0 contains a signed integer overflow vulnerability in storeAtts() in lib/xmlparse.c that allows attackers to trigger out-of-bounds writes via oversized attribute counts. Attackers can supply a multi-gigabyte document with a start tag carrying over 2^30 attributes to overflow attIndex and nPrefixes, crashing applications or corrupting heap memory.",
+      "recommendation": "No action required. Liquibase Secure never passes XML input to system libexpat.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 8.2,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires libexpat to parse attacker-supplied XML. In the image, libexpat is reached only through fontconfig, which gives it nothing but its own configuration files.\n"
+        }
+      ],
+      "cwes": [
+        190
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118370",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-118370",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9196-1",
+          "title": "Ubuntu Security Notice USN-9196-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Exploitation requires an application to hand libexpat an attacker-supplied, multi-gigabyte XML document whose start tag carries more than 2^30 attributes. In every liquibase/liquibase-secure image from 5.0.3 through 6.0.3, the only objects that load libexpat are libfontconfig and the fontconfig command-line tools (fc-cache, fc-list and the other fc-* utilities). Fontconfig uses libexpat only to read its own font configuration files. Liquibase Secure parses changelogs and snapshots with the JVM's Java XML parser. It never calls libexpat and never runs the fontconfig tools. The images ship libexpat1 2.6.1-2ubuntu0.3 through 2.6.1-2ubuntu0.6, which are older than the Ubuntu 24.04 fix in 2.6.1-2ubuntu0.7 (USN-9196-1), except 6.0.3 as republished on 2026-11-30, which ships the fixed 2.6.1-2ubuntu0.7, so this assessment relies on reachability, not on the package version.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-11-27T00:00:00Z",
+        "lastUpdated": "2026-12-02T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libexpat1",
+          "versions": [
+            {
+              "range": "vers:deb/<2.6.1-2ubuntu0.7",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-124317",
+      "description": "libexpat through 2.10.0 contains an out-of-bounds read vulnerability in unknown_toUtf8() and unknown_toUtf16() in xmltok.c when handling application-registered unknown encodings. Attackers can supply a document ending in a truncated multibyte sequence so the convert callback reads past the parse buffer, leaking adjacent memory or crashing applications.",
+      "recommendation": "No action required. Liquibase Secure never passes XML input to system libexpat.",
+      "ratings": [
+        {
+          "source": {
+            "name": "CNA"
+          },
+          "score": 4.8,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:L",
+          "justification": "CNA (VulnCheck) score; NVD had not yet published its own score at assessment time.\n"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires an application-registered unknown encoding and attacker-supplied XML. The image uses libexpat only through fontconfig, which reads its own configuration files.\n"
+        }
+      ],
+      "cwes": [
+        126
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-124317",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-124317",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9196-1",
+          "title": "Ubuntu Security Notice USN-9196-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The out-of-bounds read is reachable only when an application registers an unknown-encoding handler with libexpat (XML_SetUnknownEncodingHandler) and then parses an attacker-supplied document. In every liquibase/liquibase-secure image from 5.0.3 through 6.0.3, the only objects that load libexpat are libfontconfig and the fontconfig command-line tools (fc-*). Fontconfig uses libexpat only to read its own font configuration files. Liquibase Secure parses XML with the JVM's Java XML parser. It never calls libexpat, never registers an encoding handler with it, and never runs the fontconfig tools. The images ship libexpat1 2.6.1-2ubuntu0.3 through 2.6.1-2ubuntu0.6, which are older than the Ubuntu 24.04 fix in 2.6.1-2ubuntu0.7 (USN-9196-1), except 6.0.3 as republished on 2026-11-30, which ships the fixed 2.6.1-2ubuntu0.7.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-11-27T00:00:00Z",
+        "lastUpdated": "2026-12-02T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libexpat1",
+          "versions": [
+            {
+              "range": "vers:deb/<2.6.1-2ubuntu0.7",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-128241",
+      "description": "The xmlwf tool in libexpat through 2.10.0 contains a symlink following vulnerability because -d output mode opens files with fopen(\"wb\"), which follows symbolic links. Local attackers with write access to the output directory can plant a symlink at the expected output name to truncate or overwrite files writable by the xmlwf user.",
+      "recommendation": "No action required. The affected xmlwf tool is not present in the image.",
+      "ratings": [
+        {
+          "source": {
+            "name": "CNA"
+          },
+          "score": 4.4,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:H/A:N",
+          "justification": "CNA (VulnCheck) score; NVD had not yet published its own score at assessment time.\n"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The vulnerable xmlwf tool is not installed in the image.\n"
+        }
+      ],
+      "cwes": [
+        59
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-128241",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-128241",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9196-1",
+          "title": "Ubuntu Security Notice USN-9196-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in the xmlwf command-line tool, not in the libexpat shared library. Ubuntu ships xmlwf in the separate expat binary package. That package is not installed in any liquibase/liquibase-secure image from 5.0.3 through 6.0.3, and none of those images contains an xmlwf binary. They contain only the libexpat1 library package (2.6.1-2ubuntu0.3 through 2.6.1-2ubuntu0.6, and 2.6.1-2ubuntu0.7 in 6.0.3 as republished on 2026-11-30). Liquibase Secure does not invoke xmlwf.",
+        "justification": "vulnerable_code_not_present",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-11-27T00:00:00Z",
+        "lastUpdated": "2026-12-02T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libexpat1",
+          "versions": [
+            {
+              "range": "vers:deb/<2.6.1-2ubuntu0.7",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-134703",
+      "description": "libexpat through 2.10.0 contains an improper Unicode handling vulnerability in DEFINE_UTF16_TO_UTF16 conversion functions in xmltok.c that can split valid surrogate pairs when output space is limited. In XML_UNICODE builds parsing non-native byte order UTF-16 input, attackers can supply crafted documents that deliver lone high surrogates to character data and default handlers.",
+      "recommendation": "No action required. Nothing in the image loads the affected XML_UNICODE build of libexpat.",
+      "ratings": [
+        {
+          "source": {
+            "name": "CNA"
+          },
+          "score": 3.7,
+          "severity": "low",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "justification": "CNA (VulnCheck) score; NVD had not yet published its own score at assessment time.\n"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "No binary or library in the image loads the XML_UNICODE libexpat build, and Liquibase Secure never calls libexpat.\n"
+        }
+      ],
+      "cwes": [
+        176
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-134703",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-134703",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9196-1",
+          "title": "Ubuntu Security Notice USN-9196-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw affects only XML_UNICODE builds of libexpat. On Ubuntu that build is libexpatw. Every liquibase/liquibase-secure image from 5.0.3 through 6.0.3 contains libexpatw, but no binary or library in any of those images loads it. The UTF-8 libexpat library is loaded only by libfontconfig and the fontconfig command-line tools (fc-*), and fontconfig uses it only to read its own configuration files. Liquibase Secure parses XML with the JVM's Java XML parser and never calls either libexpat library. The images ship libexpat1 2.6.1-2ubuntu0.3 through 2.6.1-2ubuntu0.6, which are older than the Ubuntu 24.04 fix in 2.6.1-2ubuntu0.7 (USN-9196-1), except 6.0.3 as republished on 2026-11-30, which ships the fixed 2.6.1-2ubuntu0.7.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-11-27T00:00:00Z",
+        "lastUpdated": "2026-12-02T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libexpat1",
+          "versions": [
+            {
+              "range": "vers:deb/<2.6.1-2ubuntu0.7",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-77214",
+      "description": "libexpat before commit 13c5f63 contains a heap buffer over-read vulnerability in xmlparse.c. XML_ParseBuffer advances the parse buffer end with parser->m_bufferEnd += len using a caller-supplied length that is not validated against the allocated buffer size, so repeated XML_ParseBuffer calls move m_bufferEnd past the end of the heap allocation and subsequent parsing reads out of bounds. Reaching this path requires a parse buffer to already be present; otherwise XML_ParseBuffer returns XML_ERROR_NO_BUFFER. A buffer is present after a prior call to XML_GetBuffer, either directly (the common case) or indirectly through a prior XML_Parse call that allocates the buffer internally. The over-read discloses adjacent heap memory to the calling application, recovering heap pointers, libc function pointers, and code pointers sufficient to defeat ASLR and build further exploitation primitives.",
+      "recommendation": "No action required. Liquibase Secure never calls system libexpat.",
+      "ratings": [
+        {
+          "source": {
+            "name": "CNA"
+          },
+          "score": 8.2,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:L",
+          "justification": "CNA (VulnCheck) score; NVD had not yet published its own score at assessment time.\n"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires an application that misuses libexpat's buffer API. In the image, libexpat is reached only through fontconfig, and Liquibase Secure never calls it.\n"
+        }
+      ],
+      "cwes": [
+        125
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-77214",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-77214",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9196-1",
+          "title": "Ubuntu Security Notice USN-9196-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The heap over-read is triggered when an application calls libexpat's XML_ParseBuffer with a length larger than the buffer it obtained. In every liquibase/liquibase-secure image from 5.0.3 through 6.0.3, the only objects that load libexpat are libfontconfig and the fontconfig command-line tools (fc-*). Fontconfig uses libexpat only to read its own font configuration files. Liquibase Secure parses XML with the JVM's Java XML parser. It never calls libexpat's buffer API and never runs the fontconfig tools. The images ship libexpat1 2.6.1-2ubuntu0.3 through 2.6.1-2ubuntu0.6, which are older than the Ubuntu 24.04 fix in 2.6.1-2ubuntu0.7 (USN-9196-1), except 6.0.3 as republished on 2026-11-30, which ships the fixed 2.6.1-2ubuntu0.7.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-11-27T00:00:00Z",
+        "lastUpdated": "2026-12-02T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libexpat1",
+          "versions": [
+            {
+              "range": "vers:deb/<2.6.1-2ubuntu0.7",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-137992",
+      "description": "libexpat through 2.11.0 contains a denial of service vulnerability in defineAttribute() of lib/xmlparse.c that fails to detect duplicate non-ID #IMPLIED or #REQUIRED attribute declarations. Attackers can supply a crafted XML document with repeated ATTLIST declarations in an internal DTD subset to cause quadratic CPU consumption in storeAtts() during parsing.",
+      "recommendation": "No action required. libexpat in the Liquibase Secure image parses only fontconfig's own configuration files.",
+      "ratings": [
+        {
+          "source": {
+            "name": "CNA"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "justification": "CNA score; NVD had not yet published its own score at assessment time.\n"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "fontconfig, the only libexpat user in the image, parses only its own configuration files, so no attacker-controlled DTD reaches defineAttribute.\n"
+        }
+      ],
+      "cwes": [
+        407
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-137992",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-137992",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9276-1",
+          "title": "Ubuntu Security Notice USN-9276-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The quadratic CPU consumption is in libexpat's handling of duplicate ATTLIST declarations in a document's internal DTD subset, and is reached only when a process parses attacker-controlled XML with system libexpat. libexpat1 is an inherited base-image library. In every Liquibase Secure image from 5.0.3 through 6.0.3, the only objects that load it are libfontconfig and the fontconfig fc-* utilities; no Java runtime library links it, and the container entrypoint runs only the Liquibase CLI. Liquibase Secure parses changelogs and other XML with the JVM's own XML parser, not libexpat. If the JDK's font subsystem loads libfontconfig, libexpat reads only fontconfig's own configuration files, never Liquibase input, so no attacker-controlled DTD reaches it. Ubuntu fixed this in 2.6.1-2ubuntu0.8 (noble). The images carry unfixed builds: 5.0.3 ships 2.6.1-2ubuntu0.3, 5.1.0 through 5.2.1 ship 2.6.1-2ubuntu0.4, 5.2.2 ships 2.6.1-2ubuntu0.5, 6.0.0 through 6.0.2 ship 2.6.1-2ubuntu0.6 and 6.0.3 ships 2.6.1-2ubuntu0.7.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-02T00:00:00Z",
+        "lastUpdated": "2026-12-02T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libexpat1",
+          "versions": [
+            {
+              "range": "vers:deb/<2.6.1-2ubuntu0.8",
+              "status": "unaffected"
+            }
+          ]
         }
       ]
     },

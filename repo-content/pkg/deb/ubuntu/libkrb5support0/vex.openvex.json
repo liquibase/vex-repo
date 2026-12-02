@@ -1,15 +1,45 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://openvex.dev/docs/public/vex-4bb143b68196f7797aabcfd7899e92ab4d7a8437bcc4bdab8df38ad80e240716",
+  "@id": "merged-vex-71c93656cf5a1004ffbab3d359c54db02f2e9fb4bd481b86f8da7cac41189a28",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-01T16:04:35.307108712Z",
+  "timestamp": "2026-12-02T15:35:05.781231877Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
+        "name": "CVE-2026-107364"
+      },
+      "timestamp": "2026-12-02T15:35:05.531916842Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "fetch_asn1_field() in the MIT Kerberos 5 (aka krb5) KDC does not check the input length and supports indefinite length encoding, so a request with a non-minimal tag identifier that passes the libkrb5 decoder can make the KDC read far beyond the packet. An unauthenticated attacker can cause the KDC to terminate. Fixed in krb5 1.22.3.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in fetch_asn1_field() in src/kdc/kdc_util.c, the KDC's own helper for locating parts of a request; the upstream fix changes only that file, not the shared libkrb5 ASN.1 decoder. No liquibase/liquibase-secure image from 5.0.0 through 6.0.3 contains a KDC, kadmind, the GSS-RPC library (libgssrpc4) or the PKINIT plugin (krb5-pkinit): only the four client library packages (libkrb5-3, libgssapi-krb5-2, libk5crypto3, libkrb5support0) are installed, inherited from the base image. In every one of those images the client libraries are loaded only by curl and libssh, and in 5.0.0 and 5.0.1 also by libtirpc and the PAM modules that use it. No native library of the bundled Java runtime links the MIT Kerberos libraries, and Liquibase uses the JVM's own pure-Java Kerberos implementation. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command. Ubuntu fixed this in 1.19.2-2ubuntu0.12 (jammy) and 1.20.1-6ubuntu2.12 (noble); images 5.0.0 and 5.0.1 carry 1.19.2-2ubuntu0.7, 5.0.2 through 5.2.1 carry 1.20.1-6ubuntu2.6, 5.2.2 through 6.0.2 carry 1.20.1-6ubuntu2.10, and 6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107708"
+      },
+      "timestamp": "2026-12-02T15:35:04.792428421Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "MIT krb5 through 1.22.2 contains a NULL pointer dereference vulnerability in the KDC's get_pac_princ_with_realm() that returns success while leaving the client principal NULL on malformed names. A malicious or compromised cross-realm trusted KDC can send an S4U2Proxy request with a PAC carrying a malformed client name to crash krb5kdc and deny authentication.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The NULL pointer dereference is in the KDC's get_pac_princ_with_realm() and crashes krb5kdc when a trusted cross-realm KDC sends an S4U2Proxy request with a malformed PAC client name. That code is part of the MIT krb5 KDC (the krb5-kdc package). Ubuntu lists only 24.04 and later as affected, so the 22.04-based tags are not affected at all. No liquibase/liquibase-secure image from 5.0.0 to 6.0.3 installs that component, its libraries, or any Kerberos KDC, administration server or GSS-RPC library. The images carry only the MIT krb5 client libraries (libgssapi-krb5-2, libkrb5-3, libk5crypto3, libkrb5support0) from the base image, at 1.19.2-2ubuntu0.7 in 5.0.0 and 5.0.1, 1.20.1-6ubuntu2.6 in 5.0.2 to 5.2.1, and 1.20.1-6ubuntu2.10 in 5.2.2 to 6.0.2 and in 6.0.3 as first published (6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12). Those client libraries are loaded only by curl and libssh (and, in 5.0.0 and 5.0.1, by libtirpc and PAM modules). No native library of the bundled Java runtime links them, and Liquibase uses the Java runtime's own Kerberos implementation. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-107778"
       },
-      "timestamp": "2026-12-01T16:04:35.307109643Z",
+      "timestamp": "2026-12-02T15:35:04.731098336Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libkrb5support0"
@@ -19,6 +49,231 @@
       "status_notes": "MIT Kerberos 5 (krb5) through 1.22.2 contains a NULL pointer dereference in make_cred_list() in rd_cred.c that allows authenticated Kerberos clients to crash services by sending mismatched KRB-CRED arrays. Attackers can send forwarded credentials with more tickets than ticket_info entries through gss_accept_sec_context() to crash GSS-API acceptor services, causing denial of service.",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "The NULL pointer dereference in krb5_rd_cred() is reached through gss_accept_sec_context(), so it only affects GSS-API acceptor (server) services. The liquibase/liquibase-secure 6.0.3 image runs no Kerberos or GSS-API acceptor service. No native library of the bundled Java runtime links the MIT Kerberos libraries, and Liquibase uses the JVM's own pure-Java Kerberos implementation. The libraries are loaded only by curl and libssh, which Liquibase does not run; the image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107884"
+      },
+      "timestamp": "2026-12-02T15:35:05.591873062Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "In MIT Kerberos 5 (aka krb5) 1.15 and later, kadmind's password change service does not enforce the lockdown_keys principal attribute, so a client with kadmin administrative privileges can change the keys of a protected principal through the password change protocol. Fixed in krb5 1.22.3.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the password change server inside kadmind (src/kadmin/server/schpw.c and misc.c); the upstream fix changes only kadmind's sources. No liquibase/liquibase-secure image from 5.0.0 through 6.0.3 contains a KDC, kadmind, the GSS-RPC library (libgssrpc4) or the PKINIT plugin (krb5-pkinit): only the four client library packages (libkrb5-3, libgssapi-krb5-2, libk5crypto3, libkrb5support0) are installed, inherited from the base image. In every one of those images the client libraries are loaded only by curl and libssh, and in 5.0.0 and 5.0.1 also by libtirpc and the PAM modules that use it. No native library of the bundled Java runtime links the MIT Kerberos libraries, and Liquibase uses the JVM's own pure-Java Kerberos implementation. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command. Ubuntu fixed this in 1.19.2-2ubuntu0.12 (jammy) and 1.20.1-6ubuntu2.12 (noble); images 5.0.0 and 5.0.1 carry 1.19.2-2ubuntu0.7, 5.0.2 through 5.2.1 carry 1.20.1-6ubuntu2.6, 5.2.2 through 6.0.2 carry 1.20.1-6ubuntu2.10, and 6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-112314"
+      },
+      "timestamp": "2026-12-02T15:35:04.861659302Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "clnttcp_call() in lib/rpc/clnt_tcp.c in MIT Kerberos 5 (aka krb5) does not free the RPC reply verifier between retries, which allows remote attackers to cause a denial of service (memory leak in GSS-RPC client programs) by injecting RPC replies with mismatched XIDs or by triggering authentication retries.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The memory leak is in clnttcp_call() in MIT krb5's GSS-RPC library and affects GSS-RPC client programs. That code is part of the GSS-RPC library (the libgssrpc4 package), not of the GSS-API or Kerberos client libraries. No liquibase/liquibase-secure image from 5.0.0 to 6.0.3 installs that component, its libraries, or any Kerberos KDC, administration server or GSS-RPC library. The images carry only the MIT krb5 client libraries (libgssapi-krb5-2, libkrb5-3, libk5crypto3, libkrb5support0) from the base image, at 1.19.2-2ubuntu0.7 in 5.0.0 and 5.0.1, 1.20.1-6ubuntu2.6 in 5.0.2 to 5.2.1, and 1.20.1-6ubuntu2.10 in 5.2.2 to 6.0.2 and in 6.0.3 as first published (6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12). Those client libraries are loaded only by curl and libssh (and, in 5.0.0 and 5.0.1, by libtirpc and PAM modules). No native library of the bundled Java runtime links them, and Liquibase uses the Java runtime's own Kerberos implementation. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-112315"
+      },
+      "timestamp": "2026-12-02T15:35:04.928931357Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "The RPCSEC_GSS authentication routines in lib/rpc/authgss_prot.c in MIT Kerberos 5 (aka krb5) 1.4 and later do not free partially decoded buffers on failure, which allows remote attackers to cause a denial of service (memory leak in kadmind) via crafted RPCSEC_GSS messages.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The memory leak is in the RPCSEC_GSS authentication routines of MIT krb5's GSS-RPC library and is triggered in kadmind by crafted RPCSEC_GSS messages. That code is part of the GSS-RPC library (the libgssrpc4 package) used by the Kerberos administration server (the krb5-admin-server package). No liquibase/liquibase-secure image from 5.0.0 to 6.0.3 installs that component, its libraries, or any Kerberos KDC, administration server or GSS-RPC library. The images carry only the MIT krb5 client libraries (libgssapi-krb5-2, libkrb5-3, libk5crypto3, libkrb5support0) from the base image, at 1.19.2-2ubuntu0.7 in 5.0.0 and 5.0.1, 1.20.1-6ubuntu2.6 in 5.0.2 to 5.2.1, and 1.20.1-6ubuntu2.10 in 5.2.2 to 6.0.2 and in 6.0.3 as first published (6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12). Those client libraries are loaded only by curl and libssh (and, in 5.0.0 and 5.0.1, by libtirpc and PAM modules). No native library of the bundled Java runtime links them, and Liquibase uses the Java runtime's own Kerberos implementation. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-112316"
+      },
+      "timestamp": "2026-12-02T15:35:04.987976429Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "xdr_krb5_tl_data() in lib/kadm5/kadm_rpc_xdr.c in MIT Kerberos 5 (aka krb5) does not free partially decoded data on failure, which allows remote authenticated users to cause a denial of service (memory leak in kadmind) via crafted RPC requests that trigger a decode failure.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The memory leak is in xdr_krb5_tl_data() in the kadm5 RPC decoding code and is triggered in kadmind by crafted RPC requests. That code is part of the kadm5 administration libraries (the libkadm5srv-mit and libkadm5clnt-mit packages) used by the Kerberos administration server (the krb5-admin-server package). No liquibase/liquibase-secure image from 5.0.0 to 6.0.3 installs that component, its libraries, or any Kerberos KDC, administration server or GSS-RPC library. The images carry only the MIT krb5 client libraries (libgssapi-krb5-2, libkrb5-3, libk5crypto3, libkrb5support0) from the base image, at 1.19.2-2ubuntu0.7 in 5.0.0 and 5.0.1, 1.20.1-6ubuntu2.6 in 5.0.2 to 5.2.1, and 1.20.1-6ubuntu2.10 in 5.2.2 to 6.0.2 and in 6.0.3 as first published (6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12). Those client libraries are loaded only by curl and libssh (and, in 5.0.0 and 5.0.1, by libtirpc and PAM modules). No native library of the bundled Java runtime links them, and Liquibase uses the Java runtime's own Kerberos implementation. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-112317"
+      },
+      "timestamp": "2026-12-02T15:35:05.044099299Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "krb5_ktkdb_get_entry() in lib/kdb/keytab.c in MIT Kerberos 5 (aka krb5) 1.2.8 and later does not free decrypted key material when a post-decryption check fails, which allows remote attackers to cause a denial of service (memory leak in the KDC or kadmind) via requests that repeatedly trigger key decryption failures.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The memory leak is in krb5_ktkdb_get_entry() in the Kerberos database library and is triggered in the KDC or kadmind by repeated key decryption failures. That code is part of the Kerberos database library (the libkdb5 package) used only by the KDC and the administration server. No liquibase/liquibase-secure image from 5.0.0 to 6.0.3 installs that component, its libraries, or any Kerberos KDC, administration server or GSS-RPC library. The images carry only the MIT krb5 client libraries (libgssapi-krb5-2, libkrb5-3, libk5crypto3, libkrb5support0) from the base image, at 1.19.2-2ubuntu0.7 in 5.0.0 and 5.0.1, 1.20.1-6ubuntu2.6 in 5.0.2 to 5.2.1, and 1.20.1-6ubuntu2.10 in 5.2.2 to 6.0.2 and in 6.0.3 as first published (6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12). Those client libraries are loaded only by curl and libssh (and, in 5.0.0 and 5.0.1, by libtirpc and PAM modules). No native library of the bundled Java runtime links them, and Liquibase uses the Java runtime's own Kerberos implementation. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-112318"
+      },
+      "timestamp": "2026-12-02T15:35:05.106889699Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "The policy RPC stubs in kadmin/server/server_stubs.c in MIT Kerberos 5 (aka krb5) 1.5.3 and later do not reject a NULL policy name decoded by xdr_nullstring(), which allows remote authenticated users to cause a denial of service (kadmind crash via NULL pointer dereference) by sending a policy request with an empty policy name that reaches authorization checks or logging code.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The NULL pointer dereference is in kadmind's policy RPC stubs and crashes kadmind when an authenticated user sends a policy request with an empty policy name. That code is part of the Kerberos administration server (the krb5-admin-server package). No liquibase/liquibase-secure image from 5.0.0 to 6.0.3 installs that component, its libraries, or any Kerberos KDC, administration server or GSS-RPC library. The images carry only the MIT krb5 client libraries (libgssapi-krb5-2, libkrb5-3, libk5crypto3, libkrb5support0) from the base image, at 1.19.2-2ubuntu0.7 in 5.0.0 and 5.0.1, 1.20.1-6ubuntu2.6 in 5.0.2 to 5.2.1, and 1.20.1-6ubuntu2.10 in 5.2.2 to 6.0.2 and in 6.0.3 as first published (6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12). Those client libraries are loaded only by curl and libssh (and, in 5.0.0 and 5.0.1, by libtirpc and PAM modules). No native library of the bundled Java runtime links them, and Liquibase uses the Java runtime's own Kerberos implementation. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-112319"
+      },
+      "timestamp": "2026-12-02T15:35:05.17001308Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "The GSS-RPC layer in MIT Kerberos 5 (aka krb5) does not enforce size limits on XDR-decoded data, which allows remote authenticated users to cause a denial of service (memory exhaustion or excessive CPU consumption in kadmind) via crafted RPC requests that trigger unbounded memory allocations during XDR decoding.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The missing size limits are in the XDR decoding of MIT krb5's GSS-RPC layer and exhaust memory or CPU in kadmind on crafted RPC requests. That code is part of the GSS-RPC library (the libgssrpc4 package) used by the Kerberos administration server (the krb5-admin-server package). No liquibase/liquibase-secure image from 5.0.0 to 6.0.3 installs that component, its libraries, or any Kerberos KDC, administration server or GSS-RPC library. The images carry only the MIT krb5 client libraries (libgssapi-krb5-2, libkrb5-3, libk5crypto3, libkrb5support0) from the base image, at 1.19.2-2ubuntu0.7 in 5.0.0 and 5.0.1, 1.20.1-6ubuntu2.6 in 5.0.2 to 5.2.1, and 1.20.1-6ubuntu2.10 in 5.2.2 to 6.0.2 and in 6.0.3 as first published (6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12). Those client libraries are loaded only by curl and libssh (and, in 5.0.0 and 5.0.1, by libtirpc and PAM modules). No native library of the bundled Java runtime links them, and Liquibase uses the Java runtime's own Kerberos implementation. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-112320"
+      },
+      "timestamp": "2026-12-02T15:35:05.231280406Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "The GSS-RPC transport layer in MIT Kerberos 5 (aka krb5) 1.4 and later does not release the previous authentication context when a client switches from an RPCSEC_GSS or AUTH_GSSAPI flavor to a non-GSS flavor on the same TCP connection. This allows remote attackers to cause a denial of service (memory exhaustion in kadmind) by repeatedly establishing and abandoning GSS authentication contexts.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The leaked authentication context is in the GSS-RPC transport layer and exhausts memory in kadmind when clients repeatedly establish and abandon GSS authentication contexts. That code is part of the GSS-RPC library (the libgssrpc4 package) used by the Kerberos administration server (the krb5-admin-server package). No liquibase/liquibase-secure image from 5.0.0 to 6.0.3 installs that component, its libraries, or any Kerberos KDC, administration server or GSS-RPC library. The images carry only the MIT krb5 client libraries (libgssapi-krb5-2, libkrb5-3, libk5crypto3, libkrb5support0) from the base image, at 1.19.2-2ubuntu0.7 in 5.0.0 and 5.0.1, 1.20.1-6ubuntu2.6 in 5.0.2 to 5.2.1, and 1.20.1-6ubuntu2.10 in 5.2.2 to 6.0.2 and in 6.0.3 as first published (6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12). Those client libraries are loaded only by curl and libssh (and, in 5.0.0 and 5.0.1, by libtirpc and PAM modules). No native library of the bundled Java runtime links them, and Liquibase uses the Java runtime's own Kerberos implementation. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-112321"
+      },
+      "timestamp": "2026-12-02T15:35:05.289265585Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "The AUTH_GSSAPI handler in lib/rpc/svc_auth_gssapi.c in MIT Kerberos 5 (aka krb5) does not free decoded arguments on certain error paths, which allows remote attackers to cause a denial of service (memory exhaustion in kadmind) via crafted AUTH_GSSAPI_INIT requests that trigger authentication failures.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the AUTH_GSSAPI server-side handler of the GSS-RPC library (svc_auth_gssapi.c), which only the Kerberos administration server (kadmind) uses. No liquibase/liquibase-secure image from 5.0.0 through 6.0.3 ships the GSS-RPC library, the kadm5 or kdb5 libraries, or any KDC or kadmind binary; only the MIT Kerberos client libraries (libgssapi-krb5-2, libkrb5-3, libk5crypto3, libkrb5support0) are installed, inherited from the base image. Those client libraries are loaded only by curl and libssh in every tag, and additionally by libtirpc and its PAM and NSL users in the Ubuntu 22.04 tags (5.0.0, 5.0.1); Liquibase runs none of them. No native library of the bundled Java runtime links the MIT Kerberos libraries. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command. Every tag ships a krb5 version below the Ubuntu fix (1.19.2-2ubuntu0.12 on 22.04, 1.20.1-6ubuntu2.12 on 24.04), so this assessment rests on the vulnerable code being absent and unreachable, not on the version."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-112322"
+      },
+      "timestamp": "2026-12-02T15:35:05.349012667Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "clean_client() in lib/rpc/svc_auth_gssapi.c in MIT Kerberos 5 (aka krb5) restarts its scan from the head of the client list after each removal, resulting in quadratic CPU cost. Remote attackers can cause a denial of service (CPU consumption in kadmind) by accumulating a large number of AUTH_GSSAPI client entries.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the AUTH_GSSAPI server-side handler of the GSS-RPC library (svc_auth_gssapi.c), which only the Kerberos administration server (kadmind) uses. No liquibase/liquibase-secure image from 5.0.0 through 6.0.3 ships the GSS-RPC library, the kadm5 or kdb5 libraries, or any KDC or kadmind binary; only the MIT Kerberos client libraries (libgssapi-krb5-2, libkrb5-3, libk5crypto3, libkrb5support0) are installed, inherited from the base image. Those client libraries are loaded only by curl and libssh in every tag, and additionally by libtirpc and its PAM and NSL users in the Ubuntu 22.04 tags (5.0.0, 5.0.1); Liquibase runs none of them. No native library of the bundled Java runtime links the MIT Kerberos libraries. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command. Every tag ships a krb5 version below the Ubuntu fix (1.19.2-2ubuntu0.12 on 22.04, 1.20.1-6ubuntu2.12 on 24.04), so this assessment rests on the vulnerable code being absent and unreachable, not on the version."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-112323"
+      },
+      "timestamp": "2026-12-02T15:35:05.416395259Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "The AUTH_GSSAPI handler in lib/rpc/svc_auth_gssapi.c in MIT Kerberos 5 (aka krb5) 1.5.2 and later allows remote attackers to cause a denial of service (memory exhaustion in kadmind) by sending repeated failed AUTH_GSSAPI_INIT requests. Each failed request allocates client state that is only freed after a 15-minute expiration timeout, allowing an attacker to accumulate memory faster than it is reclaimed.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the AUTH_GSSAPI server-side handler of the GSS-RPC library (svc_auth_gssapi.c), which only the Kerberos administration server (kadmind) uses. No liquibase/liquibase-secure image from 5.0.0 through 6.0.3 ships the GSS-RPC library, the kadm5 or kdb5 libraries, or any KDC or kadmind binary; only the MIT Kerberos client libraries (libgssapi-krb5-2, libkrb5-3, libk5crypto3, libkrb5support0) are installed, inherited from the base image. Those client libraries are loaded only by curl and libssh in every tag, and additionally by libtirpc and its PAM and NSL users in the Ubuntu 22.04 tags (5.0.0, 5.0.1); Liquibase runs none of them. No native library of the bundled Java runtime links the MIT Kerberos libraries. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command. Every tag ships a krb5 version below the Ubuntu fix (1.19.2-2ubuntu0.12 on 22.04, 1.20.1-6ubuntu2.12 on 24.04), so this assessment rests on the vulnerable code being absent and unreachable, not on the version."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-118380"
+      },
+      "timestamp": "2026-12-02T15:35:05.652227922Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "In MIT Kerberos 5 (aka krb5) 1.4 and later, libgssrpc uses the unverified service type from authentication instead of the verified one in each RPC request, so an active network attacker can alter the arguments sent to RPC services protected by RPCSEC_GSS, or cause return values to be sent in plain text. Fixed in krb5 1.22.3.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the RPCSEC_GSS server code of the GSS-RPC library (src/lib/rpc/svc_auth_gss.c, packaged as libgssrpc4), mainly used by kadmind; the upstream fix changes only that library. No liquibase/liquibase-secure image from 5.0.0 through 6.0.3 contains a KDC, kadmind, the GSS-RPC library (libgssrpc4) or the PKINIT plugin (krb5-pkinit): only the four client library packages (libkrb5-3, libgssapi-krb5-2, libk5crypto3, libkrb5support0) are installed, inherited from the base image. In every one of those images the client libraries are loaded only by curl and libssh, and in 5.0.0 and 5.0.1 also by libtirpc and the PAM modules that use it. No native library of the bundled Java runtime links the MIT Kerberos libraries, and Liquibase uses the JVM's own pure-Java Kerberos implementation. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command. Ubuntu fixed this in 1.19.2-2ubuntu0.12 (jammy) and 1.20.1-6ubuntu2.12 (noble); images 5.0.0 and 5.0.1 carry 1.19.2-2ubuntu0.7, 5.0.2 through 5.2.1 carry 1.20.1-6ubuntu2.6, 5.2.2 through 6.0.2 carry 1.20.1-6ubuntu2.10, and 6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119079"
+      },
+      "timestamp": "2026-12-02T15:35:05.473699033Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "decode_sequence_of() in lib/krb5/asn.1/asn1_encode.c in MIT Kerberos 5 (aka krb5) 1.11 and later grows the decoded element array one entry at a time, which allows remote attackers to cause a denial of service (CPU consumption in the KDC) by sending an unauthenticated AS-REQ or TGS-REQ with a large number of elements in a SEQUENCE OF field over TCP.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The quadratic growth is in decode_sequence_of(), MIT Kerberos's shared ASN.1 decoder, and the advisory describes it as CPU exhaustion in a Kerberos KDC receiving unauthenticated AS-REQ or TGS-REQ messages. No liquibase/liquibase-secure image from 5.0.0 through 6.0.3 contains a KDC, an administration server or any other Kerberos service: only the four client library packages (libkrb5-3, libgssapi-krb5-2, libk5crypto3, libkrb5support0) are installed, inherited from the base image. In every one of those images the client libraries are loaded only by curl and libssh, and in 5.0.0 and 5.0.1 also by libtirpc and the PAM modules that use it. No native library of the bundled Java runtime links the MIT Kerberos libraries, and Liquibase uses the JVM's own pure-Java Kerberos implementation, so Liquibase never decodes Kerberos messages with this code. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command. Ubuntu fixed this in 1.19.2-2ubuntu0.12 (jammy) and 1.20.1-6ubuntu2.12 (noble); images 5.0.0 and 5.0.1 carry 1.19.2-2ubuntu0.7, 5.0.2 through 5.2.1 carry 1.20.1-6ubuntu2.6, and 5.2.2 through 6.0.2 and 6.0.3 as first published carry 1.20.1-6ubuntu2.10, and 6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-71199"
+      },
+      "timestamp": "2026-12-02T15:35:05.761437979Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "In MIT Kerberos 5 (aka krb5) 1.14 and later, the KDC and libkrb5 accept an unkeyed checksum in a CAMMAC verifier, so an authenticated attacker can bypass authentication indicator requirements. Fixed in krb5 1.22.3.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the KDC's cammac_check_kdcver() and in libkrb5's check_svcver() (src/lib/krb5/krb/cammac_util.c), which verify CAMMAC authorization data when a ticket is accepted. libkrb5-3 is present, but check_svcver() runs only in a service that accepts Kerberos tickets; the programs that load libkrb5 in these images act only as Kerberos clients, and no image contains a KDC. No liquibase/liquibase-secure image from 5.0.0 through 6.0.3 contains a KDC, kadmind, the GSS-RPC library (libgssrpc4) or the PKINIT plugin (krb5-pkinit): only the four client library packages (libkrb5-3, libgssapi-krb5-2, libk5crypto3, libkrb5support0) are installed, inherited from the base image. In every one of those images the client libraries are loaded only by curl and libssh, and in 5.0.0 and 5.0.1 also by libtirpc and the PAM modules that use it. No native library of the bundled Java runtime links the MIT Kerberos libraries, and Liquibase uses the JVM's own pure-Java Kerberos implementation. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command. Ubuntu fixed this in 1.19.2-2ubuntu0.12 (jammy) and 1.20.1-6ubuntu2.12 (noble); images 5.0.0 and 5.0.1 carry 1.19.2-2ubuntu0.7, 5.0.2 through 5.2.1 carry 1.20.1-6ubuntu2.6, 5.2.2 through 6.0.2 carry 1.20.1-6ubuntu2.10, and 6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-71200"
+      },
+      "timestamp": "2026-12-02T15:35:05.707495536Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libkrb5support0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "In the MIT Kerberos 5 (aka krb5) PKINIT plugin, cms_signeddata_verify() does not check the content returned by CMS_get0_content(), so on a KDC configured for PKINIT an unauthenticated attacker can trigger a null pointer dereference and terminate the process. Fixed in krb5 1.22.3.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in cms_signeddata_verify() in the PKINIT preauthentication plugin (src/plugins/preauth/pkinit, packaged as krb5-pkinit); the upstream fix changes only the plugin. No liquibase/liquibase-secure image from 5.0.0 through 6.0.3 contains a KDC, kadmind, the GSS-RPC library (libgssrpc4) or the PKINIT plugin (krb5-pkinit): only the four client library packages (libkrb5-3, libgssapi-krb5-2, libk5crypto3, libkrb5support0) are installed, inherited from the base image. In every one of those images the client libraries are loaded only by curl and libssh, and in 5.0.0 and 5.0.1 also by libtirpc and the PAM modules that use it. No native library of the bundled Java runtime links the MIT Kerberos libraries, and Liquibase uses the JVM's own pure-Java Kerberos implementation. The image entrypoint runs Liquibase, and runs another program only when the user passes it as the container command. Ubuntu fixed this in 1.19.2-2ubuntu0.12 (jammy) and 1.20.1-6ubuntu2.12 (noble); images 5.0.0 and 5.0.1 carry 1.19.2-2ubuntu0.7, 5.0.2 through 5.2.1 carry 1.20.1-6ubuntu2.6, 5.2.2 through 6.0.2 carry 1.20.1-6ubuntu2.10, and 6.0.3 as republished on 2026-11-30 carries the fixed 1.20.1-6ubuntu2.12."
     }
   ]
 }
