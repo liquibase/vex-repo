@@ -114,6 +114,331 @@
       ]
     },
     {
+      "id": "CVE-2026-119376",
+      "description": "SQLite before 3.54.0 contains a stack exhaustion vulnerability that allows attackers to bypass the SQLITE_LIMIT_EXPR_DEPTH limit by chaining COLLATE postfix operators. Attackers can supply roughly 175,000 chained COLLATE operators in SQL or an untrusted database view to trigger unbounded recursion in sqlite3WalkExprNN() and crash the process.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3-0 library is present only as part of the Ubuntu base layer; no Liquibase Secure component loads it or runs SQL through it.\n"
+        }
+      ],
+      "cwes": [
+        674
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-8chh-5w6j-2xwf",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119376",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-119376",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://sqlite.org/releaselog/3_54_0.html",
+          "title": "SQLite 3.54.0 Release Notes"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This issue requires a process linked against the system SQLite library to compile SQL (or a view from an untrusted database file) containing a very long chain of COLLATE operators. Liquibase Secure inherits libsqlite3-0 from the Ubuntu base image, but the stock container runs only the Liquibase Java CLI and its entrypoint script, neither of which loads the system SQLite library. In every published liquibase-secure image from 5.0.3 through 6.0.3, the only binaries linked against it are gpg and keyboxd from the eclipse-temurin base layer; gpg runs only while the base image is built, to verify the JDK download signature, and neither is invoked by the entrypoint or the CLI. SQLite support in Liquibase goes through the sqlite-jdbc driver, which carries its own embedded native library rather than linking the OS package.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.12",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119377",
+      "description": "SQLite before 3.54.0 contains an authorization bypass vulnerability in lookupName() that invokes the authorizer only for the first joined table's USING column. Attackers able to submit SQL can query a shared USING column in a RIGHT or FULL JOIN to read columns denied via sqlite3_set_authorizer() SQLITE_READ restrictions.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 3.3,
+          "severity": "low",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3-0 library is present only as part of the Ubuntu base layer; no Liquibase Secure component loads it or runs SQL through it.\n"
+        }
+      ],
+      "cwes": [
+        863
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-qqg5-vxjp-68gf",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119377",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-119377",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://sqlite.org/releaselog/3_54_0.html",
+          "title": "SQLite 3.54.0 Release Notes"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This issue requires a process linked against the system SQLite library that restricts reads through sqlite3_set_authorizer() and lets an attacker submit RIGHT or FULL JOIN queries. Liquibase Secure inherits libsqlite3-0 from the Ubuntu base image, but the stock container runs only the Liquibase Java CLI and its entrypoint script, neither of which loads the system SQLite library. In every published liquibase-secure image from 5.0.3 through 6.0.3, the only binaries linked against it are gpg and keyboxd from the eclipse-temurin base layer; gpg runs only while the base image is built, to verify the JDK download signature, and neither is invoked by the entrypoint or the CLI. SQLite support in Liquibase goes through the sqlite-jdbc driver, which carries its own embedded native library rather than linking the OS package.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.12",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119378",
+      "description": "SQLite before 3.54.0 contains a use-after-free vulnerability in the R-Tree extension that allows attackers to make applications use freed heap memory by manipulating the %_node shadow table. Attackers can supply a database declaring %_node WITHOUT ROWID or with a RAISE(IGNORE) trigger so nodeWrite() hashes nodes as 0, crashing the process after node splits.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3-0 library is present only as part of the Ubuntu base layer; no Liquibase Secure component loads it or runs SQL through it.\n"
+        }
+      ],
+      "cwes": [
+        416
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-gf9q-68cx-3mq4",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119378",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-119378",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://sqlite.org/releaselog/3_54_0.html",
+          "title": "SQLite 3.54.0 Release Notes"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This issue requires a process linked against the system SQLite library to write to an R-Tree table in an attacker-supplied database whose %_node shadow table has been manipulated. Liquibase Secure inherits libsqlite3-0 from the Ubuntu base image, but the stock container runs only the Liquibase Java CLI and its entrypoint script, neither of which loads the system SQLite library. In every published liquibase-secure image from 5.0.3 through 6.0.3, the only binaries linked against it are gpg and keyboxd from the eclipse-temurin base layer; gpg runs only while the base image is built, to verify the JDK download signature, and neither is invoked by the entrypoint or the CLI. SQLite support in Liquibase goes through the sqlite-jdbc driver, which carries its own embedded native library rather than linking the OS package.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.12",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119379",
+      "description": "SQLite before 3.54.0 built with the session extension contains a heap buffer overflow vulnerability in sqlite3changeset_apply() that allows attackers to corrupt heap memory by supplying crafted changesets. Attackers can repeat a table name in a second changeset block with a larger column count, causing sessionUpdateFind() to memset past the undersized aUpdateMask allocation.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.8,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3-0 library is present only as part of the Ubuntu base layer; no Liquibase Secure component loads it or runs SQL through it.\n"
+        }
+      ],
+      "cwes": [
+        787
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-6w9f-4x4x-x559",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119379",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-119379",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://sqlite.org/releaselog/3_54_0.html",
+          "title": "SQLite 3.54.0 Release Notes"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This issue requires a process linked against the system SQLite library to apply attacker-crafted changesets through the Session Extension's sqlite3changeset_apply(). Liquibase Secure inherits libsqlite3-0 from the Ubuntu base image, but the stock container runs only the Liquibase Java CLI and its entrypoint script, neither of which loads the system SQLite library. In every published liquibase-secure image from 5.0.3 through 6.0.3, the only binaries linked against it are gpg and keyboxd from the eclipse-temurin base layer; gpg runs only while the base image is built, to verify the JDK download signature, and neither is invoked by the entrypoint or the CLI. SQLite support in Liquibase goes through the sqlite-jdbc driver, which carries its own embedded native library rather than linking the OS package.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.12",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119591",
+      "description": "SQLite before 3.54.0 contains a stack exhaustion vulnerability in countOfViewOptimization() that allows attackers to crash the host process via count(*) over a large multi-row VALUES clause. Attackers supplying SQL or a database file with a crafted view can trigger deeply nested TK_PLUS expressions whose recursive freeing in sqlite3ExprDeleteNN() exhausts the C stack, causing denial of service.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3-0 library is present only as part of the Ubuntu base layer; no Liquibase Secure component loads it or runs SQL through it.\n"
+        }
+      ],
+      "cwes": [
+        674
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-24xm-6g3f-6mqq",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119591",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-119591",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://sqlite.org/releaselog/3_54_0.html",
+          "title": "SQLite 3.54.0 Release Notes"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This issue requires a process linked against the system SQLite library to evaluate count(*) over a crafted view built on a very large multi-row VALUES clause. Liquibase Secure inherits libsqlite3-0 from the Ubuntu base image, but the stock container runs only the Liquibase Java CLI and its entrypoint script, neither of which loads the system SQLite library. In every published liquibase-secure image from 5.0.3 through 6.0.3, the only binaries linked against it are gpg and keyboxd from the eclipse-temurin base layer; gpg runs only while the base image is built, to verify the JDK download signature, and neither is invoked by the entrypoint or the CLI. SQLite support in Liquibase goes through the sqlite-jdbc driver, which carries its own embedded native library rather than linking the OS package.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.12",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-50813",
       "description": "An issue in SQLite before Fossil check-in 869a51ae84df allows a local attacker to obtain sensitive information via the Session Extension changeset concat/changegroup merge path.",
       "recommendation": "No action required. Liquibase Secure does not invoke the affected SQLite Session Extension merge path.",
@@ -286,6 +611,331 @@
           "versions": [
             {
               "range": "vers:deb/<3.45.1-1ubuntu2.6",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119371",
+      "description": "SQLite before 3.54.0 contains a stack exhaustion vulnerability that allows attackers to bypass the SQLITE_LIMIT_EXPR_DEPTH nesting limit because common table expressions are not counted against it. Attackers can supply a WITH clause chaining tens of thousands of CTEs, via plain SQL or a view in an untrusted database file, causing unbounded selectExpander() recursion that crashes the process.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3-0 library is present only as part of the Ubuntu base layer; no Liquibase Secure component loads it or runs SQL through it.\n"
+        }
+      ],
+      "cwes": [
+        674
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-v8vq-8vgf-h9mg",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119371",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-119371",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://sqlite.org/releaselog/3_54_0.html",
+          "title": "SQLite 3.54.0 Release Notes"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This issue requires a process linked against the system SQLite library to compile SQL (or a view from an untrusted database file) with a WITH clause chaining tens of thousands of common table expressions. Liquibase Secure inherits libsqlite3-0 from the Ubuntu base image, but the stock container runs only the Liquibase Java CLI and its entrypoint script, neither of which loads the system SQLite library. In every published liquibase-secure image from 5.0.3 through 6.0.3, the only binaries linked against it are gpg and keyboxd from the eclipse-temurin base layer; gpg runs only while the base image is built, to verify the JDK download signature, and neither is invoked by the entrypoint or the CLI. SQLite support in Liquibase goes through the sqlite-jdbc driver, which carries its own embedded native library rather than linking the OS package.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.12",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119372",
+      "description": "SQLite before 3.54.0 built with FTS3/FTS4 and SQLITE_ENABLE_FTS3_PARENTHESIS contains a use-after-free vulnerability in fts3BestSnippet() caused by dangling cached position-list pointers. Attackers can run a full-text MATCH query combining OR and NEAR operators with snippet() to read freed heap memory and crash the process.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3-0 library is present only as part of the Ubuntu base layer; no Liquibase Secure component loads it or runs SQL through it.\n"
+        }
+      ],
+      "cwes": [
+        416
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-p82x-8j2g-f2c7",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119372",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-119372",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://sqlite.org/releaselog/3_54_0.html",
+          "title": "SQLite 3.54.0 Release Notes"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This issue requires a process linked against the system SQLite library to run an FTS3/FTS4 MATCH query combining OR and NEAR operators with snippet(). Liquibase Secure inherits libsqlite3-0 from the Ubuntu base image, but the stock container runs only the Liquibase Java CLI and its entrypoint script, neither of which loads the system SQLite library. In every published liquibase-secure image from 5.0.3 through 6.0.3, the only binaries linked against it are gpg and keyboxd from the eclipse-temurin base layer; gpg runs only while the base image is built, to verify the JDK download signature, and neither is invoked by the entrypoint or the CLI. SQLite support in Liquibase goes through the sqlite-jdbc driver, which carries its own embedded native library rather than linking the OS package.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.12",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119373",
+      "description": "SQLite before 3.54.0 built with FTS5 contains a heap buffer overflow in fts5MergeRowidLists() that undersizes the output buffer when merging detail=none prefix doclists. Attackers who can populate a detail=none FTS5 table with negative rowids and run a prefix MATCH query can write past the allocation, corrupting heap memory and crashing the process.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.8,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3-0 library is present only as part of the Ubuntu base layer; no Liquibase Secure component loads it or runs SQL through it.\n"
+        }
+      ],
+      "cwes": [
+        787
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-mw7g-h5m4-mrxh",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119373",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-119373",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://sqlite.org/releaselog/3_54_0.html",
+          "title": "SQLite 3.54.0 Release Notes"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This issue requires a process linked against the system SQLite library to run a prefix MATCH query against a detail=none FTS5 table populated with negative rowids. Liquibase Secure inherits libsqlite3-0 from the Ubuntu base image, but the stock container runs only the Liquibase Java CLI and its entrypoint script, neither of which loads the system SQLite library. In every published liquibase-secure image from 5.0.3 through 6.0.3, the only binaries linked against it are gpg and keyboxd from the eclipse-temurin base layer; gpg runs only while the base image is built, to verify the JDK download signature, and neither is invoked by the entrypoint or the CLI. SQLite support in Liquibase goes through the sqlite-jdbc driver, which carries its own embedded native library rather than linking the OS package.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.12",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119374",
+      "description": "SQLite before 3.54.0 built with FTS5 contains a heap buffer overflow in fts5DoSecureDelete() that allows attackers to write past the leaf page buffer via crafted footer key offsets. Attackers can supply a database file with a corrupted FTS5 index that, when deleted from with secure-delete enabled, corrupts heap memory and crashes the application.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.8,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3-0 library is present only as part of the Ubuntu base layer; no Liquibase Secure component loads it or runs SQL through it.\n"
+        }
+      ],
+      "cwes": [
+        787
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-gr85-mf7f-6pq7",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119374",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-119374",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://sqlite.org/releaselog/3_54_0.html",
+          "title": "SQLite 3.54.0 Release Notes"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This issue requires a process linked against the system SQLite library to delete from a corrupted FTS5 index in an attacker-supplied database file with secure-delete enabled. Liquibase Secure inherits libsqlite3-0 from the Ubuntu base image, but the stock container runs only the Liquibase Java CLI and its entrypoint script, neither of which loads the system SQLite library. In every published liquibase-secure image from 5.0.3 through 6.0.3, the only binaries linked against it are gpg and keyboxd from the eclipse-temurin base layer; gpg runs only while the base image is built, to verify the JDK download signature, and neither is invoked by the entrypoint or the CLI. SQLite support in Liquibase goes through the sqlite-jdbc driver, which carries its own embedded native library rather than linking the OS package.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.12",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119375",
+      "description": "SQLite before 3.54.0 contains an information disclosure vulnerability that allows attackers to read uninitialized page-cache memory by supplying a WAL file with an undersized page size. Attackers can craft a database and WAL file whose oversized record payload makes queries like substr() return stale bytes, disclosing other table rows and internal pointers.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3-0 library is present only as part of the Ubuntu base layer; no Liquibase Secure component loads it or runs SQL through it.\n"
+        }
+      ],
+      "cwes": [
+        908
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-72w2-rjgg-q729",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119375",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-119375",
+          "title": "Ubuntu CVE Tracker"
+        },
+        {
+          "url": "https://sqlite.org/releaselog/3_54_0.html",
+          "title": "SQLite 3.54.0 Release Notes"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This issue requires a process linked against the system SQLite library to open an attacker-crafted database and WAL file with a mismatched page size. Liquibase Secure inherits libsqlite3-0 from the Ubuntu base image, but the stock container runs only the Liquibase Java CLI and its entrypoint script, neither of which loads the system SQLite library. In every published liquibase-secure image from 5.0.3 through 6.0.3, the only binaries linked against it are gpg and keyboxd from the eclipse-temurin base layer; gpg runs only while the base image is built, to verify the JDK download signature, and neither is invoked by the entrypoint or the CLI. SQLite support in Liquibase goes through the sqlite-jdbc driver, which carries its own embedded native library rather than linking the OS package.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.12",
               "status": "unaffected"
             }
           ]
