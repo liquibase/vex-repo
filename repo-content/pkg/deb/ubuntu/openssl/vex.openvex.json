@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-8f6e83f27f22c0f102fdc1b10998dc4fd3bcc10770ad8236db555089d4d49d62",
+  "@id": "merged-vex-eabf5245373d6e1b36d8589f354e204c5ea85aab80f6f5a3e144d2a21b028cb8",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-03T23:02:16.797277643Z",
+  "timestamp": "2026-12-07T14:59:03.211819797Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2025-15467"
       },
-      "timestamp": "2026-12-03T23:02:16.719383512Z",
+      "timestamp": "2026-12-07T14:59:02.895350038Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -24,7 +24,7 @@
       "vulnerability": {
         "name": "CVE-2025-68160"
       },
-      "timestamp": "2026-12-03T23:02:16.776958898Z",
+      "timestamp": "2026-12-07T14:59:02.954192429Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -39,7 +39,7 @@
       "vulnerability": {
         "name": "CVE-2025-69418"
       },
-      "timestamp": "2026-12-03T23:02:16.038226974Z",
+      "timestamp": "2026-12-07T14:59:02.196189461Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -54,7 +54,7 @@
       "vulnerability": {
         "name": "CVE-2025-69419"
       },
-      "timestamp": "2026-12-03T23:02:16.094658725Z",
+      "timestamp": "2026-12-07T14:59:02.253553624Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -69,7 +69,7 @@
       "vulnerability": {
         "name": "CVE-2025-69420"
       },
-      "timestamp": "2026-12-03T23:02:16.15111922Z",
+      "timestamp": "2026-12-07T14:59:02.311945936Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -84,7 +84,7 @@
       "vulnerability": {
         "name": "CVE-2025-69421"
       },
-      "timestamp": "2026-12-03T23:02:16.206760446Z",
+      "timestamp": "2026-12-07T14:59:02.36906435Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -99,7 +99,7 @@
       "vulnerability": {
         "name": "CVE-2025-9230"
       },
-      "timestamp": "2026-12-03T23:02:16.319909413Z",
+      "timestamp": "2026-12-07T14:59:02.486557475Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -112,9 +112,54 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-107493"
+      },
+      "timestamp": "2026-12-07T14:59:03.131789159Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/openssl"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "When an application passes a stack to PEM_X509_INFO_read_bio_ex() to add entries to, and reading fails, OpenSSL frees every entry in the stack, both the old ones and any new ones, but leaves them in the stack. An application that passes an existing stack and keeps using it after a failed read may use memory that was already freed, which can cause a crash or, in principle, memory corruption. Only applications that pass an existing stack are affected, and OpenSSL itself does not do this.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The openssl package provides the openssl(1) command-line tool, which links the same libssl and libcrypto as the library package; every published image from 5.0.0 through 6.0.3 ships it at a version before the Ubuntu fix (3.0.2-0ubuntu1.31 on Ubuntu 22.04, 3.0.13-0ubuntu3.18 on Ubuntu 24.04), but it is never invoked at runtime. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application passes an existing, non-NULL stack to PEM_X509_INFO_read_bio_ex() or its related functions and keeps using it after a failed read. OpenSSL's own callers, including the TLS CA loading code, always pass NULL, and no Liquibase Secure component calls these functions, so the use after free is never reached."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107496"
+      },
+      "timestamp": "2026-12-07T14:59:03.190480018Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/openssl"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "Encrypting a CMS message to an EC certificate whose group order is 1 may cause CMS_encrypt() or CMS_encrypt_ex() to loop indefinitely. An attacker able to supply the recipient certificate to an application performing CMS encryption can cause that application to loop indefinitely, consuming CPU and resulting in Denial of Service. The OpenSSL TLS and QUIC implementations do not use this path.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The openssl package provides the openssl(1) command-line tool, which links the same libssl and libcrypto as the library package; every published image from 5.0.0 through 6.0.3 ships it at a version before the Ubuntu fix (3.0.2-0ubuntu1.31 on Ubuntu 22.04, 3.0.13-0ubuntu3.18 on Ubuntu 24.04), but it is never invoked at runtime. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application calls CMS_encrypt() or CMS_encrypt_ex() with an attacker-supplied EC recipient certificate whose group order is 1. OpenSSL's TLS implementation does not use this path, and no Liquibase Secure component performs CMS encryption through OpenSSL, so the infinite loop is never reached."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121482"
+      },
+      "timestamp": "2026-12-07T14:59:03.013615557Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/openssl"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "Verifying a maliciously crafted CMS or PKCS#7 SignedData message with CRL checking enabled may consume excessive CPU time, growing with the square of the message size. An attacker who can submit a CMS or PKCS#7 SignedData message to an application that verifies it with CRL checking enabled can occupy a CPU core for seconds to minutes, causing Denial of Service. Applications that leave CRL checking disabled are not affected.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The openssl package provides the openssl(1) command-line tool, which links the same libssl and libcrypto as the library package; every published image from 5.0.0 through 6.0.3 ships it at a version before the Ubuntu fix (3.0.2-0ubuntu1.31 on Ubuntu 22.04, 3.0.13-0ubuntu3.18 on Ubuntu 24.04), but it is never invoked at runtime. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application verifies attacker-supplied CMS or PKCS#7 SignedData with CRL checking enabled (X509_V_FLAG_CRL_CHECK set and CMS_NOCRL or PKCS7_NOCRL not passed); CRL checking is off by default. No Liquibase Secure component performs CMS or PKCS#7 verification through OpenSSL, so the vulnerable CRL distribution point scoring is never reached."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-22795"
       },
-      "timestamp": "2026-12-03T23:02:16.263642511Z",
+      "timestamp": "2026-12-07T14:59:02.427393208Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -129,7 +174,7 @@
       "vulnerability": {
         "name": "CVE-2026-35189"
       },
-      "timestamp": "2026-12-03T23:02:16.433510639Z",
+      "timestamp": "2026-12-07T14:59:02.603777684Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -144,7 +189,7 @@
       "vulnerability": {
         "name": "CVE-2026-45447"
       },
-      "timestamp": "2026-12-03T23:02:15.980958974Z",
+      "timestamp": "2026-12-07T14:59:02.137936346Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -159,7 +204,7 @@
       "vulnerability": {
         "name": "CVE-2026-54872"
       },
-      "timestamp": "2026-12-03T23:02:16.490540013Z",
+      "timestamp": "2026-12-07T14:59:02.661497254Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -174,7 +219,7 @@
       "vulnerability": {
         "name": "CVE-2026-75805"
       },
-      "timestamp": "2026-12-03T23:02:16.546862638Z",
+      "timestamp": "2026-12-07T14:59:02.719874069Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -189,7 +234,7 @@
       "vulnerability": {
         "name": "CVE-2026-75806"
       },
-      "timestamp": "2026-12-03T23:02:16.604626607Z",
+      "timestamp": "2026-12-07T14:59:02.777718679Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -204,7 +249,7 @@
       "vulnerability": {
         "name": "CVE-2026-77696"
       },
-      "timestamp": "2026-12-03T23:02:16.661447337Z",
+      "timestamp": "2026-12-07T14:59:02.836056579Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -219,7 +264,7 @@
       "vulnerability": {
         "name": "CVE-2026-84782"
       },
-      "timestamp": "2026-12-03T23:02:16.377001162Z",
+      "timestamp": "2026-12-07T14:59:02.545160893Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/openssl"
@@ -229,6 +274,21 @@
       "status_notes": "OpenSSL's DTLS retransmission logic mishandles a handshake message write that was suspended part-way through: the retransmitted message is read from a stale buffer offset and overwrites the state the suspended write needs to resume. A peer can receive heap memory as plaintext handshake data, or the read can reach unmapped memory and crash the process.",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "The openssl package provides the openssl(1) command-line tool, which links the same libssl and libcrypto as the library package. It is present in the image but never invoked at runtime, and the same rationale as the libssl3 assessment for this CVE applies: No process in the Liquibase Secure runtime path links OpenSSL: the JRE uses its own Java TLS and crypto providers and none of its native libraries link libssl or libcrypto, lpm is a statically linked Go binary, and the only binaries in the image that do link libssl or libcrypto (the wget, curl and openssl command-line tools, plus the coreutils digest utilities on noble) are never invoked after the image is built. OpenSSL's DTLS implementation is therefore never used by Liquibase Secure, and no DTLS handshake can be in flight for the retransmission logic to act on."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84786"
+      },
+      "timestamp": "2026-12-07T14:59:03.073290927Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/openssl"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "A DANE-enabled TLS client may crash by dereferencing a NULL pointer when processing an unusual combination of certificate and TLSA records. The impact is limited to a client crash (potential Denial of Service). Only applications that support combining the DANE PKI with a traditional PKI are potentially affected.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The openssl package provides the openssl(1) command-line tool, which links the same libssl and libcrypto as the library package; every published image from 5.0.0 through 6.0.3 ships it at a version before the Ubuntu fix (3.0.2-0ubuntu1.31 on Ubuntu 22.04, 3.0.13-0ubuntu3.18 on Ubuntu 24.04), but it is never invoked at runtime. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only by a DANE-enabled TLS client that combines DANE TLSA records with traditional PKI validation. Liquibase Secure does not use OpenSSL as a TLS client at runtime, and nothing in it enables OpenSSL's DANE API, so the vulnerable code is never reached."
     }
   ]
 }

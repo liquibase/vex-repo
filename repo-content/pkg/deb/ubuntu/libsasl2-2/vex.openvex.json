@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://openvex.dev/docs/public/vex-37770185dd6625a46babea6450b9cb00fd9bb54ce616c2a5c96ade74e827bbb1",
+  "@id": "merged-vex-25077d5e3bcf1b32b8b259b11a4cdd7fd2955e273588f090419617436606cd1e",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-03T23:02:07.878162051Z",
+  "timestamp": "2026-12-07T14:58:53.496606529Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2026-107161"
       },
-      "timestamp": "2026-12-03T23:02:07.878168253Z",
+      "timestamp": "2026-12-07T14:58:53.41784589Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsasl2-2"
@@ -19,6 +19,21 @@
       "status_notes": "A heap-based buffer overflow flaw was found in Cyrus SASL. The add_to_challenge() function in the DIGEST-MD5 plugin computes the size of the buffer needed for a challenge/response field before DIGEST-MD5 quoting is applied, but does not recompute that size when quoting (escaping special characters) makes the value longer. The under-sized buffer is then passed to strcat(), causing a heap-based out-of-bounds write whose size depends on attacker-controlled input. A malicious or on-path DIGEST-MD5 (or HTTP Digest) server can trigger this flaw in a connecting client by supplying a crafted challenge field, such as realm or nonce, most likely resulting in a crash of the client application.",
       "justification": "vulnerable_code_not_present",
       "impact_statement": "The heap buffer overflow is in add_to_challenge() in the Cyrus SASL DIGEST-MD5 plugin. The liquibase/liquibase-secure 6.0.3 image installs only the SASL library and the sasldb plugin package; the DIGEST-MD5 plugin (shipped in the separate libsasl2-modules package) is not installed, so the vulnerable code is not present. Liquibase itself does not use Cyrus SASL. Ubuntu has deferred the issue pending an upstream fix."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-132138"
+      },
+      "timestamp": "2026-12-07T14:58:53.475888556Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libsasl2-2"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "A flaw was found in cyrus-sasl. When processing authentication requests using the Salted Challenge Response Authentication Mechanism (SCRAM), a remote attacker can trigger a null pointer dereference by submitting unexpected channel-binding data. This causes the server process to crash before validating authentication proofs, leading to a Denial of Service (DoS).",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "libsasl2-2 is the Cyrus SASL library. The null pointer dereference is in the server side of the Cyrus SASL SCRAM mechanism, which is implemented by the SCRAM plugin shipped in the separate libsasl2-modules package. The published liquibase-secure images based on Ubuntu 22.04 (5.0.0 and 5.0.1) ship cyrus-sasl2 2.1.27+dfsg2-3ubuntu1.2, before the Ubuntu fix in 2.1.27+dfsg2-3ubuntu1.4, but install only the SASL library and the sasldb plugin; the SCRAM plugin is not installed in any published image, so the vulnerable code is not present. Nothing in the image acts as a SASL server either: the library is loaded only through the LDAP client library by curl and GnuPG's dirmngr, neither of which runs at runtime. Liquibase itself does not use Cyrus SASL; MongoDB SCRAM authentication goes through the MongoDB Java driver's own implementation. The Ubuntu 24.04-based images (5.0.2 onward) ship cyrus-sasl2 2.1.28, which Ubuntu does not list as affected."
     }
   ]
 }

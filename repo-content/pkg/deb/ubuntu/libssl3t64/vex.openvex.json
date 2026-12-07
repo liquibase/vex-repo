@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-45a68b009f3f346a4e3908dc587d701509149e760deb721c973341ef0b1507ad",
+  "@id": "merged-vex-3f7b413436ea119da5e4c903d14e85f07a5175b96ffd0eb4d70ea7bf162c103c",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-03T23:02:13.326835031Z",
+  "timestamp": "2026-12-07T14:58:59.434329152Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2025-15467"
       },
-      "timestamp": "2026-12-03T23:02:13.24722878Z",
+      "timestamp": "2026-12-07T14:58:59.124581173Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -24,7 +24,7 @@
       "vulnerability": {
         "name": "CVE-2025-68160"
       },
-      "timestamp": "2026-12-03T23:02:13.306063033Z",
+      "timestamp": "2026-12-07T14:58:59.182087672Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -39,7 +39,7 @@
       "vulnerability": {
         "name": "CVE-2025-69418"
       },
-      "timestamp": "2026-12-03T23:02:12.595037313Z",
+      "timestamp": "2026-12-07T14:58:58.482351585Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -54,7 +54,7 @@
       "vulnerability": {
         "name": "CVE-2025-69419"
       },
-      "timestamp": "2026-12-03T23:02:12.652025144Z",
+      "timestamp": "2026-12-07T14:58:58.540845693Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -69,7 +69,7 @@
       "vulnerability": {
         "name": "CVE-2025-69420"
       },
-      "timestamp": "2026-12-03T23:02:12.711357415Z",
+      "timestamp": "2026-12-07T14:58:58.599015Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -84,7 +84,7 @@
       "vulnerability": {
         "name": "CVE-2025-69421"
       },
-      "timestamp": "2026-12-03T23:02:12.77045209Z",
+      "timestamp": "2026-12-07T14:58:58.65682989Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -97,9 +97,54 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-107493"
+      },
+      "timestamp": "2026-12-07T14:58:59.354523904Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libssl3t64"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "When an application passes a stack to PEM_X509_INFO_read_bio_ex() to add entries to, and reading fails, OpenSSL frees every entry in the stack, both the old ones and any new ones, but leaves them in the stack. An application that passes an existing stack and keeps using it after a failed read may use memory that was already freed, which can cause a crash or, in principle, memory corruption. Only applications that pass an existing stack are affected, and OpenSSL itself does not do this.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libssl3t64 is the Ubuntu 24.04 OpenSSL library, shipped by the 5.0.2 through 6.0.3 images (3.0.13-0ubuntu3.6 through 3.0.13-0ubuntu3.16), all before the Ubuntu fix in 3.0.13-0ubuntu3.18. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application passes an existing, non-NULL stack to PEM_X509_INFO_read_bio_ex() or its related functions and keeps using it after a failed read. OpenSSL's own callers, including the TLS CA loading code, always pass NULL, and no Liquibase Secure component calls these functions, so the use after free is never reached."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107496"
+      },
+      "timestamp": "2026-12-07T14:58:59.412801945Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libssl3t64"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "Encrypting a CMS message to an EC certificate whose group order is 1 may cause CMS_encrypt() or CMS_encrypt_ex() to loop indefinitely. An attacker able to supply the recipient certificate to an application performing CMS encryption can cause that application to loop indefinitely, consuming CPU and resulting in Denial of Service. The OpenSSL TLS and QUIC implementations do not use this path.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libssl3t64 is the Ubuntu 24.04 OpenSSL library, shipped by the 5.0.2 through 6.0.3 images (3.0.13-0ubuntu3.6 through 3.0.13-0ubuntu3.16), all before the Ubuntu fix in 3.0.13-0ubuntu3.18. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application calls CMS_encrypt() or CMS_encrypt_ex() with an attacker-supplied EC recipient certificate whose group order is 1. OpenSSL's TLS implementation does not use this path, and no Liquibase Secure component performs CMS encryption through OpenSSL, so the infinite loop is never reached."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121482"
+      },
+      "timestamp": "2026-12-07T14:58:59.238939958Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libssl3t64"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "Verifying a maliciously crafted CMS or PKCS#7 SignedData message with CRL checking enabled may consume excessive CPU time, growing with the square of the message size. An attacker who can submit a CMS or PKCS#7 SignedData message to an application that verifies it with CRL checking enabled can occupy a CPU core for seconds to minutes, causing Denial of Service. Applications that leave CRL checking disabled are not affected.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libssl3t64 is the Ubuntu 24.04 OpenSSL library, shipped by the 5.0.2 through 6.0.3 images (3.0.13-0ubuntu3.6 through 3.0.13-0ubuntu3.16), all before the Ubuntu fix in 3.0.13-0ubuntu3.18. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application verifies attacker-supplied CMS or PKCS#7 SignedData with CRL checking enabled (X509_V_FLAG_CRL_CHECK set and CMS_NOCRL or PKCS7_NOCRL not passed); CRL checking is off by default. No Liquibase Secure component performs CMS or PKCS#7 verification through OpenSSL, so the vulnerable CRL distribution point scoring is never reached."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-22795"
       },
-      "timestamp": "2026-12-03T23:02:12.829526896Z",
+      "timestamp": "2026-12-07T14:58:58.715552168Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -114,7 +159,7 @@
       "vulnerability": {
         "name": "CVE-2026-35189"
       },
-      "timestamp": "2026-12-03T23:02:12.950310837Z",
+      "timestamp": "2026-12-07T14:58:58.832512123Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -129,7 +174,7 @@
       "vulnerability": {
         "name": "CVE-2026-45447"
       },
-      "timestamp": "2026-12-03T23:02:12.476805654Z",
+      "timestamp": "2026-12-07T14:58:58.366360347Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -144,7 +189,7 @@
       "vulnerability": {
         "name": "CVE-2026-54872"
       },
-      "timestamp": "2026-12-03T23:02:13.01008075Z",
+      "timestamp": "2026-12-07T14:58:58.890622424Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -159,7 +204,7 @@
       "vulnerability": {
         "name": "CVE-2026-54874"
       },
-      "timestamp": "2026-12-03T23:02:12.536831996Z",
+      "timestamp": "2026-12-07T14:58:58.423725486Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -174,7 +219,7 @@
       "vulnerability": {
         "name": "CVE-2026-75805"
       },
-      "timestamp": "2026-12-03T23:02:13.070266029Z",
+      "timestamp": "2026-12-07T14:58:58.948875277Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -189,7 +234,7 @@
       "vulnerability": {
         "name": "CVE-2026-75806"
       },
-      "timestamp": "2026-12-03T23:02:13.128765325Z",
+      "timestamp": "2026-12-07T14:58:59.007593355Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -204,7 +249,7 @@
       "vulnerability": {
         "name": "CVE-2026-77696"
       },
-      "timestamp": "2026-12-03T23:02:13.187476911Z",
+      "timestamp": "2026-12-07T14:58:59.065759539Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -219,7 +264,7 @@
       "vulnerability": {
         "name": "CVE-2026-84782"
       },
-      "timestamp": "2026-12-03T23:02:12.889640128Z",
+      "timestamp": "2026-12-07T14:58:58.774253921Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3t64"
@@ -229,6 +274,21 @@
       "status_notes": "OpenSSL's DTLS retransmission logic mishandles a handshake message write that was suspended part-way through: the retransmitted message is read from a stale buffer offset and overwrites the state the suspended write needs to resume. A peer can receive heap memory as plaintext handshake data, or the read can reach unmapped memory and crash the process.",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "libssl3t64 is Ubuntu noble's time64 ABI rename of libssl3; Liquibase Secure 5.0.2 through 5.2.2 shipped 3.0.13-0ubuntu3.6 through 3.0.13-0ubuntu3.15, all below the fixed 3.0.13-0ubuntu3.16. The same rationale as the libssl3 assessment for this CVE applies: No process in the Liquibase Secure runtime path links OpenSSL: the JRE uses its own Java TLS and crypto providers and none of its native libraries link libssl or libcrypto, lpm is a statically linked Go binary, and the only binaries in the image that do link libssl or libcrypto (the wget, curl and openssl command-line tools, plus the coreutils digest utilities on noble) are never invoked after the image is built. OpenSSL's DTLS implementation is therefore never used by Liquibase Secure, and no DTLS handshake can be in flight for the retransmission logic to act on."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84786"
+      },
+      "timestamp": "2026-12-07T14:58:59.296061794Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libssl3t64"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "A DANE-enabled TLS client may crash by dereferencing a NULL pointer when processing an unusual combination of certificate and TLSA records. The impact is limited to a client crash (potential Denial of Service). Only applications that support combining the DANE PKI with a traditional PKI are potentially affected.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libssl3t64 is the Ubuntu 24.04 OpenSSL library, shipped by the 5.0.2 through 6.0.3 images (3.0.13-0ubuntu3.6 through 3.0.13-0ubuntu3.16), all before the Ubuntu fix in 3.0.13-0ubuntu3.18. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only by a DANE-enabled TLS client that combines DANE TLSA records with traditional PKI validation. Liquibase Secure does not use OpenSSL as a TLS client at runtime, and nothing in it enables OpenSSL's DANE API, so the vulnerable code is never reached."
     }
   ]
 }

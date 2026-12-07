@@ -54,6 +54,67 @@
           "ref": "pkg:deb/ubuntu/libsasl2-modules-db"
         }
       ]
+    },
+    {
+      "id": "CVE-2026-132138",
+      "description": "A flaw was found in cyrus-sasl. When processing authentication requests using the Salted Challenge Response Authentication Mechanism (SCRAM), a remote attacker can trigger a null pointer dereference by submitting unexpected channel-binding data. This causes the server process to crash before validating authentication proofs, leading to a Denial of Service (DoS).",
+      "recommendation": "No action required. The vulnerable SCRAM plugin is not installed in the image, and Liquibase Secure does not run a SASL server.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.3,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The SCRAM plugin that contains the flaw is not installed in the image, and no process in the image acts as a SASL server.\n"
+        }
+      ],
+      "cwes": [
+        476
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-38vc-v59c-g6p7",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-132138",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-132138",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "libsasl2-modules-db provides only the Cyrus SASL sasldb plugin and is built from the same source package as the SASL library. The null pointer dereference is in the server side of the Cyrus SASL SCRAM mechanism, which is implemented by the SCRAM plugin shipped in the separate libsasl2-modules package. The published liquibase-secure images based on Ubuntu 22.04 (5.0.0 and 5.0.1) ship cyrus-sasl2 2.1.27+dfsg2-3ubuntu1.2, before the Ubuntu fix in 2.1.27+dfsg2-3ubuntu1.4, but install only the SASL library and the sasldb plugin; the SCRAM plugin is not installed in any published image, so the vulnerable code is not present. Nothing in the image acts as a SASL server either: the library is loaded only through the LDAP client library by curl and GnuPG's dirmngr, neither of which runs at runtime. Liquibase itself does not use Cyrus SASL; MongoDB SCRAM authentication goes through the MongoDB Java driver's own implementation. The Ubuntu 24.04-based images (5.0.2 onward) ship cyrus-sasl2 2.1.28, which Ubuntu does not list as affected.",
+        "justification": "vulnerable_code_not_present",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsasl2-modules-db",
+          "versions": [
+            {
+              "range": "vers:deb/<2.1.27+dfsg2-3ubuntu1.4",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
