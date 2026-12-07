@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-7536d1b1dabdc0f464b53b03739248e5469572ead649f76cd8d6190af86b662a",
+  "@id": "merged-vex-f96f01864bff150e0e7cd969a83559770212031b67495b080bff62207d9bb6d1",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-03T23:02:12.318999877Z",
+  "timestamp": "2026-12-07T14:58:58.205785347Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2025-15467"
       },
-      "timestamp": "2026-12-03T23:02:12.237498906Z",
+      "timestamp": "2026-12-07T14:58:57.890333649Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -24,7 +24,7 @@
       "vulnerability": {
         "name": "CVE-2025-68160"
       },
-      "timestamp": "2026-12-03T23:02:12.296925826Z",
+      "timestamp": "2026-12-07T14:58:57.948972435Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -39,7 +39,7 @@
       "vulnerability": {
         "name": "CVE-2025-69418"
       },
-      "timestamp": "2026-12-03T23:02:11.522112647Z",
+      "timestamp": "2026-12-07T14:58:57.190158251Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -54,7 +54,7 @@
       "vulnerability": {
         "name": "CVE-2025-69419"
       },
-      "timestamp": "2026-12-03T23:02:11.58052981Z",
+      "timestamp": "2026-12-07T14:58:57.249335873Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -69,7 +69,7 @@
       "vulnerability": {
         "name": "CVE-2025-69420"
       },
-      "timestamp": "2026-12-03T23:02:11.639916762Z",
+      "timestamp": "2026-12-07T14:58:57.307756741Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -84,7 +84,7 @@
       "vulnerability": {
         "name": "CVE-2025-69421"
       },
-      "timestamp": "2026-12-03T23:02:11.698897372Z",
+      "timestamp": "2026-12-07T14:58:57.364797555Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -99,7 +99,7 @@
       "vulnerability": {
         "name": "CVE-2025-9230"
       },
-      "timestamp": "2026-12-03T23:02:11.814905229Z",
+      "timestamp": "2026-12-07T14:58:57.47947814Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -112,9 +112,54 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-107493"
+      },
+      "timestamp": "2026-12-07T14:58:58.125199982Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "When an application passes a stack to PEM_X509_INFO_read_bio_ex() to add entries to, and reading fails, OpenSSL frees every entry in the stack, both the old ones and any new ones, but leaves them in the stack. An application that passes an existing stack and keeps using it after a failed read may use memory that was already freed, which can cause a crash or, in principle, memory corruption. Only applications that pass an existing stack are affected, and OpenSSL itself does not do this.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libssl3 is the Ubuntu 22.04 OpenSSL library, shipped by the 5.0.0 and 5.0.1 images (3.0.2-0ubuntu1.19 and 3.0.2-0ubuntu1.20), both before the Ubuntu fix in 3.0.2-0ubuntu1.31. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application passes an existing, non-NULL stack to PEM_X509_INFO_read_bio_ex() or its related functions and keeps using it after a failed read. OpenSSL's own callers, including the TLS CA loading code, always pass NULL, and no Liquibase Secure component calls these functions, so the use after free is never reached."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107496"
+      },
+      "timestamp": "2026-12-07T14:58:58.183237095Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "Encrypting a CMS message to an EC certificate whose group order is 1 may cause CMS_encrypt() or CMS_encrypt_ex() to loop indefinitely. An attacker able to supply the recipient certificate to an application performing CMS encryption can cause that application to loop indefinitely, consuming CPU and resulting in Denial of Service. The OpenSSL TLS and QUIC implementations do not use this path.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libssl3 is the Ubuntu 22.04 OpenSSL library, shipped by the 5.0.0 and 5.0.1 images (3.0.2-0ubuntu1.19 and 3.0.2-0ubuntu1.20), both before the Ubuntu fix in 3.0.2-0ubuntu1.31. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application calls CMS_encrypt() or CMS_encrypt_ex() with an attacker-supplied EC recipient certificate whose group order is 1. OpenSSL's TLS implementation does not use this path, and no Liquibase Secure component performs CMS encryption through OpenSSL, so the infinite loop is never reached."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121482"
+      },
+      "timestamp": "2026-12-07T14:58:58.007424406Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "Verifying a maliciously crafted CMS or PKCS#7 SignedData message with CRL checking enabled may consume excessive CPU time, growing with the square of the message size. An attacker who can submit a CMS or PKCS#7 SignedData message to an application that verifies it with CRL checking enabled can occupy a CPU core for seconds to minutes, causing Denial of Service. Applications that leave CRL checking disabled are not affected.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libssl3 is the Ubuntu 22.04 OpenSSL library, shipped by the 5.0.0 and 5.0.1 images (3.0.2-0ubuntu1.19 and 3.0.2-0ubuntu1.20), both before the Ubuntu fix in 3.0.2-0ubuntu1.31. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application verifies attacker-supplied CMS or PKCS#7 SignedData with CRL checking enabled (X509_V_FLAG_CRL_CHECK set and CMS_NOCRL or PKCS7_NOCRL not passed); CRL checking is off by default. No Liquibase Secure component performs CMS or PKCS#7 verification through OpenSSL, so the vulnerable CRL distribution point scoring is never reached."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-22795"
       },
-      "timestamp": "2026-12-03T23:02:11.756942665Z",
+      "timestamp": "2026-12-07T14:58:57.42179777Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -129,7 +174,7 @@
       "vulnerability": {
         "name": "CVE-2026-22796"
       },
-      "timestamp": "2026-12-03T23:02:10.993890219Z",
+      "timestamp": "2026-12-07T14:58:56.666141881Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -144,7 +189,7 @@
       "vulnerability": {
         "name": "CVE-2026-28387"
       },
-      "timestamp": "2026-12-03T23:02:11.052453203Z",
+      "timestamp": "2026-12-07T14:58:56.723394356Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -159,7 +204,7 @@
       "vulnerability": {
         "name": "CVE-2026-28388"
       },
-      "timestamp": "2026-12-03T23:02:11.111712438Z",
+      "timestamp": "2026-12-07T14:58:56.781917593Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -174,7 +219,7 @@
       "vulnerability": {
         "name": "CVE-2026-28389"
       },
-      "timestamp": "2026-12-03T23:02:11.169858704Z",
+      "timestamp": "2026-12-07T14:58:56.839739355Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -189,7 +234,7 @@
       "vulnerability": {
         "name": "CVE-2026-28390"
       },
-      "timestamp": "2026-12-03T23:02:11.228047576Z",
+      "timestamp": "2026-12-07T14:58:56.898130905Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -204,7 +249,7 @@
       "vulnerability": {
         "name": "CVE-2026-31789"
       },
-      "timestamp": "2026-12-03T23:02:11.287879834Z",
+      "timestamp": "2026-12-07T14:58:56.955961765Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -219,7 +264,7 @@
       "vulnerability": {
         "name": "CVE-2026-31790"
       },
-      "timestamp": "2026-12-03T23:02:11.346466194Z",
+      "timestamp": "2026-12-07T14:58:57.014273219Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -234,7 +279,7 @@
       "vulnerability": {
         "name": "CVE-2026-34180"
       },
-      "timestamp": "2026-12-03T23:02:11.405627393Z",
+      "timestamp": "2026-12-07T14:58:57.072784715Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -249,7 +294,7 @@
       "vulnerability": {
         "name": "CVE-2026-34182"
       },
-      "timestamp": "2026-12-03T23:02:10.345461147Z",
+      "timestamp": "2026-12-07T14:58:56.027560796Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -264,7 +309,7 @@
       "vulnerability": {
         "name": "CVE-2026-35189"
       },
-      "timestamp": "2026-12-03T23:02:11.934447341Z",
+      "timestamp": "2026-12-07T14:58:57.595960036Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -279,7 +324,7 @@
       "vulnerability": {
         "name": "CVE-2026-42766"
       },
-      "timestamp": "2026-12-03T23:02:10.404993161Z",
+      "timestamp": "2026-12-07T14:58:56.086263102Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -294,7 +339,7 @@
       "vulnerability": {
         "name": "CVE-2026-42767"
       },
-      "timestamp": "2026-12-03T23:02:10.464263326Z",
+      "timestamp": "2026-12-07T14:58:56.145312587Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -309,7 +354,7 @@
       "vulnerability": {
         "name": "CVE-2026-42770"
       },
-      "timestamp": "2026-12-03T23:02:10.522356149Z",
+      "timestamp": "2026-12-07T14:58:56.202810394Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -324,7 +369,7 @@
       "vulnerability": {
         "name": "CVE-2026-45445"
       },
-      "timestamp": "2026-12-03T23:02:10.581690943Z",
+      "timestamp": "2026-12-07T14:58:56.261120405Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -339,7 +384,7 @@
       "vulnerability": {
         "name": "CVE-2026-45446"
       },
-      "timestamp": "2026-12-03T23:02:10.640684698Z",
+      "timestamp": "2026-12-07T14:58:56.319702985Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -354,7 +399,7 @@
       "vulnerability": {
         "name": "CVE-2026-45447"
       },
-      "timestamp": "2026-12-03T23:02:10.22659411Z",
+      "timestamp": "2026-12-07T14:58:55.909806258Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -369,7 +414,7 @@
       "vulnerability": {
         "name": "CVE-2026-54872"
       },
-      "timestamp": "2026-12-03T23:02:11.996232314Z",
+      "timestamp": "2026-12-07T14:58:57.654433953Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -384,7 +429,7 @@
       "vulnerability": {
         "name": "CVE-2026-54874"
       },
-      "timestamp": "2026-12-03T23:02:11.463749342Z",
+      "timestamp": "2026-12-07T14:58:57.132014038Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -399,7 +444,7 @@
       "vulnerability": {
         "name": "CVE-2026-63072"
       },
-      "timestamp": "2026-12-03T23:02:10.876114838Z",
+      "timestamp": "2026-12-07T14:58:56.549850899Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -414,7 +459,7 @@
       "vulnerability": {
         "name": "CVE-2026-63074"
       },
-      "timestamp": "2026-12-03T23:02:10.935506148Z",
+      "timestamp": "2026-12-07T14:58:56.608393453Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -429,7 +474,7 @@
       "vulnerability": {
         "name": "CVE-2026-63076"
       },
-      "timestamp": "2026-12-03T23:02:10.699327547Z",
+      "timestamp": "2026-12-07T14:58:56.377373609Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -444,7 +489,7 @@
       "vulnerability": {
         "name": "CVE-2026-7383"
       },
-      "timestamp": "2026-12-03T23:02:10.758023273Z",
+      "timestamp": "2026-12-07T14:58:56.434999569Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -459,7 +504,7 @@
       "vulnerability": {
         "name": "CVE-2026-75803"
       },
-      "timestamp": "2026-12-03T23:02:10.817465466Z",
+      "timestamp": "2026-12-07T14:58:56.49220973Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -474,7 +519,7 @@
       "vulnerability": {
         "name": "CVE-2026-75805"
       },
-      "timestamp": "2026-12-03T23:02:12.054928461Z",
+      "timestamp": "2026-12-07T14:58:57.71510788Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -489,7 +534,7 @@
       "vulnerability": {
         "name": "CVE-2026-75806"
       },
-      "timestamp": "2026-12-03T23:02:12.114536938Z",
+      "timestamp": "2026-12-07T14:58:57.774056046Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -504,7 +549,7 @@
       "vulnerability": {
         "name": "CVE-2026-77696"
       },
-      "timestamp": "2026-12-03T23:02:12.173010755Z",
+      "timestamp": "2026-12-07T14:58:57.831798312Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -519,7 +564,7 @@
       "vulnerability": {
         "name": "CVE-2026-84782"
       },
-      "timestamp": "2026-12-03T23:02:11.87502887Z",
+      "timestamp": "2026-12-07T14:58:57.536677104Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"
@@ -532,9 +577,24 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-84786"
+      },
+      "timestamp": "2026-12-07T14:58:58.066293086Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libssl3"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "A DANE-enabled TLS client may crash by dereferencing a NULL pointer when processing an unusual combination of certificate and TLSA records. The impact is limited to a client crash (potential Denial of Service). Only applications that support combining the DANE PKI with a traditional PKI are potentially affected.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "libssl3 is the Ubuntu 22.04 OpenSSL library, shipped by the 5.0.0 and 5.0.1 images (3.0.2-0ubuntu1.19 and 3.0.2-0ubuntu1.20), both before the Ubuntu fix in 3.0.2-0ubuntu1.31. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only by a DANE-enabled TLS client that combines DANE TLSA records with traditional PKI validation. Liquibase Secure does not use OpenSSL as a TLS client at runtime, and nothing in it enables OpenSSL's DANE API, so the vulnerable code is never reached."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-9076"
       },
-      "timestamp": "2026-12-03T23:02:10.285539905Z",
+      "timestamp": "2026-12-07T14:58:55.968217438Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libssl3"

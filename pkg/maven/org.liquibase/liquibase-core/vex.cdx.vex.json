@@ -449,6 +449,375 @@
       ]
     },
     {
+      "id": "CVE-2026-121482",
+      "description": "Verifying a maliciously crafted CMS or PKCS#7 SignedData message with CRL checking enabled may consume excessive CPU time, growing with the square of the message size. An attacker who can submit a CMS or PKCS#7 SignedData message to an application that verifies it with CRL checking enabled can occupy a CPU core for seconds to minutes, causing Denial of Service. Applications that leave CRL checking disabled are not affected.",
+      "recommendation": "No action required. Liquibase Secure does not verify CMS or PKCS#7 messages with OpenSSL.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires OpenSSL CMS or PKCS#7 verification of attacker-supplied messages with CRL checking enabled, a path Liquibase Secure never invokes.\n"
+        }
+      ],
+      "cwes": [
+        407,
+        400
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-frqh-hqg8-j36v",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-121482",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-121482",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "libssl3 is the Ubuntu 22.04 OpenSSL library, shipped by the 5.0.0 and 5.0.1 images (3.0.2-0ubuntu1.19 and 3.0.2-0ubuntu1.20), both before the Ubuntu fix in 3.0.2-0ubuntu1.31. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application verifies attacker-supplied CMS or PKCS#7 SignedData with CRL checking enabled (X509_V_FLAG_CRL_CHECK set and CMS_NOCRL or PKCS7_NOCRL not passed); CRL checking is off by default. No Liquibase Secure component performs CMS or PKCS#7 verification through OpenSSL, so the vulnerable CRL distribution point scoring is never reached.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libssl3",
+          "versions": [
+            {
+              "range": "vers:deb/<3.0.2-0ubuntu1.31",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-121482",
+      "description": "Verifying a maliciously crafted CMS or PKCS#7 SignedData message with CRL checking enabled may consume excessive CPU time, growing with the square of the message size. An attacker who can submit a CMS or PKCS#7 SignedData message to an application that verifies it with CRL checking enabled can occupy a CPU core for seconds to minutes, causing Denial of Service. Applications that leave CRL checking disabled are not affected.",
+      "recommendation": "No action required. Liquibase Secure does not verify CMS or PKCS#7 messages with OpenSSL.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires OpenSSL CMS or PKCS#7 verification of attacker-supplied messages with CRL checking enabled, a path Liquibase Secure never invokes.\n"
+        }
+      ],
+      "cwes": [
+        407,
+        400
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-frqh-hqg8-j36v",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-121482",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-121482",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "libssl3t64 is the Ubuntu 24.04 OpenSSL library, shipped by the 5.0.2 through 6.0.3 images (3.0.13-0ubuntu3.6 through 3.0.13-0ubuntu3.16), all before the Ubuntu fix in 3.0.13-0ubuntu3.18. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application verifies attacker-supplied CMS or PKCS#7 SignedData with CRL checking enabled (X509_V_FLAG_CRL_CHECK set and CMS_NOCRL or PKCS7_NOCRL not passed); CRL checking is off by default. No Liquibase Secure component performs CMS or PKCS#7 verification through OpenSSL, so the vulnerable CRL distribution point scoring is never reached.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libssl3t64",
+          "versions": [
+            {
+              "range": "vers:deb/<3.0.13-0ubuntu3.18",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-121482",
+      "description": "Verifying a maliciously crafted CMS or PKCS#7 SignedData message with CRL checking enabled may consume excessive CPU time, growing with the square of the message size. An attacker who can submit a CMS or PKCS#7 SignedData message to an application that verifies it with CRL checking enabled can occupy a CPU core for seconds to minutes, causing Denial of Service. Applications that leave CRL checking disabled are not affected.",
+      "recommendation": "No action required. Liquibase Secure does not verify CMS or PKCS#7 messages with OpenSSL.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires OpenSSL CMS or PKCS#7 verification of attacker-supplied messages with CRL checking enabled, a path Liquibase Secure never invokes.\n"
+        }
+      ],
+      "cwes": [
+        407,
+        400
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-frqh-hqg8-j36v",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-121482",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-121482",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The openssl package provides the openssl(1) command-line tool, which links the same libssl and libcrypto as the library package; every published image from 5.0.0 through 6.0.3 ships it at a version before the Ubuntu fix (3.0.2-0ubuntu1.31 on Ubuntu 22.04, 3.0.13-0ubuntu3.18 on Ubuntu 24.04), but it is never invoked at runtime. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application verifies attacker-supplied CMS or PKCS#7 SignedData with CRL checking enabled (X509_V_FLAG_CRL_CHECK set and CMS_NOCRL or PKCS7_NOCRL not passed); CRL checking is off by default. No Liquibase Secure component performs CMS or PKCS#7 verification through OpenSSL, so the vulnerable CRL distribution point scoring is never reached.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/openssl",
+          "versions": [
+            {
+              "range": "vers:deb/<3.0.2-0ubuntu1.31|>=3.0.13|<3.0.13-0ubuntu3.18",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-84786",
+      "description": "A DANE-enabled TLS client may crash by dereferencing a NULL pointer when processing an unusual combination of certificate and TLSA records. The impact is limited to a client crash (potential Denial of Service). Only applications that support combining the DANE PKI with a traditional PKI are potentially affected.",
+      "recommendation": "No action required. Liquibase Secure does not use OpenSSL's DANE support.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires a DANE-enabled OpenSSL TLS client; Liquibase Secure makes no TLS connections through OpenSSL and never enables DANE.\n"
+        }
+      ],
+      "cwes": [
+        476
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-fwhc-6r4g-7gqw",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84786",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-84786",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "libssl3 is the Ubuntu 22.04 OpenSSL library, shipped by the 5.0.0 and 5.0.1 images (3.0.2-0ubuntu1.19 and 3.0.2-0ubuntu1.20), both before the Ubuntu fix in 3.0.2-0ubuntu1.31. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only by a DANE-enabled TLS client that combines DANE TLSA records with traditional PKI validation. Liquibase Secure does not use OpenSSL as a TLS client at runtime, and nothing in it enables OpenSSL's DANE API, so the vulnerable code is never reached.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libssl3",
+          "versions": [
+            {
+              "range": "vers:deb/<3.0.2-0ubuntu1.31",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-84786",
+      "description": "A DANE-enabled TLS client may crash by dereferencing a NULL pointer when processing an unusual combination of certificate and TLSA records. The impact is limited to a client crash (potential Denial of Service). Only applications that support combining the DANE PKI with a traditional PKI are potentially affected.",
+      "recommendation": "No action required. Liquibase Secure does not use OpenSSL's DANE support.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires a DANE-enabled OpenSSL TLS client; Liquibase Secure makes no TLS connections through OpenSSL and never enables DANE.\n"
+        }
+      ],
+      "cwes": [
+        476
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-fwhc-6r4g-7gqw",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84786",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-84786",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "libssl3t64 is the Ubuntu 24.04 OpenSSL library, shipped by the 5.0.2 through 6.0.3 images (3.0.13-0ubuntu3.6 through 3.0.13-0ubuntu3.16), all before the Ubuntu fix in 3.0.13-0ubuntu3.18. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only by a DANE-enabled TLS client that combines DANE TLSA records with traditional PKI validation. Liquibase Secure does not use OpenSSL as a TLS client at runtime, and nothing in it enables OpenSSL's DANE API, so the vulnerable code is never reached.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libssl3t64",
+          "versions": [
+            {
+              "range": "vers:deb/<3.0.13-0ubuntu3.18",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-84786",
+      "description": "A DANE-enabled TLS client may crash by dereferencing a NULL pointer when processing an unusual combination of certificate and TLSA records. The impact is limited to a client crash (potential Denial of Service). Only applications that support combining the DANE PKI with a traditional PKI are potentially affected.",
+      "recommendation": "No action required. Liquibase Secure does not use OpenSSL's DANE support.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires a DANE-enabled OpenSSL TLS client; Liquibase Secure makes no TLS connections through OpenSSL and never enables DANE.\n"
+        }
+      ],
+      "cwes": [
+        476
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-fwhc-6r4g-7gqw",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84786",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-84786",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The openssl package provides the openssl(1) command-line tool, which links the same libssl and libcrypto as the library package; every published image from 5.0.0 through 6.0.3 ships it at a version before the Ubuntu fix (3.0.2-0ubuntu1.31 on Ubuntu 22.04, 3.0.13-0ubuntu3.18 on Ubuntu 24.04), but it is never invoked at runtime. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only by a DANE-enabled TLS client that combines DANE TLSA records with traditional PKI validation. Liquibase Secure does not use OpenSSL as a TLS client at runtime, and nothing in it enables OpenSSL's DANE API, so the vulnerable code is never reached.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/openssl",
+          "versions": [
+            {
+              "range": "vers:deb/<3.0.2-0ubuntu1.31|>=3.0.13|<3.0.13-0ubuntu3.18",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-40682",
       "description": "XML External Entity (XXE) via Unsanitized Dictionary Parsing in Apache OpenNLP DictionaryEntryPersistor. Versions before 2.5.9 and before 3.0.0-M3 initialize dictionary XML parsing without secure processing or DTD restrictions, allowing attacker-supplied dictionary files to trigger local file disclosure or server-side request forgery during SAX parsing.",
       "recommendation": "No action required for Liquibase Secure. The vulnerable OpenNLP dictionary parsing API is not reachable from production code.",
@@ -492,6 +861,494 @@
           "versions": [
             {
               "range": "vers:maven/<2.5.9",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107493",
+      "description": "When an application passes a stack to PEM_X509_INFO_read_bio_ex() to add entries to, and reading fails, OpenSSL frees every entry in the stack, both the old ones and any new ones, but leaves them in the stack. An application that passes an existing stack and keeps using it after a failed read may use memory that was already freed, which can cause a crash or, in principle, memory corruption. Only applications that pass an existing stack are affected, and OpenSSL itself does not do this.",
+      "recommendation": "No action required. Liquibase Secure does not call the affected OpenSSL PEM functions.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.7,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires an application that passes an existing stack to PEM_X509_INFO_read_bio_ex(); neither OpenSSL itself nor any Liquibase Secure component does so.\n"
+        }
+      ],
+      "cwes": [
+        416
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-jvvm-vvmf-jf3r",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107493",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-107493",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "libssl3 is the Ubuntu 22.04 OpenSSL library, shipped by the 5.0.0 and 5.0.1 images (3.0.2-0ubuntu1.19 and 3.0.2-0ubuntu1.20), both before the Ubuntu fix in 3.0.2-0ubuntu1.31. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application passes an existing, non-NULL stack to PEM_X509_INFO_read_bio_ex() or its related functions and keeps using it after a failed read. OpenSSL's own callers, including the TLS CA loading code, always pass NULL, and no Liquibase Secure component calls these functions, so the use after free is never reached.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libssl3",
+          "versions": [
+            {
+              "range": "vers:deb/<3.0.2-0ubuntu1.31",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107493",
+      "description": "When an application passes a stack to PEM_X509_INFO_read_bio_ex() to add entries to, and reading fails, OpenSSL frees every entry in the stack, both the old ones and any new ones, but leaves them in the stack. An application that passes an existing stack and keeps using it after a failed read may use memory that was already freed, which can cause a crash or, in principle, memory corruption. Only applications that pass an existing stack are affected, and OpenSSL itself does not do this.",
+      "recommendation": "No action required. Liquibase Secure does not call the affected OpenSSL PEM functions.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.7,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires an application that passes an existing stack to PEM_X509_INFO_read_bio_ex(); neither OpenSSL itself nor any Liquibase Secure component does so.\n"
+        }
+      ],
+      "cwes": [
+        416
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-jvvm-vvmf-jf3r",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107493",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-107493",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "libssl3t64 is the Ubuntu 24.04 OpenSSL library, shipped by the 5.0.2 through 6.0.3 images (3.0.13-0ubuntu3.6 through 3.0.13-0ubuntu3.16), all before the Ubuntu fix in 3.0.13-0ubuntu3.18. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application passes an existing, non-NULL stack to PEM_X509_INFO_read_bio_ex() or its related functions and keeps using it after a failed read. OpenSSL's own callers, including the TLS CA loading code, always pass NULL, and no Liquibase Secure component calls these functions, so the use after free is never reached.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libssl3t64",
+          "versions": [
+            {
+              "range": "vers:deb/<3.0.13-0ubuntu3.18",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107493",
+      "description": "When an application passes a stack to PEM_X509_INFO_read_bio_ex() to add entries to, and reading fails, OpenSSL frees every entry in the stack, both the old ones and any new ones, but leaves them in the stack. An application that passes an existing stack and keeps using it after a failed read may use memory that was already freed, which can cause a crash or, in principle, memory corruption. Only applications that pass an existing stack are affected, and OpenSSL itself does not do this.",
+      "recommendation": "No action required. Liquibase Secure does not call the affected OpenSSL PEM functions.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.7,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires an application that passes an existing stack to PEM_X509_INFO_read_bio_ex(); neither OpenSSL itself nor any Liquibase Secure component does so.\n"
+        }
+      ],
+      "cwes": [
+        416
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-jvvm-vvmf-jf3r",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107493",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-107493",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The openssl package provides the openssl(1) command-line tool, which links the same libssl and libcrypto as the library package; every published image from 5.0.0 through 6.0.3 ships it at a version before the Ubuntu fix (3.0.2-0ubuntu1.31 on Ubuntu 22.04, 3.0.13-0ubuntu3.18 on Ubuntu 24.04), but it is never invoked at runtime. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application passes an existing, non-NULL stack to PEM_X509_INFO_read_bio_ex() or its related functions and keeps using it after a failed read. OpenSSL's own callers, including the TLS CA loading code, always pass NULL, and no Liquibase Secure component calls these functions, so the use after free is never reached.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/openssl",
+          "versions": [
+            {
+              "range": "vers:deb/<3.0.2-0ubuntu1.31|>=3.0.13|<3.0.13-0ubuntu3.18",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107496",
+      "description": "Encrypting a CMS message to an EC certificate whose group order is 1 may cause CMS_encrypt() or CMS_encrypt_ex() to loop indefinitely. An attacker able to supply the recipient certificate to an application performing CMS encryption can cause that application to loop indefinitely, consuming CPU and resulting in Denial of Service. The OpenSSL TLS and QUIC implementations do not use this path.",
+      "recommendation": "No action required. Liquibase Secure does not perform CMS encryption with OpenSSL.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires OpenSSL CMS encryption to an attacker-supplied EC certificate, a path Liquibase Secure never invokes.\n"
+        }
+      ],
+      "cwes": [
+        835
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-vv67-6crp-mvmp",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107496",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-107496",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "libssl3 is the Ubuntu 22.04 OpenSSL library, shipped by the 5.0.0 and 5.0.1 images (3.0.2-0ubuntu1.19 and 3.0.2-0ubuntu1.20), both before the Ubuntu fix in 3.0.2-0ubuntu1.31. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application calls CMS_encrypt() or CMS_encrypt_ex() with an attacker-supplied EC recipient certificate whose group order is 1. OpenSSL's TLS implementation does not use this path, and no Liquibase Secure component performs CMS encryption through OpenSSL, so the infinite loop is never reached.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libssl3",
+          "versions": [
+            {
+              "range": "vers:deb/<3.0.2-0ubuntu1.31",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107496",
+      "description": "Encrypting a CMS message to an EC certificate whose group order is 1 may cause CMS_encrypt() or CMS_encrypt_ex() to loop indefinitely. An attacker able to supply the recipient certificate to an application performing CMS encryption can cause that application to loop indefinitely, consuming CPU and resulting in Denial of Service. The OpenSSL TLS and QUIC implementations do not use this path.",
+      "recommendation": "No action required. Liquibase Secure does not perform CMS encryption with OpenSSL.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires OpenSSL CMS encryption to an attacker-supplied EC certificate, a path Liquibase Secure never invokes.\n"
+        }
+      ],
+      "cwes": [
+        835
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-vv67-6crp-mvmp",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107496",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-107496",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "libssl3t64 is the Ubuntu 24.04 OpenSSL library, shipped by the 5.0.2 through 6.0.3 images (3.0.13-0ubuntu3.6 through 3.0.13-0ubuntu3.16), all before the Ubuntu fix in 3.0.13-0ubuntu3.18. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application calls CMS_encrypt() or CMS_encrypt_ex() with an attacker-supplied EC recipient certificate whose group order is 1. OpenSSL's TLS implementation does not use this path, and no Liquibase Secure component performs CMS encryption through OpenSSL, so the infinite loop is never reached.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libssl3t64",
+          "versions": [
+            {
+              "range": "vers:deb/<3.0.13-0ubuntu3.18",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107496",
+      "description": "Encrypting a CMS message to an EC certificate whose group order is 1 may cause CMS_encrypt() or CMS_encrypt_ex() to loop indefinitely. An attacker able to supply the recipient certificate to an application performing CMS encryption can cause that application to loop indefinitely, consuming CPU and resulting in Denial of Service. The OpenSSL TLS and QUIC implementations do not use this path.",
+      "recommendation": "No action required. Liquibase Secure does not perform CMS encryption with OpenSSL.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation requires OpenSSL CMS encryption to an attacker-supplied EC certificate, a path Liquibase Secure never invokes.\n"
+        }
+      ],
+      "cwes": [
+        835
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-vv67-6crp-mvmp",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107496",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-107496",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The openssl package provides the openssl(1) command-line tool, which links the same libssl and libcrypto as the library package; every published image from 5.0.0 through 6.0.3 ships it at a version before the Ubuntu fix (3.0.2-0ubuntu1.31 on Ubuntu 22.04, 3.0.13-0ubuntu3.18 on Ubuntu 24.04), but it is never invoked at runtime. No process in the Liquibase Secure runtime path loads OpenSSL. The container entrypoint is a shell script that execs the Liquibase Java CLI; the bundled Java runtime uses its own Java TLS and crypto providers and none of its native libraries load libssl or libcrypto, and lpm is a statically linked Go binary. In every published liquibase-secure image from 5.0.0 through 6.0.3, the binaries that load libssl are the curl, wget and openssl command-line tools, and libcrypto is additionally loaded by GnuPG's dirmngr (through the LDAP and SASL libraries) and, on the Ubuntu 24.04-based tags from 5.0.2 onward, by the coreutils checksum tools and sort. wget and sha256sum run only while the image is built, to download and verify the Liquibase archive, and none of these tools is invoked by the entrypoint or the CLI. The flaw is reached only when an application calls CMS_encrypt() or CMS_encrypt_ex() with an attacker-supplied EC recipient certificate whose group order is 1. OpenSSL's TLS implementation does not use this path, and no Liquibase Secure component performs CMS encryption through OpenSSL, so the infinite loop is never reached.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/openssl",
+          "versions": [
+            {
+              "range": "vers:deb/<3.0.2-0ubuntu1.31|>=3.0.13|<3.0.13-0ubuntu3.18",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-132138",
+      "description": "A flaw was found in cyrus-sasl. When processing authentication requests using the Salted Challenge Response Authentication Mechanism (SCRAM), a remote attacker can trigger a null pointer dereference by submitting unexpected channel-binding data. This causes the server process to crash before validating authentication proofs, leading to a Denial of Service (DoS).",
+      "recommendation": "No action required. The vulnerable SCRAM plugin is not installed in the image, and Liquibase Secure does not run a SASL server.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.3,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The SCRAM plugin that contains the flaw is not installed in the image, and no process in the image acts as a SASL server.\n"
+        }
+      ],
+      "cwes": [
+        476
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-38vc-v59c-g6p7",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-132138",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-132138",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "libsasl2-2 is the Cyrus SASL library. The null pointer dereference is in the server side of the Cyrus SASL SCRAM mechanism, which is implemented by the SCRAM plugin shipped in the separate libsasl2-modules package. The published liquibase-secure images based on Ubuntu 22.04 (5.0.0 and 5.0.1) ship cyrus-sasl2 2.1.27+dfsg2-3ubuntu1.2, before the Ubuntu fix in 2.1.27+dfsg2-3ubuntu1.4, but install only the SASL library and the sasldb plugin; the SCRAM plugin is not installed in any published image, so the vulnerable code is not present. Nothing in the image acts as a SASL server either: the library is loaded only through the LDAP client library by curl and GnuPG's dirmngr, neither of which runs at runtime. Liquibase itself does not use Cyrus SASL; MongoDB SCRAM authentication goes through the MongoDB Java driver's own implementation. The Ubuntu 24.04-based images (5.0.2 onward) ship cyrus-sasl2 2.1.28, which Ubuntu does not list as affected.",
+        "justification": "vulnerable_code_not_present",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsasl2-2",
+          "versions": [
+            {
+              "range": "vers:deb/<2.1.27+dfsg2-3ubuntu1.4",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-132138",
+      "description": "A flaw was found in cyrus-sasl. When processing authentication requests using the Salted Challenge Response Authentication Mechanism (SCRAM), a remote attacker can trigger a null pointer dereference by submitting unexpected channel-binding data. This causes the server process to crash before validating authentication proofs, leading to a Denial of Service (DoS).",
+      "recommendation": "No action required. The vulnerable SCRAM plugin is not installed in the image, and Liquibase Secure does not run a SASL server.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.3,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The SCRAM plugin that contains the flaw is not installed in the image, and no process in the image acts as a SASL server.\n"
+        }
+      ],
+      "cwes": [
+        476
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-38vc-v59c-g6p7",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-132138",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-132138",
+          "title": "Ubuntu CVE Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "libsasl2-modules-db provides only the Cyrus SASL sasldb plugin and is built from the same source package as the SASL library. The null pointer dereference is in the server side of the Cyrus SASL SCRAM mechanism, which is implemented by the SCRAM plugin shipped in the separate libsasl2-modules package. The published liquibase-secure images based on Ubuntu 22.04 (5.0.0 and 5.0.1) ship cyrus-sasl2 2.1.27+dfsg2-3ubuntu1.2, before the Ubuntu fix in 2.1.27+dfsg2-3ubuntu1.4, but install only the SASL library and the sasldb plugin; the SCRAM plugin is not installed in any published image, so the vulnerable code is not present. Nothing in the image acts as a SASL server either: the library is loaded only through the LDAP client library by curl and GnuPG's dirmngr, neither of which runs at runtime. Liquibase itself does not use Cyrus SASL; MongoDB SCRAM authentication goes through the MongoDB Java driver's own implementation. The Ubuntu 24.04-based images (5.0.2 onward) ship cyrus-sasl2 2.1.28, which Ubuntu does not list as affected.",
+        "justification": "vulnerable_code_not_present",
+        "firstIssued": "2026-12-03T00:00:00Z",
+        "lastUpdated": "2026-12-03T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsasl2-modules-db",
+          "versions": [
+            {
+              "range": "vers:deb/<2.1.27+dfsg2-3ubuntu1.4",
               "status": "unaffected"
             }
           ]
