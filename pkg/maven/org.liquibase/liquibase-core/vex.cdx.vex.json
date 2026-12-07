@@ -1356,6 +1356,67 @@
       ]
     },
     {
+      "id": "CVE-2026-119586",
+      "description": "SQLite command-line shell through 3.54.1 contains a command injection vulnerability in the .recover command that emits attacker-planted dot-commands stored in sqlite_schema.sql values verbatim. Attackers can craft a database whose schema holds a valid CREATE statement followed by a .shell or .system line, executing OS commands when victims pipe .recover output into sqlite3.",
+      "recommendation": "No action required. Liquibase Secure images do not include the sqlite3 command-line shell.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.8,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The vulnerable .recover command belongs to the sqlite3 command-line shell, which is not installed in Liquibase Secure images. Only the libsqlite3-0 shared library is present, from the Ubuntu base layer, and no Liquibase Secure component loads it.\n"
+        }
+      ],
+      "cwes": [
+        77
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-2h5x-4qp8-353h",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119586",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9511-1",
+          "title": "Ubuntu Security Notice USN-9511-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This issue is in the sqlite3 command-line shell: its .recover command emits dot-commands stored in a crafted database's schema verbatim, and they run as shell commands only when that output is piped back into the sqlite3 shell. The shell is shipped in the separate sqlite3 Ubuntu package, which no Liquibase Secure image installs, and no image contains a sqlite3 executable. The images carry only the shared library libsqlite3-0, inherited from the Ubuntu base image; the only binaries that load it are gpg (and, on Ubuntu 24.04 images, keyboxd) from the base layer, and neither the entrypoint script nor the Liquibase Java CLI runs them or the sqlite3 shell. SQLite support in Liquibase goes through the optional sqlite-jdbc driver, which embeds its own native library and does not use the OS package. Ubuntu has published a fixed package for 22.04 (3.37.2-2ubuntu0.10, USN-9511-1).",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-07T00:00:00Z",
+        "lastUpdated": "2026-12-07T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.37.2-2ubuntu0.10",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-42027",
       "description": "Apache OpenNLP ExtensionLoader is vulnerable to arbitrary class instantiation via attacker-controlled input passed to the extension loading mechanism, potentially allowing remote code execution.",
       "recommendation": "No action required for Liquibase Secure. The vulnerable OpenNLP ExtensionLoader API is not reachable from production code.",
