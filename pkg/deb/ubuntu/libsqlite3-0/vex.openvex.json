@@ -1,8 +1,8 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-2d1a777163b6d3125b0514fa4bacf058ea8178e33c0b463e45b8f5064c197567",
+  "@id": "merged-vex-076efca2a5792e40bba18e4c97a90138896b1606b6036cc720bf8354c6967631",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-07T14:58:54.897623868Z",
+  "timestamp": "2026-12-07T16:28:26.42303729Z",
   "version": 1,
   "statements": [
     {
@@ -12,7 +12,7 @@
           "BIT-sqlite-2026-11822"
         ]
       },
-      "timestamp": "2026-12-07T14:58:54.235217764Z",
+      "timestamp": "2026-12-07T16:28:25.728365753Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -30,7 +30,7 @@
           "BIT-sqlite-2026-11824"
         ]
       },
-      "timestamp": "2026-12-07T14:58:54.293180854Z",
+      "timestamp": "2026-12-07T16:28:25.786165338Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -48,7 +48,7 @@
           "BIT-sqlite-2026-119371"
         ]
       },
-      "timestamp": "2026-12-07T14:58:54.352875148Z",
+      "timestamp": "2026-12-07T16:28:25.843706637Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -66,7 +66,7 @@
           "BIT-sqlite-2026-119372"
         ]
       },
-      "timestamp": "2026-12-07T14:58:54.410630556Z",
+      "timestamp": "2026-12-07T16:28:25.900310236Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -84,7 +84,7 @@
           "BIT-sqlite-2026-119373"
         ]
       },
-      "timestamp": "2026-12-07T14:58:54.46948539Z",
+      "timestamp": "2026-12-07T16:28:25.956269075Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -102,7 +102,7 @@
           "BIT-sqlite-2026-119374"
         ]
       },
-      "timestamp": "2026-12-07T14:58:54.527070515Z",
+      "timestamp": "2026-12-07T16:28:26.011618493Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -123,7 +123,7 @@
           "RUSTSEC-2026-0502"
         ]
       },
-      "timestamp": "2026-12-07T14:58:54.584015736Z",
+      "timestamp": "2026-12-07T16:28:26.06852222Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -141,7 +141,7 @@
           "BIT-sqlite-2026-119376"
         ]
       },
-      "timestamp": "2026-12-07T14:58:54.64346703Z",
+      "timestamp": "2026-12-07T16:28:26.124115928Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -159,7 +159,7 @@
           "BIT-sqlite-2026-119377"
         ]
       },
-      "timestamp": "2026-12-07T14:58:54.701748287Z",
+      "timestamp": "2026-12-07T16:28:26.179780179Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -177,7 +177,7 @@
           "BIT-sqlite-2026-119378"
         ]
       },
-      "timestamp": "2026-12-07T14:58:54.760730923Z",
+      "timestamp": "2026-12-07T16:28:26.234990725Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -195,7 +195,7 @@
           "BIT-sqlite-2026-119379"
         ]
       },
-      "timestamp": "2026-12-07T14:58:54.819230989Z",
+      "timestamp": "2026-12-07T16:28:26.291719857Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -208,12 +208,30 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-119586",
+        "aliases": [
+          "BIT-sqlite-2026-119586"
+        ]
+      },
+      "timestamp": "2026-12-07T16:28:26.403666712Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libsqlite3-0"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "SQLite command-line shell through 3.54.1 contains a command injection vulnerability in the .recover command that emits attacker-planted dot-commands stored in sqlite_schema.sql values verbatim. Attackers can craft a database whose schema holds a valid CREATE statement followed by a .shell or .system line, executing OS commands when victims pipe .recover output into sqlite3.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This issue is in the sqlite3 command-line shell: its .recover command emits dot-commands stored in a crafted database's schema verbatim, and they run as shell commands only when that output is piped back into the sqlite3 shell. The shell is shipped in the separate sqlite3 Ubuntu package, which no Liquibase Secure image installs, and no image contains a sqlite3 executable. The images carry only the shared library libsqlite3-0, inherited from the Ubuntu base image; the only binaries that load it are gpg (and, on Ubuntu 24.04 images, keyboxd) from the base layer, and neither the entrypoint script nor the Liquibase Java CLI runs them or the sqlite3 shell. SQLite support in Liquibase goes through the optional sqlite-jdbc driver, which embeds its own native library and does not use the OS package. Ubuntu has published a fixed package for 22.04 (3.37.2-2ubuntu0.10, USN-9511-1)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-119591",
         "aliases": [
           "BIT-sqlite-2026-119591"
         ]
       },
-      "timestamp": "2026-12-07T14:58:54.87728022Z",
+      "timestamp": "2026-12-07T16:28:26.347991907Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -228,7 +246,7 @@
       "vulnerability": {
         "name": "CVE-2026-39113"
       },
-      "timestamp": "2026-12-07T14:58:54.058668682Z",
+      "timestamp": "2026-12-07T16:28:25.558628095Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -243,7 +261,7 @@
       "vulnerability": {
         "name": "CVE-2026-50812"
       },
-      "timestamp": "2026-12-07T14:58:54.118297664Z",
+      "timestamp": "2026-12-07T16:28:25.615850537Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
@@ -258,7 +276,7 @@
       "vulnerability": {
         "name": "CVE-2026-50813"
       },
-      "timestamp": "2026-12-07T14:58:54.176225655Z",
+      "timestamp": "2026-12-07T16:28:25.671933695Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libsqlite3-0"
