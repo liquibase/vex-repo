@@ -211,6 +211,7 @@ jobs:
             vex
           sparse-checkout-cone-mode: true
 
+      # Checked out into enterprise-sources/, never enterprise/: that folder is published as is.
       # The Enterprise assessments live in the Datical org, next to the code they cover. One token per source, so a
       # source the app cannot read only affects its own deliverables. A token or checkout failure must not stop Secure
       # and the platform images from publishing: the generation step below keeps that source's published documents.
@@ -233,7 +234,7 @@ jobs:
         with:
           repository: Datical/datical-service
           token: ${{ steps.token-datical-service.outputs.token }}
-          path: enterprise/datical-service
+          path: enterprise-sources/datical-service
           persist-credentials: false
           sparse-checkout: |
             vex
@@ -258,7 +259,7 @@ jobs:
         with:
           repository: Datical/UpdateSiteDeployer
           token: ${{ steps.token-updatesitedeployer.outputs.token }}
-          path: enterprise/UpdateSiteDeployer
+          path: enterprise-sources/UpdateSiteDeployer
           persist-credentials: false
           sparse-checkout: |
             vex
@@ -415,7 +416,7 @@ jobs:
             folder="pkg/${folder%%[?@]*}"
             published=$folder
             [[ "$product" == pkg:oci/* ]] || published="enterprise/$name"
-            vex="enterprise/$source/vex"
+            vex="enterprise-sources/$source/vex"
             if [[ "$(checkout_of "$source")" != success ]]; then
               echo "::error::could not check out Datical/$source with the GitHub App token, so $name cannot be generated"
               keep "$name" "$published"
