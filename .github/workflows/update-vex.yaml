@@ -101,10 +101,10 @@ jobs:
           last_change() { # <repo> <ref> <path>
             gh api "repos/$1/commits?sha=$2&path=$3&per_page=1" --jq '.[0].commit.committer.date // empty'
           }
-          has_entries() { # <repo> <ref>: true when its assessments file lists at least one entry
-            local n
-            n=$(gh api -H "Accept: application/vnd.github.raw" "repos/$1/contents/vex/assessments.yaml?ref=$2" \
-              | grep -c '^[[:space:]]*- vulnerability:' || true)
+          has_entries() { # <repo> <ref>: true when its assessments file lists at least one entry; an API error fails the step
+            local body n
+            body=$(gh api -H "Accept: application/vnd.github.raw" "repos/$1/contents/vex/assessments.yaml?ref=$2") || return 1
+            n=$(grep -c '^[[:space:]]*- vulnerability:' <<< "$body" || true)
             [[ "$n" -gt 0 ]] && echo true || echo false
           }
           # <Datical source repository> <branch> <folder of one of its published documents> <token variable>
@@ -468,19 +468,32 @@ jobs:
             folder="pkg/${folder%%[?@]*}"
             published=$folder
             [[ "$product" == pkg:oci/* ]] || published="enterprise/$name"
-            # A source that cannot be read leaves the deliverable incomplete, so it keeps its published documents.
+            # A source that cannot be checked out, or whose file cannot be read as YAML, leaves the deliverable
+            # incomplete, so it keeps its published documents. Only a file that reads and lists no entry is empty.
             unread=()
+            unparsable=()
             with_entries=()
             for source in "${sources[@]}"; do
+              file="enterprise-sources/$source/vex/assessments.yaml"
               if [[ "$(checkout_of "$source")" != success ]]; then
                 unread+=("$source")
-              elif [[ -f "enterprise-sources/$source/vex/assessments.yaml" ]] \
-                  && [[ "$(yq '.assessments // [] | length' "enterprise-sources/$source/vex/assessments.yaml")" -gt 0 ]]; then
-                with_entries+=("$source")
+              elif [[ -f "$file" ]]; then
+                count=$(yq '.assessments // [] | length' "$file" 2> /dev/null)
+                status=$?
+                if (( status != 0 )) || [[ ! "$count" =~ ^[0-9]+$ ]]; then
+                  unparsable+=("$source")
+                elif (( count > 0 )); then
+                  with_entries+=("$source")
+                fi
               fi
             done
-            if (( ${#unread[@]} > 0 )); then
-              echo "::error::could not check out Datical/${unread[*]} with the GitHub App token, so $name cannot be generated"
+            if (( ${#unread[@]} > 0 || ${#unparsable[@]} > 0 )); then
+              if (( ${#unread[@]} > 0 )); then
+                echo "::error::could not check out Datical/${unread[*]} with the GitHub App token, so $name cannot be generated"
+              fi
+              if (( ${#unparsable[@]} > 0 )); then
+                echo "::error::vex/assessments.yaml of Datical/${unparsable[*]} cannot be read as YAML, so $name cannot be generated"
+              fi
               keep "$name" "$published"
               status=$?
               (( status == 0 )) || broken=true
