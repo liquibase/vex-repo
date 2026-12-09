@@ -46,9 +46,11 @@ jobs:
           repositories: datical-service
           permission-contents: read
 
-      # A publish commit lands at the end of its run, after that run checked out datical-service, so a source change
-      # merged during the run is older than the commit yet not in it. Looking back over the update-vex job's
-      # timeout (120 minutes) catches it, at the cost of one extra run after a change merged shortly before a publish.
+      # With no assessments file there is something to do only while DMC documents are still published (to remove
+      # them). Otherwise: a publish commit lands at the end of its run, after that run checked out datical-service, so
+      # a source change merged during the run is older than the commit yet not in it. Looking back over the update-vex
+      # job's timeout (120 minutes) catches it, at the cost of one extra run after a change merged shortly before a
+      # publish.
       - name: Compare the last source change with the last publish
         id: compare
         env:
@@ -57,15 +59,31 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          exists() { # <repo> <path>: true or false; any error other than a 404 fails the step
+            local out
+            if out=$(gh api "repos/$1/contents/$2?ref=main" --jq '.type' 2>&1); then
+              echo true
+            elif grep -q 'HTTP 404' <<< "$out"; then
+              echo false
+            else
+              echo "$out" >&2
+              return 1
+            fi
+          }
+          source_exists=$(GH_TOKEN="$DATICAL_TOKEN" exists Datical/datical-service vex/assessments.yaml)
+          published_exists=$(exists "$REPO" pkg/oci/liquibase-enterprise-dmc/vex.openvex.json)
           source_date=$(GH_TOKEN="$DATICAL_TOKEN" gh api "repos/Datical/datical-service/commits?sha=main&path=vex&per_page=1" \
             --jq '.[0].commit.committer.date // empty')
           published_date=$(gh api "repos/${REPO}/commits?sha=main&path=pkg/oci/liquibase-enterprise-dmc&per_page=1" \
             --jq '.[0].commit.committer.date // empty')
-          echo "datical-service vex/ last changed: ${source_date:-never}; DMC documents last published: ${published_date:-never}"
+          echo "datical-service vex/assessments.yaml exists: ${source_exists}, last vex/ change: ${source_date:-never}"
+          echo "DMC documents published: ${published_exists}, last change: ${published_date:-never}"
           changed=false
-          if [[ -n "$source_date" && -z "$published_date" ]]; then
+          if [[ "$source_exists" == false ]]; then
+            changed=$published_exists
+          elif [[ -z "$published_date" ]]; then
             changed=true
-          elif [[ -n "$source_date" ]]; then
+          else
             changed=$(jq -rn --arg s "$source_date" --arg p "$published_date" \
               '($s | fromdateiso8601) > (($p | fromdateiso8601) - 120 * 60)')
           fi
