@@ -36,6 +36,7 @@ jobs:
           group: github-app-liquibase
           role-arn: ${{ secrets.VAULT_GROUPED_GITHUB_APP_LIQUIBASE_ROLE_ARN }}
 
+      # One token for both sources: if the app cannot read either, this job fails and the run alerts.
       - name: Get GitHub App token for the Enterprise sources
         id: get-datical-token
         uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
@@ -179,42 +180,53 @@ jobs:
             vex
           sparse-checkout-cone-mode: true
 
-      # The Enterprise assessments live in the Datical org, next to the code they cover. A token or checkout failure
-      # must not stop Secure and the platform images from publishing: the Enterprise generation step below then keeps
-      # the published documents of the deliverables that source feeds.
-      - name: Get GitHub App token for the Enterprise sources
-        id: get-datical-token
+      # The Enterprise assessments live in the Datical org, next to the code they cover. One token per source, so a
+      # source the app cannot read only affects its own deliverables. A token or checkout failure must not stop Secure
+      # and the platform images from publishing: the generation step below keeps that source's published documents.
+      - name: Get GitHub App token for datical-service
+        id: token-datical-service
         continue-on-error: true
         uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
         with:
           app-id: ${{ env.LIQUIBASE_GITHUB_APP_ID }}
           private-key: ${{ env.LIQUIBASE_GITHUB_APP_PRIVATE_KEY }}
           owner: Datical
-          repositories: datical-service,UpdateSiteDeployer
+          repositories: datical-service
           permission-contents: read
 
       - name: Checkout datical-service (sparse)
         id: checkout-datical-service
-        if: steps.get-datical-token.outcome == 'success'
+        if: steps.token-datical-service.outcome == 'success'
         continue-on-error: true
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: Datical/datical-service
-          token: ${{ steps.get-datical-token.outputs.token }}
+          token: ${{ steps.token-datical-service.outputs.token }}
           path: enterprise/datical-service
           persist-credentials: false
           sparse-checkout: |
             vex
           sparse-checkout-cone-mode: true
 
+      - name: Get GitHub App token for UpdateSiteDeployer
+        id: token-updatesitedeployer
+        continue-on-error: true
+        uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
+        with:
+          app-id: ${{ env.LIQUIBASE_GITHUB_APP_ID }}
+          private-key: ${{ env.LIQUIBASE_GITHUB_APP_PRIVATE_KEY }}
+          owner: Datical
+          repositories: UpdateSiteDeployer
+          permission-contents: read
+
       - name: Checkout UpdateSiteDeployer (sparse)
         id: checkout-updatesitedeployer
-        if: steps.get-datical-token.outcome == 'success'
+        if: steps.token-updatesitedeployer.outcome == 'success'
         continue-on-error: true
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: Datical/UpdateSiteDeployer
-          token: ${{ steps.get-datical-token.outputs.token }}
+          token: ${{ steps.token-updatesitedeployer.outputs.token }}
           path: enterprise/UpdateSiteDeployer
           persist-credentials: false
           sparse-checkout: |
@@ -318,13 +330,18 @@ jobs:
           mkdir -p "$OUT/pkg"
           echo '{"packages": []}' > "$OUT/index.json"
           checkout_of() { local kv; for kv in $CHECKOUTS; do [[ "${kv%%=*}" == "$1" ]] && echo "${kv#*=}"; done; }
-          add() { # <content dir>
+          # add and keep run in subshells with -e and their status is checked on its own line (inside || or an if
+          # condition -e would be off); if either fails, the content is rebuilt from every published Enterprise
+          # document below, so a broken helper never drops them.
+          add() ( # <content dir>
+            set -euo pipefail
             cp -R "$1/pkg/." "$OUT/pkg/"
             jq -s '.[0].packages += .[1].packages | .[0]' "$OUT/index.json" "$1/index.json" > "$OUT/index.next.json"
             mv "$OUT/index.next.json" "$OUT/index.json"
-          }
-          keep() { # <deliverable> <document folder>: its last published documents, as published
-            local dir="$RUNNER_TEMP/enterprise-kept-$1"
+          )
+          keep() ( # <deliverable> <document folder>: its last published documents, as published
+            set -euo pipefail
+            dir="$RUNNER_TEMP/enterprise-kept-$1"
             echo "::warning::republishing the last published $1 documents"
             rm -rf "$dir"
             mkdir -p "$dir/pkg"
@@ -334,7 +351,7 @@ jobs:
               cp -R "$2/." "$dir/$2/"
             fi
             add "$dir"
-          }
+          )
           # <deliverable> <Datical source repository> <product> [<extra product>...]. Read into an array first, so no
           # command in the loop can read the table from standard input.
           deliverables=()
@@ -346,6 +363,7 @@ jobs:
           composite-repo UpdateSiteDeployer pkg:generic/liquibase-enterprise/composite-repo
           DELIVERABLES
           failed=()
+          broken=false
           for line in "${deliverables[@]}"; do
             read -r -a row <<< "$line"
             name=${row[0]} source=${row[1]} product=${row[2]}
@@ -355,6 +373,8 @@ jobs:
             if [[ "$(checkout_of "$source")" != success ]]; then
               echo "::error::could not check out Datical/$source with the GitHub App token, so $name cannot be generated"
               keep "$name" "$folder"
+              status=$?
+              (( status == 0 )) || broken=true
               failed+=("$name")
               continue
             fi
@@ -392,13 +412,29 @@ jobs:
             status=$?
             if (( status == 0 )); then
               add "$RUNNER_TEMP/enterprise-$name"
+              status=$?
+              (( status == 0 )) || broken=true
               echo "Generated the $name documents"
             else
               echo "::error::$name VEX generation failed"
               keep "$name" "$folder"
+              status=$?
+              (( status == 0 )) || broken=true
               failed+=("$name")
             fi
           done
+          if [[ "$broken" == true ]]; then
+            echo "::error::could not assemble the Enterprise content; republishing every published Enterprise document as it is"
+            rm -rf "$OUT"
+            mkdir -p "$OUT/pkg"
+            jq '.packages |= map(select(.id | startswith("pkg:oci/liquibase-enterprise-dmc?") or startswith("pkg:generic/liquibase-enterprise/")))' \
+              index.json > "$OUT/index.json"
+            jq -r '.packages[].location' "$OUT/index.json" | sort -u | while read -r loc; do
+              mkdir -p "$OUT/$(dirname "$loc")"
+              cp -R "$(dirname "$loc")/." "$OUT/$(dirname "$loc")/"
+            done
+            exit 1
+          fi
           if (( ${#failed[@]} > 0 )); then
             echo "::error::Enterprise VEX generation failed for: ${failed[*]}"
             exit 1
@@ -409,7 +445,12 @@ jobs:
         id: enterprise-merge
         run: |
           ENTERPRISE="$RUNNER_TEMP/enterprise-content"
-          if [[ ! -f "$ENTERPRISE/index.json" || "$(jq '.packages | length' "$ENTERPRISE/index.json")" -eq 0 ]]; then
+          # Fail closed: an unreadable index would otherwise look like "nothing to publish" and drop every document.
+          if ! jq -e '.packages | type == "array"' "$ENTERPRISE/index.json" > /dev/null; then
+            echo "::error::the Enterprise content index is missing or unreadable"
+            exit 1
+          fi
+          if [[ "$(jq '.packages | length' "$ENTERPRISE/index.json")" -eq 0 ]]; then
             echo "No Enterprise content to merge"
             exit 0
           fi
