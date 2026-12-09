@@ -1,0 +1,24 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://openvex.dev/docs/public/vex-edeb40ea369585a237b599369f6041a5cf10232978cb4e2cfc29ba8365e791f1",
+  "author": "Liquibase Security Team",
+  "timestamp": "2026-12-09T17:17:11.85968575Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124851"
+      },
+      "timestamp": "2026-12-09T17:17:11.859686901Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libzstd1"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "An information disclosure vulnerability in Zstandard versions 1.5.1 through 1.5.7 allows specially crafted compressed data to expose the contents of an internal buffer through decompressed output. The buffer is 64 KiB in the default configuration and may contain uninitialized memory or literals from earlier decompressions performed using the same decompression context. An attacker who can submit compressed data and observe the resulting output can recover the buffer's contents.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships libzstd1 1.5.5+dfsg2-2build1.1, below Ubuntu's fixed version 1.5.5+dfsg2-2ubuntu0.1. The vulnerable decompressor is reachable only by a process that decompresses attacker-supplied Zstandard data and returns the output to the attacker. In these images libzstd is loaded only by OS tooling: apt and dpkg-deb, curl through libcurl, and the procps, logger and lslogins utilities and a PAM module through libsystemd. Neither the Java runtime that runs Liquibase nor the lpm helper, a statically linked Go binary, loads it. The container entrypoint runs only lpm and the Liquibase CLI, and Liquibase itself does not invoke curl, apt, dpkg or those utilities; apt and dpkg run only while the image is built."
+    }
+  ]
+}
