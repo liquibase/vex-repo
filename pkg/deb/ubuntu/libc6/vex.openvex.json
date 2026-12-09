@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-d6cd18aa9af81f39edbf54b30a4524e3b464c9eadd0ec559fa4aa389912a269e",
+  "@id": "merged-vex-ac2568900d05dd9b799abd56273994e7e46ffe1e0c27b5f3bdc5a6a2423ef709",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-09T14:39:51.509192413Z",
+  "timestamp": "2026-12-09T17:16:51.967573498Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2016-20013"
       },
-      "timestamp": "2026-12-09T14:39:51.220455312Z",
+      "timestamp": "2026-12-09T17:16:51.301268156Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -24,7 +24,7 @@
       "vulnerability": {
         "name": "CVE-2025-15281"
       },
-      "timestamp": "2026-12-09T14:39:51.426499758Z",
+      "timestamp": "2026-12-09T17:16:51.601499012Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -39,7 +39,7 @@
       "vulnerability": {
         "name": "CVE-2025-8058"
       },
-      "timestamp": "2026-12-09T14:39:51.323539333Z",
+      "timestamp": "2026-12-09T17:16:51.452777909Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -54,7 +54,7 @@
       "vulnerability": {
         "name": "CVE-2026-0861"
       },
-      "timestamp": "2026-12-09T14:39:51.357787861Z",
+      "timestamp": "2026-12-09T17:16:51.503379299Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -69,7 +69,7 @@
       "vulnerability": {
         "name": "CVE-2026-0915"
       },
-      "timestamp": "2026-12-09T14:39:51.392083338Z",
+      "timestamp": "2026-12-09T17:16:51.552371842Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -82,9 +82,81 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-100290"
+      },
+      "timestamp": "2026-12-09T17:16:51.851152468Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "The double free in glibc regcomp and regexec happens only when a memory allocation fails inside the call. In the Liquibase Secure images, no binary of the Java runtime (the java launcher and every shared library under /opt/java/openjdk) imports regcomp or regexec; this was checked with nm on the 6.0.3 image. The only caller is bash, which runs the container entrypoint with fixed patterns that no user input changes. An attacker would need to force an allocation failure inside that call. The lpm helper is a statically linked Go binary that does not use glibc."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115819"
+      },
+      "timestamp": "2026-12-09T17:16:51.949859442Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The one-byte overflow is in glibc's wide-character scanf functions with the %s and %[ conversions. In the Liquibase Secure images, neither the Java runtime (the java launcher and every shared library under /opt/java/openjdk) nor bash imports any wide-character scanf function (swscanf, vswscanf, fwscanf, vfwscanf, wscanf, vwscanf, or their __isoc99 and __isoc23 variants); this was checked with nm on the 6.0.3 image. Liquibase parses its input with Java code. The lpm helper is a statically linked Go binary that does not use glibc."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121758"
+      },
+      "timestamp": "2026-12-09T17:16:51.752236557Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "Converting crafted ISO-2022-CN-EXT input in the GNU C Library version 2.2 through 2.44 may result in the converter reading past the end of the input buffer, causing the calling application to crash. When the ISO-2022-CN-EXT decoder encounters an invalid input byte sequence like '\\x0e' it ends up advancing the pointer tracking the read buffer position twice. If this sequence is at the end of the input buffer, the decoder may then end up reading past the bounds of the input buffer. To exploit this, the input and encoding needs to be attacker controlled.",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships glibc below Ubuntu's fixed version 2.39-0ubuntu8.13 (2.39-0ubuntu8.6 to 2.39-0ubuntu8.12 depending on the release), including the ISO-2022-CN-EXT conversion module. Exploitation requires a process that passes attacker-controlled input through glibc's iconv conversion with an attacker-chosen ISO-2022-CN-EXT character set. Liquibase is a Java application: every character encoding it accepts, such as the file encoding setting or the encoding attribute of a SQL file change, is resolved through Java's own charset implementations, not through glibc iconv, and a source review found no use of iconv in Liquibase. The lpm helper is a statically linked Go binary that does not use glibc. The iconv command-line tool from libc-bin is never run by the container entrypoint, which starts only lpm and the Liquibase CLI."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124024"
+      },
+      "timestamp": "2026-12-09T17:16:51.801638309Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "Converting crafted input from UCS-4 to IBM1390 or IBM1399 character encoding, in the GNU C Library version 2.3.3 and later may result in the converter reading past the end of the input buffer, causing the calling application to crash. When converting from UCS-4, these encoders may encounter a combining base such as U+00E6 and jump ahead by 4 bytes to check the next UCS-4 code point. The check for end of buffer however does not account for this, which may result in a buffer overread if the following code point has less than 4 bytes remaining. Exploitation of this bug not only requires attacker control of input and encoding, but also strict control over layout of the input in memory.",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships glibc below Ubuntu's fixed version 2.39-0ubuntu8.13 (2.39-0ubuntu8.6 to 2.39-0ubuntu8.12 depending on the release), including the IBM1390 and IBM1399 conversion modules. Exploitation requires a process that passes attacker-controlled input through glibc's iconv conversion with an attacker-chosen IBM1390 or IBM1399 target character set, and strict control over the layout of that input in memory. Liquibase is a Java application: every character encoding it accepts, such as the file encoding setting or the encoding attribute of a SQL file change, is resolved through Java's own charset implementations, not through glibc iconv, and a source review found no use of iconv in Liquibase. The lpm helper is a statically linked Go binary that does not use glibc. The iconv command-line tool from libc-bin is never run by the container entrypoint, which starts only lpm and the Liquibase CLI."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-126765"
+      },
+      "timestamp": "2026-12-09T17:16:51.900809152Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The double free in glibc glob happens only when a memory allocation fails inside the call. In the Liquibase Secure images, neither the Java runtime (the java launcher and every shared library under /opt/java/openjdk) nor bash imports glob or glob64; this was checked with nm on the 6.0.3 image (bash uses its own pattern matching). Liquibase is a Java application and resolves file patterns with Java code. The lpm helper is a statically linked Go binary that does not use glibc."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-18374"
       },
-      "timestamp": "2026-12-09T14:39:51.117012341Z",
+      "timestamp": "2026-12-09T17:16:51.151826679Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -99,7 +171,7 @@
       "vulnerability": {
         "name": "CVE-2026-84243"
       },
-      "timestamp": "2026-12-09T14:39:51.495781252Z",
+      "timestamp": "2026-12-09T17:16:51.702085467Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -114,7 +186,7 @@
       "vulnerability": {
         "name": "CVE-2026-8674"
       },
-      "timestamp": "2026-12-09T14:39:51.151779278Z",
+      "timestamp": "2026-12-09T17:16:51.201538941Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -129,7 +201,7 @@
       "vulnerability": {
         "name": "CVE-2026-86805"
       },
-      "timestamp": "2026-12-09T14:39:51.255009207Z",
+      "timestamp": "2026-12-09T17:16:51.351255856Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -144,7 +216,7 @@
       "vulnerability": {
         "name": "CVE-2026-89092"
       },
-      "timestamp": "2026-12-09T14:39:51.186155597Z",
+      "timestamp": "2026-12-09T17:16:51.251565388Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -159,7 +231,7 @@
       "vulnerability": {
         "name": "CVE-2026-95818"
       },
-      "timestamp": "2026-12-09T14:39:51.28983311Z",
+      "timestamp": "2026-12-09T17:16:51.402270385Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -174,7 +246,7 @@
       "vulnerability": {
         "name": "CVE-2026-97399"
       },
-      "timestamp": "2026-12-09T14:39:51.460981857Z",
+      "timestamp": "2026-12-09T17:16:51.651302295Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"

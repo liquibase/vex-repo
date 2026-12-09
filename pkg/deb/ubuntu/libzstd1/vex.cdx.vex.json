@@ -1,0 +1,68 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "vulnerabilities": [
+    {
+      "id": "CVE-2026-124851",
+      "description": "An information disclosure vulnerability in Zstandard versions 1.5.1 through 1.5.7 allows specially crafted compressed data to expose the contents of an internal buffer through decompressed output. The buffer is 64 KiB in the default configuration and may contain uninitialized memory or literals from earlier decompressions performed using the same decompression context. An attacker who can submit compressed data and observe the resulting output can recover the buffer's contents.",
+      "recommendation": "No action required. Liquibase Secure does not decompress data through the system libzstd library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 3.7,
+          "severity": "low",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Only OS tooling that Liquibase never runs loads the system libzstd library, so no attacker-supplied compressed data reaches the vulnerable decompressor.\n"
+        }
+      ],
+      "cwes": [
+        226
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-8hpw-86q9-rgx9",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-124851",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9627-1",
+          "title": "Ubuntu Security Notice USN-9627-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships libzstd1 1.5.5+dfsg2-2build1.1, below Ubuntu's fixed version 1.5.5+dfsg2-2ubuntu0.1. The vulnerable decompressor is reachable only by a process that decompresses attacker-supplied Zstandard data and returns the output to the attacker. In these images libzstd is loaded only by OS tooling: apt and dpkg-deb, curl through libcurl, and the procps, logger and lslogins utilities and a PAM module through libsystemd. Neither the Java runtime that runs Liquibase nor the lpm helper, a statically linked Go binary, loads it. The container entrypoint runs only lpm and the Liquibase CLI, and Liquibase itself does not invoke curl, apt, dpkg or those utilities; apt and dpkg run only while the image is built.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libzstd1",
+          "versions": [
+            {
+              "range": "vers:deb/<1.5.5+dfsg2-2ubuntu0.1",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

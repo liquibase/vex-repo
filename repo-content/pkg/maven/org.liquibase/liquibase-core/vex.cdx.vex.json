@@ -1593,6 +1593,579 @@
       ]
     },
     {
+      "id": "CVE-2026-124851",
+      "description": "An information disclosure vulnerability in Zstandard versions 1.5.1 through 1.5.7 allows specially crafted compressed data to expose the contents of an internal buffer through decompressed output. The buffer is 64 KiB in the default configuration and may contain uninitialized memory or literals from earlier decompressions performed using the same decompression context. An attacker who can submit compressed data and observe the resulting output can recover the buffer's contents.",
+      "recommendation": "No action required. Liquibase Secure does not decompress data through the system libzstd library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 3.7,
+          "severity": "low",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Only OS tooling that Liquibase never runs loads the system libzstd library, so no attacker-supplied compressed data reaches the vulnerable decompressor.\n"
+        }
+      ],
+      "cwes": [
+        226
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-8hpw-86q9-rgx9",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-124851",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9627-1",
+          "title": "Ubuntu Security Notice USN-9627-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships libzstd1 1.5.5+dfsg2-2build1.1, below Ubuntu's fixed version 1.5.5+dfsg2-2ubuntu0.1. The vulnerable decompressor is reachable only by a process that decompresses attacker-supplied Zstandard data and returns the output to the attacker. In these images libzstd is loaded only by OS tooling: apt and dpkg-deb, curl through libcurl, and the procps, logger and lslogins utilities and a PAM module through libsystemd. Neither the Java runtime that runs Liquibase nor the lpm helper, a statically linked Go binary, loads it. The container entrypoint runs only lpm and the Liquibase CLI, and Liquibase itself does not invoke curl, apt, dpkg or those utilities; apt and dpkg run only while the image is built.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libzstd1",
+          "versions": [
+            {
+              "range": "vers:deb/<1.5.5+dfsg2-2ubuntu0.1",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-141595",
+      "description": "libexpat through 2.11.0 contains a denial of service vulnerability in storeAtts() in lib/xmlparse.c that scans valueless default attribute declarations for every start tag. Attackers can supply XML with an internal DTD declaring many #IMPLIED attributes for one element followed by many start tags, causing quadratic CPU consumption.",
+      "recommendation": "No action required. Liquibase Secure does not parse XML with the system libexpat library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Only fontconfig loads libexpat in the image, and it parses only the font configuration files installed there. Liquibase parses XML with the Java XML parser.\n"
+        }
+      ],
+      "cwes": [
+        407
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-j54q-vp49-jm64",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-141595",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9720-1",
+          "title": "Ubuntu Security Notice USN-9720-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships libexpat1 below Ubuntu's fixed version 2.6.1-2ubuntu0.9 (2.6.1-2ubuntu0.3 to 2.6.1-2ubuntu0.7 depending on the release). Exploitation requires an application that parses an attacker- supplied XML document whose internal DTD declares many implied attributes. In these images libexpat is loaded only by libfontconfig and the fontconfig command-line tools (fc-cache, fc- list, fc-match and the other fc-* utilities), which use it to read the font configuration files installed in the image. Neither the Java runtime that runs Liquibase nor the lpm helper, a statically linked Go binary, links libexpat, the container entrypoint runs only lpm and the Liquibase CLI, and Liquibase parses XML changelogs with the Java XML parser, not with libexpat. No XML supplied by a user or an attacker is ever handed to libexpat.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libexpat1",
+          "versions": [
+            {
+              "range": "vers:deb/<2.6.1-2ubuntu0.9",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-141596",
+      "description": "libexpat through 2.11.0 contains a NULL pointer dereference vulnerability in doContent() in lib/xmlparse.c that mishandles parser suspension inside CDATA sections within internal general entities. Attackers can supply a crafted XML document to applications whose handlers suspend the parser inside the CDATA section, corrupting parser state and causing a crash.",
+      "recommendation": "No action required. Liquibase Secure does not parse XML with the system libexpat library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Only fontconfig loads libexpat in the image, and it parses only the font configuration files installed there without suspending the parser. Liquibase parses XML with the Java XML parser.\n"
+        }
+      ],
+      "cwes": [
+        476
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-x686-hxrw-3g44",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-141596",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9720-1",
+          "title": "Ubuntu Security Notice USN-9720-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships libexpat1 below Ubuntu's fixed version 2.6.1-2ubuntu0.9 (2.6.1-2ubuntu0.3 to 2.6.1-2ubuntu0.7 depending on the release). Exploitation requires an application that parses an attacker- supplied XML document with handlers that suspend the parser inside a CDATA section of an internal general entity. In these images libexpat is loaded only by libfontconfig and the fontconfig command-line tools (fc-cache, fc-list, fc-match and the other fc-* utilities), which use it to read the font configuration files installed in the image. Neither the Java runtime that runs Liquibase nor the lpm helper, a statically linked Go binary, links libexpat, the container entrypoint runs only lpm and the Liquibase CLI, and Liquibase parses XML changelogs with the Java XML parser, not with libexpat. No XML supplied by a user or an attacker is ever handed to libexpat.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libexpat1",
+          "versions": [
+            {
+              "range": "vers:deb/<2.6.1-2ubuntu0.9",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-121758",
+      "description": "Converting crafted ISO-2022-CN-EXT input in the GNU C Library version 2.2 through 2.44 may result in the converter reading past the end of the input buffer, causing the calling application to crash. When the ISO-2022-CN-EXT decoder encounters an invalid input byte sequence like '\\x0e' it ends up advancing the pointer tracking the read buffer position twice. If this sequence is at the end of the input buffer, the decoder may then end up reading past the bounds of the input buffer. To exploit this, the input and encoding needs to be attacker controlled.",
+      "recommendation": "No action required for the stock image. Liquibase Secure does not convert data through glibc iconv.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation needs attacker control of both the input and the encoding passed to glibc iconv. Liquibase converts character data with Java charsets, and nothing in the stock image's runtime path passes a user-chosen encoding to glibc iconv.\n"
+        }
+      ],
+      "cwes": [
+        126
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-w866-p776-r4v9",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-121758",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34774",
+          "title": "glibc Bug Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships glibc below Ubuntu's fixed version 2.39-0ubuntu8.13 (2.39-0ubuntu8.6 to 2.39-0ubuntu8.12 depending on the release), including the ISO-2022-CN-EXT conversion module. Exploitation requires a process that passes attacker-controlled input through glibc's iconv conversion with an attacker-chosen ISO-2022-CN-EXT character set. Liquibase is a Java application: every character encoding it accepts, such as the file encoding setting or the encoding attribute of a SQL file change, is resolved through Java's own charset implementations, not through glibc iconv, and a source review found no use of iconv in Liquibase. The lpm helper is a statically linked Go binary that does not use glibc. The iconv command-line tool from libc-bin is never run by the container entrypoint, which starts only lpm and the Liquibase CLI.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc-bin",
+          "versions": [
+            {
+              "range": "vers:deb/<2.39-0ubuntu8.13",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-121758",
+      "description": "Converting crafted ISO-2022-CN-EXT input in the GNU C Library version 2.2 through 2.44 may result in the converter reading past the end of the input buffer, causing the calling application to crash. When the ISO-2022-CN-EXT decoder encounters an invalid input byte sequence like '\\x0e' it ends up advancing the pointer tracking the read buffer position twice. If this sequence is at the end of the input buffer, the decoder may then end up reading past the bounds of the input buffer. To exploit this, the input and encoding needs to be attacker controlled.",
+      "recommendation": "No action required for the stock image. Liquibase Secure does not convert data through glibc iconv.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation needs attacker control of both the input and the encoding passed to glibc iconv. Liquibase converts character data with Java charsets, and nothing in the stock image's runtime path passes a user-chosen encoding to glibc iconv.\n"
+        }
+      ],
+      "cwes": [
+        126
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-w866-p776-r4v9",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-121758",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34774",
+          "title": "glibc Bug Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships glibc below Ubuntu's fixed version 2.39-0ubuntu8.13 (2.39-0ubuntu8.6 to 2.39-0ubuntu8.12 depending on the release), including the ISO-2022-CN-EXT conversion module. Exploitation requires a process that passes attacker-controlled input through glibc's iconv conversion with an attacker-chosen ISO-2022-CN-EXT character set. Liquibase is a Java application: every character encoding it accepts, such as the file encoding setting or the encoding attribute of a SQL file change, is resolved through Java's own charset implementations, not through glibc iconv, and a source review found no use of iconv in Liquibase. The lpm helper is a statically linked Go binary that does not use glibc. The iconv command-line tool from libc-bin is never run by the container entrypoint, which starts only lpm and the Liquibase CLI.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc6",
+          "versions": [
+            {
+              "range": "vers:deb/<2.39-0ubuntu8.13",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-121758",
+      "description": "Converting crafted ISO-2022-CN-EXT input in the GNU C Library version 2.2 through 2.44 may result in the converter reading past the end of the input buffer, causing the calling application to crash. When the ISO-2022-CN-EXT decoder encounters an invalid input byte sequence like '\\x0e' it ends up advancing the pointer tracking the read buffer position twice. If this sequence is at the end of the input buffer, the decoder may then end up reading past the bounds of the input buffer. To exploit this, the input and encoding needs to be attacker controlled.",
+      "recommendation": "No action required for the stock image. Liquibase Secure does not convert data through glibc iconv.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation needs attacker control of both the input and the encoding passed to glibc iconv. Liquibase converts character data with Java charsets, and nothing in the stock image's runtime path passes a user-chosen encoding to glibc iconv.\n"
+        }
+      ],
+      "cwes": [
+        126
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-w866-p776-r4v9",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-121758",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34774",
+          "title": "glibc Bug Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships glibc below Ubuntu's fixed version 2.39-0ubuntu8.13 (2.39-0ubuntu8.6 to 2.39-0ubuntu8.12 depending on the release), including the ISO-2022-CN-EXT conversion module. Exploitation requires a process that passes attacker-controlled input through glibc's iconv conversion with an attacker-chosen ISO-2022-CN-EXT character set. Liquibase is a Java application: every character encoding it accepts, such as the file encoding setting or the encoding attribute of a SQL file change, is resolved through Java's own charset implementations, not through glibc iconv, and a source review found no use of iconv in Liquibase. The lpm helper is a statically linked Go binary that does not use glibc. The iconv command-line tool from libc-bin is never run by the container entrypoint, which starts only lpm and the Liquibase CLI. The locales package itself contains only locale source data and scripts, with no executable code; the conversion code lives in the libc6 package.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/locales",
+          "versions": [
+            {
+              "range": "vers:deb/<2.39-0ubuntu8.13",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-124024",
+      "description": "Converting crafted input from UCS-4 to IBM1390 or IBM1399 character encoding, in the GNU C Library version 2.3.3 and later may result in the converter reading past the end of the input buffer, causing the calling application to crash. When converting from UCS-4, these encoders may encounter a combining base such as U+00E6 and jump ahead by 4 bytes to check the next UCS-4 code point. The check for end of buffer however does not account for this, which may result in a buffer overread if the following code point has less than 4 bytes remaining. Exploitation of this bug not only requires attacker control of input and encoding, but also strict control over layout of the input in memory.",
+      "recommendation": "No action required for the stock image. Liquibase Secure does not convert data through glibc iconv.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation needs attacker control of the input, the IBM1390 or IBM1399 target encoding and the input's memory layout in a glibc iconv conversion. Liquibase converts character data with Java charsets, and nothing in the stock image's runtime path passes a user-chosen encoding to glibc iconv.\n"
+        }
+      ],
+      "cwes": [
+        126
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-357v-hpjh-7cmw",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-124024",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34914",
+          "title": "glibc Bug Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships glibc below Ubuntu's fixed version 2.39-0ubuntu8.13 (2.39-0ubuntu8.6 to 2.39-0ubuntu8.12 depending on the release), including the IBM1390 and IBM1399 conversion modules. Exploitation requires a process that passes attacker-controlled input through glibc's iconv conversion with an attacker-chosen IBM1390 or IBM1399 target character set, and strict control over the layout of that input in memory. Liquibase is a Java application: every character encoding it accepts, such as the file encoding setting or the encoding attribute of a SQL file change, is resolved through Java's own charset implementations, not through glibc iconv, and a source review found no use of iconv in Liquibase. The lpm helper is a statically linked Go binary that does not use glibc. The iconv command-line tool from libc-bin is never run by the container entrypoint, which starts only lpm and the Liquibase CLI.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc-bin",
+          "versions": [
+            {
+              "range": "vers:deb/<2.39-0ubuntu8.13",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-124024",
+      "description": "Converting crafted input from UCS-4 to IBM1390 or IBM1399 character encoding, in the GNU C Library version 2.3.3 and later may result in the converter reading past the end of the input buffer, causing the calling application to crash. When converting from UCS-4, these encoders may encounter a combining base such as U+00E6 and jump ahead by 4 bytes to check the next UCS-4 code point. The check for end of buffer however does not account for this, which may result in a buffer overread if the following code point has less than 4 bytes remaining. Exploitation of this bug not only requires attacker control of input and encoding, but also strict control over layout of the input in memory.",
+      "recommendation": "No action required for the stock image. Liquibase Secure does not convert data through glibc iconv.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation needs attacker control of the input, the IBM1390 or IBM1399 target encoding and the input's memory layout in a glibc iconv conversion. Liquibase converts character data with Java charsets, and nothing in the stock image's runtime path passes a user-chosen encoding to glibc iconv.\n"
+        }
+      ],
+      "cwes": [
+        126
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-357v-hpjh-7cmw",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-124024",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34914",
+          "title": "glibc Bug Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships glibc below Ubuntu's fixed version 2.39-0ubuntu8.13 (2.39-0ubuntu8.6 to 2.39-0ubuntu8.12 depending on the release), including the IBM1390 and IBM1399 conversion modules. Exploitation requires a process that passes attacker-controlled input through glibc's iconv conversion with an attacker-chosen IBM1390 or IBM1399 target character set, and strict control over the layout of that input in memory. Liquibase is a Java application: every character encoding it accepts, such as the file encoding setting or the encoding attribute of a SQL file change, is resolved through Java's own charset implementations, not through glibc iconv, and a source review found no use of iconv in Liquibase. The lpm helper is a statically linked Go binary that does not use glibc. The iconv command-line tool from libc-bin is never run by the container entrypoint, which starts only lpm and the Liquibase CLI.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc6",
+          "versions": [
+            {
+              "range": "vers:deb/<2.39-0ubuntu8.13",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-124024",
+      "description": "Converting crafted input from UCS-4 to IBM1390 or IBM1399 character encoding, in the GNU C Library version 2.3.3 and later may result in the converter reading past the end of the input buffer, causing the calling application to crash. When converting from UCS-4, these encoders may encounter a combining base such as U+00E6 and jump ahead by 4 bytes to check the next UCS-4 code point. The check for end of buffer however does not account for this, which may result in a buffer overread if the following code point has less than 4 bytes remaining. Exploitation of this bug not only requires attacker control of input and encoding, but also strict control over layout of the input in memory.",
+      "recommendation": "No action required for the stock image. Liquibase Secure does not convert data through glibc iconv.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation needs attacker control of the input, the IBM1390 or IBM1399 target encoding and the input's memory layout in a glibc iconv conversion. Liquibase converts character data with Java charsets, and nothing in the stock image's runtime path passes a user-chosen encoding to glibc iconv.\n"
+        }
+      ],
+      "cwes": [
+        126
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-357v-hpjh-7cmw",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-124024",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34914",
+          "title": "glibc Bug Tracker"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships glibc below Ubuntu's fixed version 2.39-0ubuntu8.13 (2.39-0ubuntu8.6 to 2.39-0ubuntu8.12 depending on the release), including the IBM1390 and IBM1399 conversion modules. Exploitation requires a process that passes attacker-controlled input through glibc's iconv conversion with an attacker-chosen IBM1390 or IBM1399 target character set, and strict control over the layout of that input in memory. Liquibase is a Java application: every character encoding it accepts, such as the file encoding setting or the encoding attribute of a SQL file change, is resolved through Java's own charset implementations, not through glibc iconv, and a source review found no use of iconv in Liquibase. The lpm helper is a statically linked Go binary that does not use glibc. The iconv command-line tool from libc-bin is never run by the container entrypoint, which starts only lpm and the Liquibase CLI. The locales package itself contains only locale source data and scripts, with no executable code; the conversion code lives in the libc6 package.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/locales",
+          "versions": [
+            {
+              "range": "vers:deb/<2.39-0ubuntu8.13",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-42440",
       "description": "Apache OpenNLP AbstractModelReader allocates unbounded memory when reading model files, allowing a malicious or malformed model file to cause an out-of-memory denial of service.",
       "recommendation": "No action required for Liquibase Secure. OpenNLP models are pre-bundled trusted artifacts; no attacker-controlled model loading occurs.",
@@ -1647,6 +2220,262 @@
       ]
     },
     {
+      "id": "CVE-2026-100290",
+      "recommendation": "No action required. Images built after Ubuntu's fix (glibc 2.39-0ubuntu8.13) get it through apt-get upgrade.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100290",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The double free in glibc regcomp and regexec happens only when a memory allocation fails inside the call. In the Liquibase Secure images, no binary of the Java runtime (the java launcher and every shared library under /opt/java/openjdk) imports regcomp or regexec; this was checked with nm on the 6.0.3 image. The only caller is bash, which runs the container entrypoint with fixed patterns that no user input changes. An attacker would need to force an allocation failure inside that call. The lpm helper is a statically linked Go binary that does not use glibc.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc-bin"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-100290",
+      "recommendation": "No action required. Images built after Ubuntu's fix (glibc 2.39-0ubuntu8.13) get it through apt-get upgrade.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100290",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The double free in glibc regcomp and regexec happens only when a memory allocation fails inside the call. In the Liquibase Secure images, no binary of the Java runtime (the java launcher and every shared library under /opt/java/openjdk) imports regcomp or regexec; this was checked with nm on the 6.0.3 image. The only caller is bash, which runs the container entrypoint with fixed patterns that no user input changes. An attacker would need to force an allocation failure inside that call. The lpm helper is a statically linked Go binary that does not use glibc.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-100290",
+      "recommendation": "No action required. Images built after Ubuntu's fix (glibc 2.39-0ubuntu8.13) get it through apt-get upgrade.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100290",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The double free in glibc regcomp and regexec happens only when a memory allocation fails inside the call. In the Liquibase Secure images, no binary of the Java runtime (the java launcher and every shared library under /opt/java/openjdk) imports regcomp or regexec; this was checked with nm on the 6.0.3 image. The only caller is bash, which runs the container entrypoint with fixed patterns that no user input changes. An attacker would need to force an allocation failure inside that call. The lpm helper is a statically linked Go binary that does not use glibc. The locales package itself ships no executable code.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/locales"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-126765",
+      "recommendation": "No action required. Images built after Ubuntu's fix (glibc 2.39-0ubuntu8.13) get it through apt-get upgrade.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126765",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The double free in glibc glob happens only when a memory allocation fails inside the call. In the Liquibase Secure images, neither the Java runtime (the java launcher and every shared library under /opt/java/openjdk) nor bash imports glob or glob64; this was checked with nm on the 6.0.3 image (bash uses its own pattern matching). Liquibase is a Java application and resolves file patterns with Java code. The lpm helper is a statically linked Go binary that does not use glibc.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc-bin"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-126765",
+      "recommendation": "No action required. Images built after Ubuntu's fix (glibc 2.39-0ubuntu8.13) get it through apt-get upgrade.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126765",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The double free in glibc glob happens only when a memory allocation fails inside the call. In the Liquibase Secure images, neither the Java runtime (the java launcher and every shared library under /opt/java/openjdk) nor bash imports glob or glob64; this was checked with nm on the 6.0.3 image (bash uses its own pattern matching). Liquibase is a Java application and resolves file patterns with Java code. The lpm helper is a statically linked Go binary that does not use glibc.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-126765",
+      "recommendation": "No action required. Images built after Ubuntu's fix (glibc 2.39-0ubuntu8.13) get it through apt-get upgrade.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126765",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The double free in glibc glob happens only when a memory allocation fails inside the call. In the Liquibase Secure images, neither the Java runtime (the java launcher and every shared library under /opt/java/openjdk) nor bash imports glob or glob64; this was checked with nm on the 6.0.3 image (bash uses its own pattern matching). Liquibase is a Java application and resolves file patterns with Java code. The lpm helper is a statically linked Go binary that does not use glibc. The locales package itself ships no executable code.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/locales"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-115819",
+      "recommendation": "No action required. Images built after Ubuntu's fix (glibc 2.39-0ubuntu8.13) get it through apt-get upgrade.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-115819",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The one-byte overflow is in glibc's wide-character scanf functions with the %s and %[ conversions. In the Liquibase Secure images, neither the Java runtime (the java launcher and every shared library under /opt/java/openjdk) nor bash imports any wide-character scanf function (swscanf, vswscanf, fwscanf, vfwscanf, wscanf, vwscanf, or their __isoc99 and __isoc23 variants); this was checked with nm on the 6.0.3 image. Liquibase parses its input with Java code. The lpm helper is a statically linked Go binary that does not use glibc.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc-bin"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-115819",
+      "recommendation": "No action required. Images built after Ubuntu's fix (glibc 2.39-0ubuntu8.13) get it through apt-get upgrade.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-115819",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The one-byte overflow is in glibc's wide-character scanf functions with the %s and %[ conversions. In the Liquibase Secure images, neither the Java runtime (the java launcher and every shared library under /opt/java/openjdk) nor bash imports any wide-character scanf function (swscanf, vswscanf, fwscanf, vfwscanf, wscanf, vwscanf, or their __isoc99 and __isoc23 variants); this was checked with nm on the 6.0.3 image. Liquibase parses its input with Java code. The lpm helper is a statically linked Go binary that does not use glibc.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-115819",
+      "recommendation": "No action required. Images built after Ubuntu's fix (glibc 2.39-0ubuntu8.13) get it through apt-get upgrade.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-115819",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The one-byte overflow is in glibc's wide-character scanf functions with the %s and %[ conversions. In the Liquibase Secure images, neither the Java runtime (the java launcher and every shared library under /opt/java/openjdk) nor bash imports any wide-character scanf function (swscanf, vswscanf, fwscanf, vfwscanf, wscanf, vwscanf, or their __isoc99 and __isoc23 variants); this was checked with nm on the 6.0.3 image. Liquibase parses its input with Java code. The lpm helper is a statically linked Go binary that does not use glibc. The locales package itself ships no executable code.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/locales"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-97044",
+      "recommendation": "No action required. A later lpm release built with Go 1.26.12 or later removes the issue.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-97044",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The Go standard library is part of the lpm helper (/liquibase/bin/lpm), built with Go 1.26.11. Liquibase is a Java application and does not run Go code. The container entrypoint runs lpm only when INSTALL_MYSQL is set, and an operator can run it by hand. lpm is a short-lived command-line client: from the affected packages it imports only net/http and encoding/json, it starts no HTTP server, and it downloads only from raw.githubusercontent.com and the package URLs in its own list, over TLS. The issue is excessive CPU use when net/http processes internationalized domain names (IDNA). lpm connects only to fixed ASCII host names from its own package list, so no attacker-chosen host name reaches this code.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-82617",
       "description": "The built-in EMAIL and URL patterns exposed by Apache OpenNLP RegexNameFinderFactory contain ambiguous nested quantifiers. Crafted input causes quadratic backtracking (EMAIL) or deep matcher recursion ending in StackOverflowError (URL), resulting in denial of service. Affects 2.0.0 through 2.5.11 and 3.0.0-M1 through 3.0.0-M5.",
       "recommendation": "No action required for Liquibase Secure. The vulnerable OpenNLP RegexNameFinderFactory patterns are not reachable from production code.",
@@ -1697,6 +2526,116 @@
               "status": "unaffected"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-97047",
+      "recommendation": "No action required. A later lpm release built with Go 1.26.12 or later removes the issue.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-97047",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The Go standard library is part of the lpm helper (/liquibase/bin/lpm), built with Go 1.26.11. Liquibase is a Java application and does not run Go code. The container entrypoint runs lpm only when INSTALL_MYSQL is set, and an operator can run it by hand. lpm is a short-lived command-line client: from the affected packages it imports only net/http and encoding/json, it starts no HTTP server, and it downloads only from raw.githubusercontent.com and the package URLs in its own list, over TLS. The issue is in ReverseProxy (net/http/httputil). lpm does not import net/http/httputil and runs no proxy, so the Go linker leaves the vulnerable code out of the binary.",
+        "justification": "code_not_present",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-97048",
+      "recommendation": "No action required. A later lpm release built with Go 1.26.12 or later removes the issue.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-97048",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The Go standard library is part of the lpm helper (/liquibase/bin/lpm), built with Go 1.26.11. Liquibase is a Java application and does not run Go code. The container entrypoint runs lpm only when INSTALL_MYSQL is set, and an operator can run it by hand. lpm is a short-lived command-line client: from the affected packages it imports only net/http and encoding/json, it starts no HTTP server, and it downloads only from raw.githubusercontent.com and the package URLs in its own list, over TLS. The issue is excessive allocation when parsing media types. In lpm only responses from GitHub and the listed package hosts reach net/http, over TLS. Triggering it needs one of those servers to send hostile headers to a short-lived client, and the worst result is memory use by that one lpm run.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-97049",
+      "recommendation": "No action required. A later lpm release built with Go 1.26.12 or later removes the issue.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-97049",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The Go standard library is part of the lpm helper (/liquibase/bin/lpm), built with Go 1.26.11. Liquibase is a Java application and does not run Go code. The container entrypoint runs lpm only when INSTALL_MYSQL is set, and an operator can run it by hand. lpm is a short-lived command-line client: from the affected packages it imports only net/http and encoding/json, it starts no HTTP server, and it downloads only from raw.githubusercontent.com and the package URLs in its own list, over TLS. The issue is in multipart form parsing (mime/multipart Content-Disposition). lpm does not parse multipart content and runs no HTTP server, so the vulnerable code is not in its execution path.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-97050",
+      "recommendation": "No action required. A later lpm release built with Go 1.26.12 or later removes the issue.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-97050",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The Go standard library is part of the lpm helper (/liquibase/bin/lpm), built with Go 1.26.11. Liquibase is a Java application and does not run Go code. The container entrypoint runs lpm only when INSTALL_MYSQL is set, and an operator can run it by hand. lpm is a short-lived command-line client: from the affected packages it imports only net/http and encoding/json, it starts no HTTP server, and it downloads only from raw.githubusercontent.com and the package URLs in its own list, over TLS. The issue is excessive memory use from unused errors when decoding JSON. lpm decodes only its package list and GitHub responses, over TLS. Triggering it needs one of those sources to send hostile JSON, and the worst result is memory use by that one lpm run.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-97053",
+      "recommendation": "No action required. A later lpm release built with Go 1.26.12 or later removes the issue.",
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-97053",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The Go standard library is part of the lpm helper (/liquibase/bin/lpm), built with Go 1.26.11. Liquibase is a Java application and does not run Go code. The container entrypoint runs lpm only when INSTALL_MYSQL is set, and an operator can run it by hand. lpm is a short-lived command-line client: from the affected packages it imports only net/http and encoding/json, it starts no HTTP server, and it downloads only from raw.githubusercontent.com and the package URLs in its own list, over TLS. The issue is that an HTTP/2 connection through an HTTPS proxy is pooled under the target's authority. It needs lpm to be run behind an https:// proxy with HTTP/2. lpm talks only to GitHub and its listed package hosts, so connections are not shared between untrusted targets.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib"
         }
       ]
     },
