@@ -36,15 +36,28 @@ jobs:
           group: github-app-liquibase
           role-arn: ${{ secrets.VAULT_GROUPED_GITHUB_APP_LIQUIBASE_ROLE_ARN }}
 
-      # One token for both sources: if the app cannot read either, this job fails and the run alerts.
-      - name: Get GitHub App token for the Enterprise sources
-        id: get-datical-token
+      # One token per source: a source the app cannot read is reported (the job fails after deciding, so the run
+      # alerts), while the other source's changes still go through.
+      - name: Get GitHub App token for datical-service
+        id: token-datical-service
+        continue-on-error: true
         uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
         with:
           app-id: ${{ env.LIQUIBASE_GITHUB_APP_ID }}
           private-key: ${{ env.LIQUIBASE_GITHUB_APP_PRIVATE_KEY }}
           owner: Datical
-          repositories: datical-service,UpdateSiteDeployer
+          repositories: datical-service
+          permission-contents: read
+
+      - name: Get GitHub App token for UpdateSiteDeployer
+        id: token-updatesitedeployer
+        continue-on-error: true
+        uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
+        with:
+          app-id: ${{ env.LIQUIBASE_GITHUB_APP_ID }}
+          private-key: ${{ env.LIQUIBASE_GITHUB_APP_PRIVATE_KEY }}
+          owner: Datical
+          repositories: UpdateSiteDeployer
           permission-contents: read
 
       # Per source: with no assessments file there is something to do only while its documents are still published
@@ -56,7 +69,8 @@ jobs:
       - name: Compare the last source changes with the last publishes
         id: compare
         env:
-          DATICAL_TOKEN: ${{ steps.get-datical-token.outputs.token }}
+          TOKEN_DATICAL_SERVICE: ${{ steps.token-datical-service.outputs.token }}
+          TOKEN_UPDATESITEDEPLOYER: ${{ steps.token-updatesitedeployer.outputs.token }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
@@ -75,19 +89,26 @@ jobs:
           last_change() { # <repo> <ref> <path>
             gh api "repos/$1/commits?sha=$2&path=$3&per_page=1" --jq '.[0].commit.committer.date // empty'
           }
-          # <Datical source repository> <branch> <folder of one of its published documents>
+          # <Datical source repository> <branch> <folder of one of its published documents> <token variable>
           sources=()
           while IFS= read -r line; do
             sources+=("$line")
           done <<'SOURCES'
-          datical-service main pkg/oci/liquibase-enterprise-dmc
-          UpdateSiteDeployer main pkg/generic/liquibase-enterprise/composite-repo
+          datical-service main pkg/oci/liquibase-enterprise-dmc TOKEN_DATICAL_SERVICE
+          UpdateSiteDeployer main enterprise/composite-repo TOKEN_UPDATESITEDEPLOYER
           SOURCES
           changed=false
+          unreadable=()
           for line in "${sources[@]}"; do
-            read -r source branch published <<< "$line"
-            source_exists=$(GH_TOKEN="$DATICAL_TOKEN" exists "Datical/$source" "$branch" vex/assessments.yaml)
-            source_date=$(GH_TOKEN="$DATICAL_TOKEN" last_change "Datical/$source" "$branch" vex)
+            read -r source branch published token_var <<< "$line"
+            token=${!token_var:-}
+            if [[ -z "$token" ]]; then
+              echo "::error::no GitHub App token for Datical/$source; its changes cannot be checked"
+              unreadable+=("$source")
+              continue
+            fi
+            source_exists=$(GH_TOKEN="$token" exists "Datical/$source" "$branch" vex/assessments.yaml)
+            source_date=$(GH_TOKEN="$token" last_change "Datical/$source" "$branch" vex)
             published_exists=$(exists "$REPO" main "$published/vex.openvex.json")
             published_date=$(last_change "$REPO" main "$published")
             echo "Datical/${source}: assessments file ${source_exists}, last vex/ change ${source_date:-never}; ${published}: published ${published_exists}, last change ${published_date:-never}"
@@ -107,6 +128,16 @@ jobs:
           if [[ "$changed" != true ]]; then
             echo "No Enterprise change to publish"
           fi
+          echo "unreadable=${unreadable[*]:-}" >> "$GITHUB_OUTPUT"
+
+      # The decision above is already written; failing here makes notify-on-failure.yml report the unreadable source.
+      - name: Fail for a source the app cannot read
+        if: steps.compare.outputs.unreadable != ''
+        env:
+          UNREADABLE: ${{ steps.compare.outputs.unreadable }}
+        run: |
+          echo "::error::the GitHub App cannot read Datical/${UNREADABLE}; add it to the app's Datical installation"
+          exit 1
 
   # By the time this runs, Secure and the platform images are published, and every Enterprise deliverable whose
   # generation failed kept its last published documents. Failing the run here makes notify-on-failure.yml report it.
@@ -311,10 +342,14 @@ jobs:
       - name: Validate VEX repo
         run: bash liquibase-pro/vex/validate-vex-repo.sh ./repo-content
 
-      # One document per Enterprise deliverable (TECHOPS-1445), each scoped to its own products and to the package
-      # version each entry names, so a statement never applies to another deliverable, another image or another
-      # version of the package. Each deliverable is generated and validated on its own; one that fails keeps its last
-      # published documents and the others still update. The step then fails, after which enterprise-failed reports it.
+      # One document per Enterprise deliverable (TECHOPS-1445), each pinned to the package version each entry names.
+      # An image's documents go in pkg/ and the index, scoped to the image, as the platform's are. An installer's or a
+      # zip's statements must also name each package as a product (Trivy applies product-and-subcomponent statements
+      # only to images), so they would clear that package version anywhere: those documents go in enterprise/<name>/,
+      # outside pkg/ and the index, so neither Trivy's --vex repo nor the CI scans that merge every pkg/ document
+      # apply them; customers download them for that deliverable. Each deliverable is generated and validated on its
+      # own; one that fails keeps its last published documents and the others still update. The step then fails,
+      # after which enterprise-failed reports it.
       - name: Generate Enterprise VEX content
         id: enterprise
         continue-on-error: true
@@ -327,30 +362,39 @@ jobs:
           set +e -uo pipefail
           OUT="$RUNNER_TEMP/enterprise-content"
           rm -rf "$OUT"
-          mkdir -p "$OUT/pkg"
+          mkdir -p "$OUT/pkg" "$OUT/enterprise"
           echo '{"packages": []}' > "$OUT/index.json"
           checkout_of() { local kv; for kv in $CHECKOUTS; do [[ "${kv%%=*}" == "$1" ]] && echo "${kv#*=}"; done; }
           # add and keep run in subshells with -e and their status is checked on its own line (inside || or an if
           # condition -e would be off); if either fails, the content is rebuilt from every published Enterprise
           # document below, so a broken helper never drops them.
-          add() ( # <content dir>
+          add() ( # <content dir> <document folder in it> <published folder>
             set -euo pipefail
-            cp -R "$1/pkg/." "$OUT/pkg/"
-            jq -s '.[0].packages += .[1].packages | .[0]' "$OUT/index.json" "$1/index.json" > "$OUT/index.next.json"
-            mv "$OUT/index.next.json" "$OUT/index.json"
-          )
-          keep() ( # <deliverable> <document folder>: its last published documents, as published
-            set -euo pipefail
-            dir="$RUNNER_TEMP/enterprise-kept-$1"
-            echo "::warning::republishing the last published $1 documents"
-            rm -rf "$dir"
-            mkdir -p "$dir/pkg"
-            jq --arg loc "$2/vex.openvex.json" '.packages |= map(select(.location == $loc))' index.json > "$dir/index.json"
-            if [[ -d "$2" ]]; then
-              mkdir -p "$dir/$2"
-              cp -R "$2/." "$dir/$2/"
+            if [[ "$3" == pkg/* ]]; then
+              cp -R "$1/pkg/." "$OUT/pkg/"
+              jq -s '.[0].packages += .[1].packages | .[0]' "$OUT/index.json" "$1/index.json" > "$OUT/index.next.json"
+              mv "$OUT/index.next.json" "$OUT/index.json"
+            else
+              mkdir -p "$OUT/$3"
+              cp "$1/$2/vex.openvex.json" "$1/$2/vex.cdx.vex.json" "$OUT/$3/"
             fi
-            add "$dir"
+          )
+          keep() ( # <deliverable> <published folder>: its last published documents, as published
+            set -euo pipefail
+            echo "::warning::republishing the last published $1 documents"
+            if [[ "$2" == pkg/* ]]; then
+              dir="$RUNNER_TEMP/enterprise-kept-$1"
+              rm -rf "$dir"
+              mkdir -p "$dir/pkg"
+              jq --arg loc "$2/vex.openvex.json" '.packages |= map(select(.location == $loc))' index.json > "$dir/index.json"
+              if [[ -d "$2" ]]; then
+                mkdir -p "$dir/$2"
+                cp -R "$2/." "$dir/$2/"
+              fi
+              add "$dir" "$2" "$2"
+            elif [[ -d "$2" ]]; then
+              add . "$2" "$2"
+            fi
           )
           # <deliverable> <Datical source repository> <product> [<extra product>...]. Read into an array first, so no
           # command in the loop can read the table from standard input.
@@ -369,10 +413,12 @@ jobs:
             name=${row[0]} source=${row[1]} product=${row[2]}
             folder=${product#pkg:}
             folder="pkg/${folder%%[?@]*}"
+            published=$folder
+            [[ "$product" == pkg:oci/* ]] || published="enterprise/$name"
             vex="enterprise/$source/vex"
             if [[ "$(checkout_of "$source")" != success ]]; then
               echo "::error::could not check out Datical/$source with the GitHub App token, so $name cannot be generated"
-              keep "$name" "$folder"
+              keep "$name" "$published"
               status=$?
               (( status == 0 )) || broken=true
               failed+=("$name")
@@ -388,10 +434,8 @@ jobs:
             for extra in "${row[@]:3}"; do
               args+=(--extra-product "$extra")
             done
-            # Trivy applies a product-and-subcomponent statement only to container images; for an installer or a zip
-            # each versioned package is also listed as a product, so a scan given this deliverable's document matches.
-            # The index still names only the deliverable, so --vex repo never applies it to another product.
-            if [[ "$product" == pkg:generic/* ]]; then
+            # An installer's or a zip's statements also list each versioned package as a product (see above).
+            if [[ "$product" != pkg:oci/* ]]; then
               args+=(--subcomponents-as-products)
             fi
             # The source's PR checks require a version on every subcomponent; a statement that lost it would clear
@@ -411,13 +455,13 @@ jobs:
             ) < /dev/null
             status=$?
             if (( status == 0 )); then
-              add "$RUNNER_TEMP/enterprise-$name"
+              add "$RUNNER_TEMP/enterprise-$name" "$folder" "$published"
               status=$?
               (( status == 0 )) || broken=true
               echo "Generated the $name documents"
             else
               echo "::error::$name VEX generation failed"
-              keep "$name" "$folder"
+              keep "$name" "$published"
               status=$?
               (( status == 0 )) || broken=true
               failed+=("$name")
@@ -426,13 +470,15 @@ jobs:
           if [[ "$broken" == true ]]; then
             echo "::error::could not assemble the Enterprise content; republishing every published Enterprise document as it is"
             rm -rf "$OUT"
-            mkdir -p "$OUT/pkg"
-            jq '.packages |= map(select(.id | startswith("pkg:oci/liquibase-enterprise-dmc?") or startswith("pkg:generic/liquibase-enterprise/")))' \
-              index.json > "$OUT/index.json"
+            mkdir -p "$OUT/pkg" "$OUT/enterprise"
+            jq '.packages |= map(select(.id | startswith("pkg:oci/liquibase-enterprise-dmc?")))' index.json > "$OUT/index.json"
             jq -r '.packages[].location' "$OUT/index.json" | sort -u | while read -r loc; do
               mkdir -p "$OUT/$(dirname "$loc")"
               cp -R "$(dirname "$loc")/." "$OUT/$(dirname "$loc")/"
             done
+            if [[ -d enterprise ]]; then
+              cp -R enterprise/. "$OUT/enterprise/"
+            fi
             exit 1
           fi
           if (( ${#failed[@]} > 0 )); then
@@ -450,10 +496,16 @@ jobs:
             echo "::error::the Enterprise content index is missing or unreadable"
             exit 1
           fi
-          if [[ "$(jq '.packages | length' "$ENTERPRISE/index.json")" -eq 0 ]]; then
+          files=$(find "$ENTERPRISE/enterprise" -type f 2>/dev/null | wc -l)
+          if [[ "$(jq '.packages | length' "$ENTERPRISE/index.json")" -eq 0 && "$files" -eq 0 ]]; then
             echo "No Enterprise content to merge"
             exit 0
           fi
+          if [[ -e repo-content/enterprise ]]; then
+            echo "::error::repo-content/enterprise already exists; Enterprise downloads would mix with other content"
+            exit 1
+          fi
+          cp -R "$ENTERPRISE/enterprise" repo-content/enterprise
           clashes=$(cd "$ENTERPRISE" && find pkg -type f -exec test -e "$GITHUB_WORKSPACE/repo-content/{}" \; -print)
           if [[ -n "$clashes" ]]; then
             echo "::error::Enterprise content collides with liquibase-pro or liquibase-insights content: $clashes"
@@ -466,7 +518,7 @@ jobs:
             repo-content/index.json "$ENTERPRISE/index.json" > "$RUNNER_TEMP/merged-index.json"
           mv "$RUNNER_TEMP/merged-index.json" repo-content/index.json
           echo "merged=true" >> "$GITHUB_OUTPUT"
-          echo "Merged $(jq '.packages | length' "$ENTERPRISE/index.json") Enterprise index entries; total $(jq '.packages | length' repo-content/index.json)"
+          echo "Merged $(jq '.packages | length' "$ENTERPRISE/index.json") Enterprise index entries (total $(jq '.packages | length' repo-content/index.json)) and ${files} downloadable Enterprise files"
 
       # The step above validated liquibase-pro and liquibase-insights content with the strict rules; the Enterprise
       # statements keep their subcomponent versions on purpose.
@@ -482,6 +534,11 @@ jobs:
           # Copy the package directory tree
           rm -rf ./pkg
           cp -r ./repo-content/pkg ./pkg
+          # Liquibase Enterprise documents for installers and zips: downloads outside pkg/ and the index (TECHOPS-1445)
+          rm -rf ./enterprise
+          if [[ -d ./repo-content/enterprise ]]; then
+            cp -r ./repo-content/enterprise ./enterprise
+          fi
 
       # App tokens expire after 1 hour and generation now takes about that long, so the push needs a fresh one.
       - name: Get GitHub App token for the pull request
