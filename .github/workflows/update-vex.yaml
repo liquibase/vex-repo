@@ -15,13 +15,6 @@ permissions:
   contents: write
   pull-requests: write
 
-# Runs share the automation/update-vex branch and each builds from main as of
-# its own checkout, so overlapping runs produce PRs that conflict with each
-# other. Queue them instead; each queued run checks out the main left by the last.
-concurrency:
-  group: update-vex
-  cancel-in-progress: false
-
 jobs:
   # Every run republishes all documents with new timestamps and starts the pro and platform image scans, so a
   # scheduled run goes on only when datical-service's vex/ changed after the DMC documents were last published.
@@ -53,7 +46,9 @@ jobs:
           repositories: datical-service
           permission-contents: read
 
-      # Commit dates are ISO 8601 in UTC, so they compare as strings.
+      # A publish commit lands at the end of its run, after that run checked out datical-service, so a source change
+      # merged during the run is older than the commit yet not in it. Looking back over the update-vex job's
+      # timeout (120 minutes) catches it, at the cost of one extra run after a change merged shortly before a publish.
       - name: Compare the last source change with the last publish
         id: compare
         env:
@@ -67,7 +62,14 @@ jobs:
           published_date=$(gh api "repos/${REPO}/commits?sha=main&path=pkg/oci/liquibase-enterprise-dmc&per_page=1" \
             --jq '.[0].commit.committer.date // empty')
           echo "datical-service vex/ last changed: ${source_date:-never}; DMC documents last published: ${published_date:-never}"
-          if [[ -n "$source_date" && ( -z "$published_date" || "$source_date" > "$published_date" ) ]]; then
+          changed=false
+          if [[ -n "$source_date" && -z "$published_date" ]]; then
+            changed=true
+          elif [[ -n "$source_date" ]]; then
+            changed=$(jq -rn --arg s "$source_date" --arg p "$published_date" \
+              '($s | fromdateiso8601) > (($p | fromdateiso8601) - 120 * 60)')
+          fi
+          if [[ "$changed" == true ]]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -94,7 +96,16 @@ jobs:
     needs: enterprise-dmc-changed
     if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.enterprise-dmc-changed.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # The enterprise-dmc-changed gate looks back this far; keep the two in step.
+    timeout-minutes: 120
+    # Runs share the automation/update-vex branch and each builds from main as of
+    # its own checkout, so overlapping runs produce PRs that conflict with each
+    # other. Queue them instead; each queued run checks out the main left by the last.
+    # On the job, not the workflow: a scheduled run with nothing to publish never
+    # reaches this job, so it cannot take the place of a pending dispatched run.
+    concurrency:
+      group: update-vex
+      cancel-in-progress: false
     outputs:
       enterprise: ${{ steps.enterprise.outcome }}
     steps:
@@ -270,6 +281,15 @@ jobs:
             --no-subcomponent-docs \
             --keep-subcomponent-versions
           bash liquibase-pro/vex/validate-vex-repo.sh --allow-versioned-subcomponents "$RUNNER_TEMP/enterprise-dmc-content"
+          # datical-service's PR checks require a version on every subcomponent; a statement that lost it would clear
+          # every version of the package in the DMC image.
+          doc="$RUNNER_TEMP/enterprise-dmc-content/pkg/oci/liquibase-enterprise-dmc"
+          unversioned=$( { jq -r '.statements[].products[].subcomponents[]?."@id"' "$doc/vex.openvex.json"
+                           jq -r '.vulnerabilities[].affects[]?.ref' "$doc/vex.cdx.vex.json"; } | grep -v '@' || true)
+          if [[ -n "$unversioned" ]]; then
+            echo "::error::Enterprise DMC statements without a package version: $(sort -u <<< "$unversioned" | paste -sd ' ' -)"
+            exit 1
+          fi
 
       - name: Keep published Enterprise DMC content
         if: steps.enterprise.outcome == 'failure'
