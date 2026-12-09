@@ -11,8 +11,9 @@ This repository provides vulnerability assessments in
 > To add or modify assessments, submit a PR to
 > [`liquibase-pro/vex/assessments.yaml`](https://github.com/liquibase/liquibase-pro/blob/master/vex/assessments.yaml)
 > for Liquibase Secure, `liquibase-insights/vex/assessments.yaml` for the liquibase-platform-* images,
-> or, for Liquibase Enterprise, `datical-service/vex/assessments.yaml` (the DMC image and installer) and
-> `UpdateSiteDeployer/vex/assessments.yaml` (the composite repository zip).
+> or, for Liquibase Enterprise, `datical-service/vex/assessments.yaml` (the DMC image and installer),
+> `protoclub/vex/assessments.yaml` (the client's GUI and CLI) and `UpdateSiteDeployer/vex/assessments.yaml`
+> (the plugins the composite repository zip adds).
 > See the [contributing guide](https://github.com/liquibase/liquibase-pro/blob/master/vex/CONTRIBUTING.md).
 
 ## How it fits together
@@ -35,8 +36,8 @@ liquibase-platform-* images in `liquibase-insights/vex/assessments.yaml`. When
 either file changes on `main`, a GitHub Actions workflow dispatches to this
 repository, regenerates all VEX content, and opens a pull request. The
 Liquibase Enterprise assessments live next to the code they cover, in
-`datical-service/vex/assessments.yaml` and `UpdateSiteDeployer/vex/assessments.yaml`,
-and are picked up by a daily run.
+`datical-service/vex/assessments.yaml`, `protoclub/vex/assessments.yaml` and
+`UpdateSiteDeployer/vex/assessments.yaml`, and are picked up by a daily run.
 
 ## What is VEX?
 
@@ -218,9 +219,12 @@ Liquibase Enterprise gets one document per deliverable, each scoped to that deli
 |---|---|---|---|
 | DMC image (Docker Hub `liquibase/liquibase-enterprise-dmc`, `ghcr.io/datical/liquibase-enterprise-dmc`) | `pkg/oci/liquibase-enterprise-dmc/` | the image in both registries, used by `trivy image --vex repo` | `datical-service/vex/assessments.yaml` |
 | DMC installer | `enterprise/dmc-installer/` (download only) | `pkg:generic/liquibase-enterprise/dmc-installer` | the same file |
-| Composite repository zip | `enterprise/composite-repo/` (download only) | `pkg:generic/liquibase-enterprise/composite-repo` | `UpdateSiteDeployer/vex/assessments.yaml` |
+| Composite repository zip | `enterprise/composite-repo/` (download only) | `pkg:generic/liquibase-enterprise/composite-repo` | `UpdateSiteDeployer/vex/assessments.yaml` and `protoclub/vex/assessments.yaml` together: the zip is assembled from the client's GUI and CLI and the plugins UpdateSiteDeployer adds |
+| Client installers | `enterprise/client-installer/` (download only) | `pkg:generic/liquibase-enterprise/client-installer` | `protoclub/vex/assessments.yaml` |
 
 Trivy applies a product-and-subcomponent statement only to container images, so in the installer and composite documents each statement also names the versioned package as a product. Those statements would clear that package version anywhere, so their documents live in `enterprise/<deliverable>/`, outside `pkg/` and the index: neither `trivy --vex repo` nor the CI scans that merge every `pkg/` document apply them. Download the deliverable's `vex.openvex.json` and pass it with `--vex` to a scan of the unpacked zip or the installed product (`trivy rootfs --vex vex.openvex.json <folder>`); a downloaded file applies to any scan it is passed to, so pass it only to that deliverable's scan. The client installers get a document once `protoclub` has an assessments file.
+
+A deliverable built from several repositories gets one document from all their assessments; a source whose file has no entry yet adds nothing, and a deliverable with no assessment in any source has no document. The same CVE and package version assessed in two sources stops that deliverable's generation, so two statements never disagree.
 
 The Enterprise sources cannot dispatch here, so the workflow also runs daily and regenerates only when one of them changed after its documents were last published. If a deliverable's generation fails, the workflow republishes that deliverable's last published documents, publishes everything else, and then fails so the failure is reported.
 
