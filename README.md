@@ -11,7 +11,8 @@ This repository provides vulnerability assessments in
 > To add or modify assessments, submit a PR to
 > [`liquibase-pro/vex/assessments.yaml`](https://github.com/liquibase/liquibase-pro/blob/master/vex/assessments.yaml)
 > for Liquibase Secure, `liquibase-insights/vex/assessments.yaml` for the liquibase-platform-* images,
-> or `datical-service/vex/assessments.yaml` for the Liquibase Enterprise DMC image.
+> or, for Liquibase Enterprise, `datical-service/vex/assessments.yaml` (the DMC image and installer) and
+> `UpdateSiteDeployer/vex/assessments.yaml` (the composite repository zip).
 > See the [contributing guide](https://github.com/liquibase/liquibase-pro/blob/master/vex/CONTRIBUTING.md).
 
 ## How it fits together
@@ -33,8 +34,9 @@ Assessments are maintained in `liquibase-pro/vex/assessments.yaml`, and for the
 liquibase-platform-* images in `liquibase-insights/vex/assessments.yaml`. When
 either file changes on `main`, a GitHub Actions workflow dispatches to this
 repository, regenerates all VEX content, and opens a pull request. The
-Liquibase Enterprise DMC image's assessments live in
-`datical-service/vex/assessments.yaml` and are picked up by a daily run.
+Liquibase Enterprise assessments live next to the code they cover, in
+`datical-service/vex/assessments.yaml` and `UpdateSiteDeployer/vex/assessments.yaml`,
+and are picked up by a daily run.
 
 ## What is VEX?
 
@@ -210,7 +212,17 @@ in the liquibase-pro repository. The update flow:
 
 The liquibase-platform-* images follow the same flow from `liquibase-insights`: its `vex-repo-dispatch.yml` triggers the same workflow, which also checks out `liquibase-insights/vex/`, generates those statements scoped to the four platform images (as published to both `ghcr.io/liquibase` and `registry.liquibase.com`), and merges them in before validating. If the insights run fails, the workflow warns and republishes the last published insights documents, so a broken insights input never holds back the Secure update.
 
-The Liquibase Enterprise DMC image's statements come from `datical-service/vex/assessments.yaml`. That repository cannot dispatch here, so the workflow also runs daily and regenerates only when that folder changed after the DMC documents were last published. They are scoped to the DMC image (Docker Hub `liquibase/liquibase-enterprise-dmc` and `ghcr.io/datical/liquibase-enterprise-dmc`) and keep the package version each assessment names, so a statement never clears another version of the package in a later DMC release. If the Enterprise run fails, the workflow republishes the last published DMC documents, publishes everything else, and then fails so the failure is reported.
+Liquibase Enterprise gets one document per deliverable, each scoped to that deliverable and to the package version each assessment names, so a statement never applies to another product or to another version of the package:
+
+| Deliverable | Document | Product | Source |
+|---|---|---|---|
+| DMC image (Docker Hub `liquibase/liquibase-enterprise-dmc`, `ghcr.io/datical/liquibase-enterprise-dmc`) | `pkg/oci/liquibase-enterprise-dmc/` | the image in both registries, used by `trivy image --vex repo` | `datical-service/vex/assessments.yaml` |
+| DMC installer | `pkg/generic/liquibase-enterprise/dmc-installer/` | `pkg:generic/liquibase-enterprise/dmc-installer` | the same file |
+| Composite repository zip | `pkg/generic/liquibase-enterprise/composite-repo/` | `pkg:generic/liquibase-enterprise/composite-repo` | `UpdateSiteDeployer/vex/assessments.yaml` |
+
+Trivy applies a product-and-subcomponent statement only to container images, so in the installer and composite documents each statement also names the versioned package as a product: download the deliverable's `vex.openvex.json` and pass it with `--vex` to a scan of the unpacked zip or the installed product (`trivy rootfs --vex vex.openvex.json <folder>`). The index names only the deliverables, so `--vex repo` never applies those statements to anything else. The client installers get a document once `protoclub` has an assessments file.
+
+The Enterprise sources cannot dispatch here, so the workflow also runs daily and regenerates only when one of them changed after its documents were last published. If a deliverable's generation fails, the workflow republishes that deliverable's last published documents, publishes everything else, and then fails so the failure is reported.
 
 The workflow can also be triggered manually via `workflow_dispatch`.
 

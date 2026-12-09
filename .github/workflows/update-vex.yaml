@@ -4,9 +4,9 @@ on:
   repository_dispatch:
     types: [vex-assessments-updated]
   workflow_dispatch:
-  # liquibase-pro and liquibase-platform dispatch here when their assessments change. Datical/datical-service (the
-  # Enterprise DMC assessments) has no access to the GitHub App that sends the dispatch, so a daily run picks up its
-  # changes instead; the enterprise-dmc-changed job stops it when there is nothing new.
+  # liquibase-pro and liquibase-platform dispatch here when their assessments change. The Enterprise sources in the
+  # Datical org (datical-service, UpdateSiteDeployer) have no access to the GitHub App that sends the dispatch, so a
+  # daily run picks up their changes instead; the enterprise-changed job stops it when there is nothing new.
   schedule:
     - cron: '17 6 * * *'
 
@@ -17,10 +17,10 @@ permissions:
 
 jobs:
   # Every run republishes all documents with new timestamps and starts the pro and platform image scans, so a
-  # scheduled run goes on only when datical-service's vex/ changed after the DMC documents were last published.
+  # scheduled run goes on only when an Enterprise source changed after its documents were last published.
   # A failure here fails the run, so notify-on-failure.yml reports it.
-  enterprise-dmc-changed:
-    name: Check for Enterprise DMC assessment changes
+  enterprise-changed:
+    name: Check for Enterprise assessment changes
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -36,22 +36,23 @@ jobs:
           group: github-app-liquibase
           role-arn: ${{ secrets.VAULT_GROUPED_GITHUB_APP_LIQUIBASE_ROLE_ARN }}
 
-      - name: Get GitHub App token for datical-service
+      - name: Get GitHub App token for the Enterprise sources
         id: get-datical-token
         uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
         with:
           app-id: ${{ env.LIQUIBASE_GITHUB_APP_ID }}
           private-key: ${{ env.LIQUIBASE_GITHUB_APP_PRIVATE_KEY }}
           owner: Datical
-          repositories: datical-service
+          repositories: datical-service,UpdateSiteDeployer
           permission-contents: read
 
-      # With no assessments file there is something to do only while DMC documents are still published (to remove
-      # them). Otherwise: a publish commit lands at the end of its run, after that run checked out datical-service, so
-      # a source change merged during the run is older than the commit yet not in it. Looking back over the update-vex
-      # job's timeout (120 minutes) catches it, at the cost of one extra run after a change merged shortly before a
-      # publish.
-      - name: Compare the last source change with the last publish
+      # Per source: with no assessments file there is something to do only while its documents are still published
+      # (to remove them). Otherwise: a publish commit lands at the end of its run, after that run checked out the
+      # source, so a change merged during the run is older than the commit yet not in it. Looking back over the
+      # update-vex job's timeout (120 minutes) catches it, at the cost of one extra run after a change merged shortly
+      # before a publish. Each source is compared with the folder of one of its documents (all of a source's
+      # documents are regenerated together).
+      - name: Compare the last source changes with the last publishes
         id: compare
         env:
           DATICAL_TOKEN: ${{ steps.get-datical-token.outputs.token }}
@@ -59,9 +60,9 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          exists() { # <repo> <path>: true or false; any error other than a 404 fails the step
+          exists() { # <repo> <ref> <path>: true or false; any error other than a 404 fails the step
             local out
-            if out=$(gh api "repos/$1/contents/$2?ref=main" --jq '.type' 2>&1); then
+            if out=$(gh api "repos/$1/contents/$3?ref=$2" --jq '.type' 2>&1); then
               echo true
             elif grep -q 'HTTP 404' <<< "$out"; then
               echo false
@@ -70,34 +71,46 @@ jobs:
               return 1
             fi
           }
-          source_exists=$(GH_TOKEN="$DATICAL_TOKEN" exists Datical/datical-service vex/assessments.yaml)
-          published_exists=$(exists "$REPO" pkg/oci/liquibase-enterprise-dmc/vex.openvex.json)
-          source_date=$(GH_TOKEN="$DATICAL_TOKEN" gh api "repos/Datical/datical-service/commits?sha=main&path=vex&per_page=1" \
-            --jq '.[0].commit.committer.date // empty')
-          published_date=$(gh api "repos/${REPO}/commits?sha=main&path=pkg/oci/liquibase-enterprise-dmc&per_page=1" \
-            --jq '.[0].commit.committer.date // empty')
-          echo "datical-service vex/assessments.yaml exists: ${source_exists}, last vex/ change: ${source_date:-never}"
-          echo "DMC documents published: ${published_exists}, last change: ${published_date:-never}"
+          last_change() { # <repo> <ref> <path>
+            gh api "repos/$1/commits?sha=$2&path=$3&per_page=1" --jq '.[0].commit.committer.date // empty'
+          }
+          # <Datical source repository> <branch> <folder of one of its published documents>
+          sources=()
+          while IFS= read -r line; do
+            sources+=("$line")
+          done <<'SOURCES'
+          datical-service main pkg/oci/liquibase-enterprise-dmc
+          UpdateSiteDeployer main pkg/generic/liquibase-enterprise/composite-repo
+          SOURCES
           changed=false
-          if [[ "$source_exists" == false ]]; then
-            changed=$published_exists
-          elif [[ -z "$published_date" ]]; then
-            changed=true
-          else
-            changed=$(jq -rn --arg s "$source_date" --arg p "$published_date" \
-              '($s | fromdateiso8601) > (($p | fromdateiso8601) - 120 * 60)')
-          fi
-          if [[ "$changed" == true ]]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No Enterprise DMC change to publish"
+          for line in "${sources[@]}"; do
+            read -r source branch published <<< "$line"
+            source_exists=$(GH_TOKEN="$DATICAL_TOKEN" exists "Datical/$source" "$branch" vex/assessments.yaml)
+            source_date=$(GH_TOKEN="$DATICAL_TOKEN" last_change "Datical/$source" "$branch" vex)
+            published_exists=$(exists "$REPO" main "$published/vex.openvex.json")
+            published_date=$(last_change "$REPO" main "$published")
+            echo "Datical/${source}: assessments file ${source_exists}, last vex/ change ${source_date:-never}; ${published}: published ${published_exists}, last change ${published_date:-never}"
+            if [[ "$source_exists" == false ]]; then
+              this=$published_exists
+            elif [[ -z "$published_date" ]]; then
+              this=true
+            else
+              this=$(jq -rn --arg s "$source_date" --arg p "$published_date" \
+                '($s | fromdateiso8601) > (($p | fromdateiso8601) - 120 * 60)')
+            fi
+            if [[ "$this" == true ]]; then
+              changed=true
+            fi
+          done
+          echo "changed=${changed}" >> "$GITHUB_OUTPUT"
+          if [[ "$changed" != true ]]; then
+            echo "No Enterprise change to publish"
           fi
 
-  # By the time this runs, Secure and the platform images are published and the last good DMC documents were kept.
-  # Failing the run here makes notify-on-failure.yml report a broken Enterprise DMC source instead of a silent warning.
-  enterprise-dmc-failed:
-    name: Report an Enterprise DMC generation failure
+  # By the time this runs, Secure and the platform images are published, and every Enterprise deliverable whose
+  # generation failed kept its last published documents. Failing the run here makes notify-on-failure.yml report it.
+  enterprise-failed:
+    name: Report an Enterprise generation failure
     needs: update-vex
     if: ${{ !cancelled() && needs.update-vex.outputs.enterprise == 'failure' }}
     runs-on: ubuntu-latest
@@ -106,15 +119,15 @@ jobs:
     steps:
       - name: Fail the run
         run: |
-          echo "::error::Enterprise DMC VEX generation failed; its last published documents were kept. See the update-vex job."
+          echo "::error::Enterprise VEX generation failed for at least one deliverable; its last published documents were kept. See the update-vex job."
           exit 1
 
   update-vex:
     name: Generate and update VEX content
-    needs: enterprise-dmc-changed
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.enterprise-dmc-changed.outputs.changed == 'true') }}
+    needs: enterprise-changed
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.enterprise-changed.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
-    # The enterprise-dmc-changed gate looks back this far; keep the two in step.
+    # The enterprise-changed gate looks back this far; keep the two in step.
     timeout-minutes: 120
     # Runs share the automation/update-vex branch and each builds from main as of
     # its own checkout, so overlapping runs produce PRs that conflict with each
@@ -166,9 +179,10 @@ jobs:
             vex
           sparse-checkout-cone-mode: true
 
-      # The Enterprise DMC assessments live in the Datical org. A token or checkout failure must not stop Secure and the
-      # platform images from publishing: the Enterprise generation step below then keeps the published DMC documents.
-      - name: Get GitHub App token for datical-service
+      # The Enterprise assessments live in the Datical org, next to the code they cover. A token or checkout failure
+      # must not stop Secure and the platform images from publishing: the Enterprise generation step below then keeps
+      # the published documents of the deliverables that source feeds.
+      - name: Get GitHub App token for the Enterprise sources
         id: get-datical-token
         continue-on-error: true
         uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
@@ -176,18 +190,32 @@ jobs:
           app-id: ${{ env.LIQUIBASE_GITHUB_APP_ID }}
           private-key: ${{ env.LIQUIBASE_GITHUB_APP_PRIVATE_KEY }}
           owner: Datical
-          repositories: datical-service
+          repositories: datical-service,UpdateSiteDeployer
           permission-contents: read
 
       - name: Checkout datical-service (sparse)
-        id: datical-checkout
+        id: checkout-datical-service
         if: steps.get-datical-token.outcome == 'success'
         continue-on-error: true
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: Datical/datical-service
           token: ${{ steps.get-datical-token.outputs.token }}
-          path: enterprise-dmc
+          path: enterprise/datical-service
+          persist-credentials: false
+          sparse-checkout: |
+            vex
+          sparse-checkout-cone-mode: true
+
+      - name: Checkout UpdateSiteDeployer (sparse)
+        id: checkout-updatesitedeployer
+        if: steps.get-datical-token.outcome == 'success'
+        continue-on-error: true
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: Datical/UpdateSiteDeployer
+          token: ${{ steps.get-datical-token.outputs.token }}
+          path: enterprise/UpdateSiteDeployer
           persist-credentials: false
           sparse-checkout: |
             vex
@@ -271,69 +299,123 @@ jobs:
       - name: Validate VEX repo
         run: bash liquibase-pro/vex/validate-vex-repo.sh ./repo-content
 
-      # Scoped to the DMC image in Docker Hub and GHCR, and to the package version each entry names, so a statement
-      # never applies to another image or to another version of the package in a later DMC release. Validated on its
-      # own here, so a bad Enterprise input falls back below like the insights one instead of blocking the publish.
-      - name: Generate Enterprise DMC VEX content
+      # One document per Enterprise deliverable (TECHOPS-1445), each scoped to its own products and to the package
+      # version each entry names, so a statement never applies to another deliverable, another image or another
+      # version of the package. Each deliverable is generated and validated on its own; one that fails keeps its last
+      # published documents and the others still update. The step then fails, after which enterprise-failed reports it.
+      - name: Generate Enterprise VEX content
         id: enterprise
         continue-on-error: true
         env:
-          CHECKOUT: ${{ steps.datical-checkout.outcome }}
+          CHECKOUTS: >-
+            datical-service=${{ steps.checkout-datical-service.outcome }}
+            UpdateSiteDeployer=${{ steps.checkout-updatesitedeployer.outcome }}
         run: |
-          set -euo pipefail
-          if [[ "$CHECKOUT" != success ]]; then
-            echo "::error::could not check out Datical/datical-service with the GitHub App token"
-            exit 1
-          fi
-          if [[ ! -f enterprise-dmc/vex/assessments.yaml ]]; then
-            echo "::notice::Datical/datical-service has no vex/assessments.yaml; no Enterprise DMC documents to publish"
-            exit 0
-          fi
-          dmc() { echo "pkg:oci/liquibase-enterprise-dmc?repository_url=$1%2Fliquibase-enterprise-dmc"; }
-          bash liquibase-pro/vex/generate-vex-repo.sh \
-            --output-dir "$RUNNER_TEMP/enterprise-dmc-content" \
-            --assessments enterprise-dmc/vex/assessments.yaml \
-            --alias-cache enterprise-dmc/vex/alias-cache.json \
-            --product "$(dmc index.docker.io%2Fliquibase)" \
-            --extra-product "$(dmc ghcr.io%2Fdatical)" \
-            --no-subcomponent-docs \
-            --keep-subcomponent-versions
-          bash liquibase-pro/vex/validate-vex-repo.sh --allow-versioned-subcomponents "$RUNNER_TEMP/enterprise-dmc-content"
-          # datical-service's PR checks require a version on every subcomponent; a statement that lost it would clear
-          # every version of the package in the DMC image.
-          doc="$RUNNER_TEMP/enterprise-dmc-content/pkg/oci/liquibase-enterprise-dmc"
-          unversioned=$( { jq -r '.statements[].products[].subcomponents[]?."@id"' "$doc/vex.openvex.json"
-                           jq -r '.vulnerabilities[].affects[]?.ref' "$doc/vex.cdx.vex.json"; } | grep -v '@' || true)
-          if [[ -n "$unversioned" ]]; then
-            echo "::error::Enterprise DMC statements without a package version: $(sort -u <<< "$unversioned" | paste -sd ' ' -)"
-            exit 1
-          fi
-
-      - name: Keep published Enterprise DMC content
-        if: steps.enterprise.outcome == 'failure'
-        run: |
-          echo "::warning::Enterprise DMC VEX generation failed; republishing its last published content so liquibase-pro still updates"
-          ENTERPRISE="$RUNNER_TEMP/enterprise-dmc-content"
-          rm -rf "$ENTERPRISE"
-          mkdir -p "$ENTERPRISE/pkg"
-          jq '.packages |= map(select(.id | startswith("pkg:oci/liquibase-enterprise-dmc?")))' index.json > "$ENTERPRISE/index.json"
-          jq -r '.packages[].location' "$ENTERPRISE/index.json" | sort -u | while read -r loc; do
-            mkdir -p "$ENTERPRISE/$(dirname "$loc")"
-            cp -R "$(dirname "$loc")/." "$ENTERPRISE/$(dirname "$loc")/"
+          # The runner's shell starts with -e; this step handles each deliverable's failure itself, so it turns -e off.
+          set +e -uo pipefail
+          OUT="$RUNNER_TEMP/enterprise-content"
+          rm -rf "$OUT"
+          mkdir -p "$OUT/pkg"
+          echo '{"packages": []}' > "$OUT/index.json"
+          checkout_of() { local kv; for kv in $CHECKOUTS; do [[ "${kv%%=*}" == "$1" ]] && echo "${kv#*=}"; done; }
+          add() { # <content dir>
+            cp -R "$1/pkg/." "$OUT/pkg/"
+            jq -s '.[0].packages += .[1].packages | .[0]' "$OUT/index.json" "$1/index.json" > "$OUT/index.next.json"
+            mv "$OUT/index.next.json" "$OUT/index.json"
+          }
+          keep() { # <deliverable> <document folder>: its last published documents, as published
+            local dir="$RUNNER_TEMP/enterprise-kept-$1"
+            echo "::warning::republishing the last published $1 documents"
+            rm -rf "$dir"
+            mkdir -p "$dir/pkg"
+            jq --arg loc "$2/vex.openvex.json" '.packages |= map(select(.location == $loc))' index.json > "$dir/index.json"
+            if [[ -d "$2" ]]; then
+              mkdir -p "$dir/$2"
+              cp -R "$2/." "$dir/$2/"
+            fi
+            add "$dir"
+          }
+          # <deliverable> <Datical source repository> <product> [<extra product>...]. Read into an array first, so no
+          # command in the loop can read the table from standard input.
+          deliverables=()
+          while IFS= read -r line; do
+            deliverables+=("$line")
+          done <<'DELIVERABLES'
+          dmc-image datical-service pkg:oci/liquibase-enterprise-dmc?repository_url=index.docker.io%2Fliquibase%2Fliquibase-enterprise-dmc pkg:oci/liquibase-enterprise-dmc?repository_url=ghcr.io%2Fdatical%2Fliquibase-enterprise-dmc
+          dmc-installer datical-service pkg:generic/liquibase-enterprise/dmc-installer
+          composite-repo UpdateSiteDeployer pkg:generic/liquibase-enterprise/composite-repo
+          DELIVERABLES
+          failed=()
+          for line in "${deliverables[@]}"; do
+            read -r -a row <<< "$line"
+            name=${row[0]} source=${row[1]} product=${row[2]}
+            folder=${product#pkg:}
+            folder="pkg/${folder%%[?@]*}"
+            vex="enterprise/$source/vex"
+            if [[ "$(checkout_of "$source")" != success ]]; then
+              echo "::error::could not check out Datical/$source with the GitHub App token, so $name cannot be generated"
+              keep "$name" "$folder"
+              failed+=("$name")
+              continue
+            fi
+            if [[ ! -f "$vex/assessments.yaml" ]]; then
+              echo "::notice::Datical/$source has no vex/assessments.yaml; no $name documents to publish"
+              continue
+            fi
+            args=(--output-dir "$RUNNER_TEMP/enterprise-$name" --assessments "$vex/assessments.yaml"
+                  --alias-cache "$vex/alias-cache.json" --product "$product"
+                  --no-subcomponent-docs --keep-subcomponent-versions)
+            for extra in "${row[@]:3}"; do
+              args+=(--extra-product "$extra")
+            done
+            # Trivy applies a product-and-subcomponent statement only to container images; for an installer or a zip
+            # each versioned package is also listed as a product, so a scan given this deliverable's document matches.
+            # The index still names only the deliverable, so --vex repo never applies it to another product.
+            if [[ "$product" == pkg:generic/* ]]; then
+              args+=(--subcomponents-as-products)
+            fi
+            # The source's PR checks require a version on every subcomponent; a statement that lost it would clear
+            # every version of the package.
+            # A subshell, not an if condition: set -e is ignored inside a condition.
+            (
+              set -euo pipefail
+              bash liquibase-pro/vex/generate-vex-repo.sh "${args[@]}"
+              bash liquibase-pro/vex/validate-vex-repo.sh --allow-versioned-subcomponents "$RUNNER_TEMP/enterprise-$name"
+              doc="$RUNNER_TEMP/enterprise-$name/$folder"
+              unversioned=$( { jq -r '.statements[].products[].subcomponents[]?."@id"' "$doc/vex.openvex.json"
+                               jq -r '.vulnerabilities[].affects[]?.ref' "$doc/vex.cdx.vex.json"; } | grep -v '@' || true)
+              if [[ -n "$unversioned" ]]; then
+                echo "::error::$name statements without a package version: $(sort -u <<< "$unversioned" | paste -sd ' ' -)"
+                exit 1
+              fi
+            ) < /dev/null
+            status=$?
+            if (( status == 0 )); then
+              add "$RUNNER_TEMP/enterprise-$name"
+              echo "Generated the $name documents"
+            else
+              echo "::error::$name VEX generation failed"
+              keep "$name" "$folder"
+              failed+=("$name")
+            fi
           done
+          if (( ${#failed[@]} > 0 )); then
+            echo "::error::Enterprise VEX generation failed for: ${failed[*]}"
+            exit 1
+          fi
 
-      # Same clash checks as the insights merge. The content is absent only when datical-service has no assessments file.
-      - name: Merge Enterprise DMC content
+      # Same clash checks as the insights merge. The content is empty only when no source has an assessments file.
+      - name: Merge Enterprise content
         id: enterprise-merge
         run: |
-          ENTERPRISE="$RUNNER_TEMP/enterprise-dmc-content"
-          if [[ ! -f "$ENTERPRISE/index.json" ]]; then
-            echo "No Enterprise DMC content to merge"
+          ENTERPRISE="$RUNNER_TEMP/enterprise-content"
+          if [[ ! -f "$ENTERPRISE/index.json" || "$(jq '.packages | length' "$ENTERPRISE/index.json")" -eq 0 ]]; then
+            echo "No Enterprise content to merge"
             exit 0
           fi
           clashes=$(cd "$ENTERPRISE" && find pkg -type f -exec test -e "$GITHUB_WORKSPACE/repo-content/{}" \; -print)
           if [[ -n "$clashes" ]]; then
-            echo "::error::Enterprise DMC content collides with liquibase-pro or liquibase-insights content: $clashes"
+            echo "::error::Enterprise content collides with liquibase-pro or liquibase-insights content: $clashes"
             exit 1
           fi
           cp -R "$ENTERPRISE/pkg/." repo-content/pkg/
@@ -343,11 +425,11 @@ jobs:
             repo-content/index.json "$ENTERPRISE/index.json" > "$RUNNER_TEMP/merged-index.json"
           mv "$RUNNER_TEMP/merged-index.json" repo-content/index.json
           echo "merged=true" >> "$GITHUB_OUTPUT"
-          echo "Merged $(jq '.packages | length' "$ENTERPRISE/index.json") Enterprise DMC index entries; total $(jq '.packages | length' repo-content/index.json)"
+          echo "Merged $(jq '.packages | length' "$ENTERPRISE/index.json") Enterprise index entries; total $(jq '.packages | length' repo-content/index.json)"
 
       # The step above validated liquibase-pro and liquibase-insights content with the strict rules; the Enterprise
       # statements keep their subcomponent versions on purpose.
-      - name: Validate VEX repo with the Enterprise DMC content
+      - name: Validate VEX repo with the Enterprise content
         if: steps.enterprise-merge.outputs.merged == 'true'
         run: bash liquibase-pro/vex/validate-vex-repo.sh --allow-versioned-subcomponents ./repo-content
 
@@ -377,12 +459,12 @@ jobs:
         uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8.1.0
         with:
           token: ${{ steps.get-pr-token.outputs.token }}
-          commit-message: "chore: update VEX documents from liquibase-pro, liquibase-insights and datical-service assessments"
+          commit-message: "chore: update VEX documents from liquibase-pro, liquibase-insights and Liquibase Enterprise assessments"
           title: "chore: update VEX documents"
           body: |
             Automated update from `liquibase-pro/vex/assessments.yaml`,
-            `liquibase-insights/vex/assessments.yaml` and
-            `datical-service/vex/assessments.yaml` (Enterprise DMC).
+            `liquibase-insights/vex/assessments.yaml`, and the Liquibase Enterprise
+            `datical-service/vex/assessments.yaml` and `UpdateSiteDeployer/vex/assessments.yaml`.
 
             This PR was generated by the `update-vex` workflow. The content is
             already validated by `validate-vex-repo.sh` before this PR is
