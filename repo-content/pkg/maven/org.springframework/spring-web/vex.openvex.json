@@ -1,8 +1,8 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-b1d0e551ac9bf6b04cbb65846215f4b8c07466e3eb662ec27b345a04d7941f85",
+  "@id": "merged-vex-0d725f3c04a58822509fca0643587d50e5b17a66ef8175ea64b6c405e7ec9447",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-07T16:29:02.996463203Z",
+  "timestamp": "2026-12-09T14:40:24.886228414Z",
   "version": 1,
   "statements": [
     {
@@ -12,7 +12,7 @@
           "GHSA-6r3c-xf4w-jxjm"
         ]
       },
-      "timestamp": "2026-12-07T16:29:02.977936794Z",
+      "timestamp": "2026-12-09T14:40:24.837744327Z",
       "products": [
         {
           "@id": "pkg:maven/org.springframework/spring-web"
@@ -30,7 +30,7 @@
           "GHSA-7m2p-62gw-p8qq"
         ]
       },
-      "timestamp": "2026-12-07T16:29:02.921171283Z",
+      "timestamp": "2026-12-09T14:40:24.802520518Z",
       "products": [
         {
           "@id": "pkg:maven/org.springframework/spring-web"
@@ -40,6 +40,24 @@
       "status_notes": "Due to incorrect host parsing, applications that rely on UriComponentsBuilder to parse and validate an externally provided URL string may be exposed to a server-side request forgery (SSRF) attack. Affected versions: Spring Framework 7.0.0 through 7.0.7; 6.2.0 through 6.2.18.",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "The Liquibase CLI ships no Spring web code; spring-web is only an optional, compile-time dependency of liquibase-core and is not bundled. The scanner reports spring-web from the license-tracking application, a separately started Spring Boot service shipped in 5.x and removed in 6.0.0. Docker images 5.0.0 through 5.2.2 carry it as an unextracted archive under /liquibase/dist (liquibase-license-tracking-1.0.0-beta.tar.gz). It runs only if a user extracts and starts it. The application carries Spring Framework 6.2.2 in 5.0.0 to 5.0.2, 6.2.12 in 5.0.3, 7.0.3 in 5.1.0, 7.0.6 in 5.1.1 and 7.0.7 in 5.2.0, all in range, and the fixed 7.0.8 in 5.2.1 and 5.2.2. The advisory applies only to applications that use UriComponentsBuilder to parse and validate an externally provided URL string. A full source review of the application found no use of UriComponentsBuilder, ServletUriComponentsBuilder or any other URI builder, and no HTTP client (RestTemplate, RestClient, WebClient, java.net.URL or HttpClient). Of its three REST controllers, only the license-track one takes input, JSON license-tracking batches whose JDBC URL field is stored and reported as an opaque string and never parsed as a URL or dereferenced; the report and health endpoints take no parameters. The application makes no outbound requests, so no server-side request forgery path exists."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-59281",
+        "aliases": [
+          "GHSA-549f-4rpc-3rw9"
+        ]
+      },
+      "timestamp": "2026-12-09T14:40:24.873264241Z",
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-web"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "Spring MVC and WebFlux applications that obtain a data-binding Errors instance with HTML escaping enabled and then render field errors using the no-argument Errors.getFieldErrors() or Errors.getFieldError() accessors are vulnerable to arbitrary HTML/JavaScript code injection, potentially resulting in a reflected cross-site scripting (XSS) vulnerability. Affected: Spring Framework 7.0.0 - 7.0.8, 6.2.0 - 6.2.19, 6.1.0 - 6.1.28, 6.0.0 - 6.0.30, 5.3.0 - 5.3.49, and 5.2.25.RELEASE and earlier.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is a reflected XSS that requires a Spring MVC or WebFlux application to obtain an HTML-escaping Errors instance (EscapedErrors) and render field errors into an HTML view through the no-argument getFieldErrors() or getFieldError() accessors. In Liquibase Secure images 5.0.3 through 5.2.2, spring-web (6.2.12 in 5.0.3; 7.0.3 to 7.0.8 in 5.1.0 through 5.2.2) is present only inside the bundled liquibase-license-tracking Spring Boot application, which ships as an unextracted tar.gz archive in the distribution directory. It is not on the Liquibase CLI classpath, and the container entrypoint never starts it. That application also bundles no server-side HTML view technology: no JSP engine (Jasper), Thymeleaf, FreeMarker, or Spring Boot Mustache view support, so no HTML view renders escaped binding errors. Liquibase Secure images 6.0.0 through 6.0.2 do not ship spring-web at all."
     }
   ]
 }
