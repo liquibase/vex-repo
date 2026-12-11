@@ -1,15 +1,30 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://openvex.dev/docs/public/vex-28a361ac8d57ed5d2e07f8a0f66bd224c9fef4697617dad29c2d27d251c950b7",
+  "@id": "merged-vex-b33e773aaba391f1d7dfad478874aeb014584b9661439d73bf439bbb09e65d0a",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-09T17:17:12.869574742Z",
+  "timestamp": "2026-12-11T15:46:05.390699848Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
+        "name": "CVE-2023-29383"
+      },
+      "timestamp": "2026-12-11T15:46:05.375589448Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/login"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "In Shadow 4.13, it is possible to inject control characters into fields provided to the SUID program chfn (change finger). Although it is not possible to exploit this directly (e.g., adding a new user fails because \\n is in the block list), it is possible to misrepresent the /etc/passwd file when viewed. Use of \\r manipulations and Unicode characters to work around blocking of the : character make it possible to give the impression that a new user has been added. In other words, an adversary may be able to convince a system administrator to take the system offline (an indirect, social-engineered denial of service) by demonstrating that \"cat /etc/passwd\" shows a rogue user account.",
+      "justification": "component_not_present",
+      "impact_statement": "Scanner package misattribution. The flaw is in the setuid chfn program, which Ubuntu ships in the passwd package, not in login (dpkg -S /usr/bin/chfn in the 5.0.0 image: passwd). The login package in the Liquibase Secure images provides only login, newgrp (with its sg link), lastlog, faillog and nologin, none of which contains the vulnerable code. This entry covers the login package only. Ubuntu lists only 22.04 as affected (fixed in 1:4.8.1-2ubuntu2.3); the 5.0.0 and 5.0.1 images are based on 22.04 and ship login 1:4.8.1-2ubuntu2.2, while 5.0.2 and later are based on 24.04 and ship shadow 1:4.13+dfsg1-4ubuntu3.2, for which Ubuntu lists no affected package. The impact is limited to how /etc/passwd looks when displayed."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2024-56433"
       },
-      "timestamp": "2026-12-09T17:17:12.869575833Z",
+      "timestamp": "2026-12-11T15:46:05.333046833Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/login"

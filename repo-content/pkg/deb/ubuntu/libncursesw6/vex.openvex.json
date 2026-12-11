@@ -1,15 +1,30 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-0b8d88ff4732e256ebea51f06a456697a982a629e40a881414ffe61cc856a649",
+  "@id": "merged-vex-26f23308183277eb5babe0aac3130d63ea8a0bb3cbc7895f7ce103902febef9d",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-09T17:17:02.542760356Z",
+  "timestamp": "2026-12-11T15:45:57.575500836Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
+        "name": "CVE-2023-50495"
+      },
+      "timestamp": "2026-12-11T15:45:57.562690038Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libncursesw6"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "NCurse v6.4-20230418 was discovered to contain a segmentation fault via the component _nc_wrap_entry().",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The crash is in ncurses' terminfo entry handling (_nc_wrap_entry), reached when a program processes a crafted terminal description. Ubuntu lists only 22.04 as affected (fixed in 6.3-2ubuntu0.4). The 22.04-based 5.0.0 and 5.0.1 images ship libncursesw6 6.3-2ubuntu0.1; 5.0.2 and later are based on 24.04 and ship 6.4+20240113-1ubuntu2 or later, for which Ubuntu lists no affected package. In the 22.04 images, the only programs that load libncursesw are pinentry-curses (GnuPG's terminal PIN prompt) and watch (procps), apart from ncurses' own form, menu and panel libraries, which nothing else loads. The Liquibase entrypoint runs neither, and Liquibase itself is a Java application that does not use ncurses. A process that already runs in the container, for example a command that a changelog starts with executeCommand, can start either of them with a crafted terminal description itself, but it would only crash a program it started: neither is setuid or setgid, so it gains no privilege."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-6141"
       },
-      "timestamp": "2026-12-09T17:17:02.473462098Z",
+      "timestamp": "2026-12-11T15:45:57.492513754Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libncursesw6"
@@ -24,7 +39,7 @@
       "vulnerability": {
         "name": "CVE-2025-69720"
       },
-      "timestamp": "2026-12-09T17:17:02.522999136Z",
+      "timestamp": "2026-12-11T15:45:57.52786206Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libncursesw6"
