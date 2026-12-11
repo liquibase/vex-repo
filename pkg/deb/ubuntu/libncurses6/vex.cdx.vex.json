@@ -1,0 +1,65 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "vulnerabilities": [
+    {
+      "id": "CVE-2023-50495",
+      "description": "NCurse v6.4-20230418 was discovered to contain a segmentation fault via the component _nc_wrap_entry().",
+      "recommendation": "No action required. No program that Liquibase Secure runs loads libncurses.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 6.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The only program in the image that loads libncurses is slabtop, which Liquibase never runs.\n"
+        }
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-8p5h-3mcg-frjf",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-50495",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2023-50495",
+          "title": "Ubuntu Security Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The crash is in ncurses' terminfo entry handling (_nc_wrap_entry), reached when a program processes a crafted terminal description. Ubuntu lists only 22.04 as affected (fixed in 6.3-2ubuntu0.4). Only the 22.04-based 5.0.0 and 5.0.1 images ship libncurses6, at 6.3-2ubuntu0.1; 5.0.2 and later do not ship the package. In those two images, the only program that loads libncurses is slabtop (procps), apart from ncurses' own form, menu and panel libraries, which nothing else loads. The Liquibase entrypoint never runs slabtop, and Liquibase itself is a Java application that does not use ncurses. A process that already runs in the container, for example a command that a changelog starts with executeCommand, can start slabtop with a crafted terminal description itself, but it would only crash a program it started: slabtop is not setuid or setgid, so it gains no privilege.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libncurses6",
+          "versions": [
+            {
+              "range": "vers:deb/<6.3-2ubuntu0.4",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

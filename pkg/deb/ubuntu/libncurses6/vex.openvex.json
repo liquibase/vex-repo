@@ -1,0 +1,24 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://openvex.dev/docs/public/vex-416d40fa42b0c3aaf50274d1b575ae5459db138b5660f6ef1fc8e267162551ba",
+  "author": "Liquibase Security Team",
+  "timestamp": "2026-12-11T15:45:57.432684762Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2023-50495"
+      },
+      "timestamp": "2026-12-11T15:45:57.432685609Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libncurses6"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "NCurse v6.4-20230418 was discovered to contain a segmentation fault via the component _nc_wrap_entry().",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The crash is in ncurses' terminfo entry handling (_nc_wrap_entry), reached when a program processes a crafted terminal description. Ubuntu lists only 22.04 as affected (fixed in 6.3-2ubuntu0.4). Only the 22.04-based 5.0.0 and 5.0.1 images ship libncurses6, at 6.3-2ubuntu0.1; 5.0.2 and later do not ship the package. In those two images, the only program that loads libncurses is slabtop (procps), apart from ncurses' own form, menu and panel libraries, which nothing else loads. The Liquibase entrypoint never runs slabtop, and Liquibase itself is a Java application that does not use ncurses. A process that already runs in the container, for example a command that a changelog starts with executeCommand, can start slabtop with a crafted terminal description itself, but it would only crash a program it started: slabtop is not setuid or setgid, so it gains no privilege."
+    }
+  ]
+}

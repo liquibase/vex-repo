@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-4c7627046000514f1b3821f71818c8a93fc84840f927f2d186a5958b6b6adc32",
+  "@id": "merged-vex-242653f7d46a86fc06b0186cfb2c1b01a2a511dde8240bc4fc99b9ecaf29871c",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-09T17:16:55.756195753Z",
+  "timestamp": "2026-12-11T15:45:52.66140138Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2025-59375"
       },
-      "timestamp": "2026-12-09T17:16:54.444852858Z",
+      "timestamp": "2026-12-11T15:45:51.674262489Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -24,7 +24,7 @@
       "vulnerability": {
         "name": "CVE-2025-66382"
       },
-      "timestamp": "2026-12-09T17:16:54.395855296Z",
+      "timestamp": "2026-12-11T15:45:51.639800938Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -39,7 +39,7 @@
       "vulnerability": {
         "name": "CVE-2026-102633"
       },
-      "timestamp": "2026-12-09T17:16:55.088833217Z",
+      "timestamp": "2026-12-11T15:45:52.1300791Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -54,7 +54,7 @@
       "vulnerability": {
         "name": "CVE-2026-113351"
       },
-      "timestamp": "2026-12-09T17:16:55.636340319Z",
+      "timestamp": "2026-12-11T15:45:52.538767419Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -69,7 +69,7 @@
       "vulnerability": {
         "name": "CVE-2026-115506"
       },
-      "timestamp": "2026-12-09T17:16:55.238118594Z",
+      "timestamp": "2026-12-11T15:45:52.234732431Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -84,7 +84,7 @@
       "vulnerability": {
         "name": "CVE-2026-117610"
       },
-      "timestamp": "2026-12-09T17:16:55.288360848Z",
+      "timestamp": "2026-12-11T15:45:52.269302891Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -99,7 +99,7 @@
       "vulnerability": {
         "name": "CVE-2026-118370"
       },
-      "timestamp": "2026-12-09T17:16:55.338022634Z",
+      "timestamp": "2026-12-11T15:45:52.306975182Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -114,7 +114,7 @@
       "vulnerability": {
         "name": "CVE-2026-124317"
       },
-      "timestamp": "2026-12-09T17:16:55.387377786Z",
+      "timestamp": "2026-12-11T15:45:52.345405647Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -129,7 +129,7 @@
       "vulnerability": {
         "name": "CVE-2026-128241"
       },
-      "timestamp": "2026-12-09T17:16:55.436527616Z",
+      "timestamp": "2026-12-11T15:45:52.385946015Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -144,7 +144,7 @@
       "vulnerability": {
         "name": "CVE-2026-134703"
       },
-      "timestamp": "2026-12-09T17:16:55.486921152Z",
+      "timestamp": "2026-12-11T15:45:52.425746012Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -159,7 +159,7 @@
       "vulnerability": {
         "name": "CVE-2026-137992"
       },
-      "timestamp": "2026-12-09T17:16:55.586785498Z",
+      "timestamp": "2026-12-11T15:45:52.503007412Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -172,9 +172,24 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-139881"
+      },
+      "timestamp": "2026-12-11T15:45:52.646467723Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libexpat1"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "libexpat 2.2.3 through 2.11.0 contains an insufficient entropy vulnerability in writeRandomBytes_dev_urandom() that falls back to a predictable hash salt after short reads. Attackers can craft XML documents with names colliding in the parser's hash tables, causing hash flooding and excessive CPU consumption.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Exploitation needs an application that feeds attacker-crafted XML to system libexpat, after libexpat fell back to a predictable hash salt because a read of /dev/urandom returned short. Ubuntu lists only 22.04 as affected (fixed in 2.4.7-1ubuntu0.13); the Liquibase Secure 5.0.0 and 5.0.1 images are based on 22.04 and ship libexpat1 2.4.7-1ubuntu0.6, while 5.0.2 and later are based on 24.04, for which Ubuntu lists no affected expat package. In every image, the only programs that load libexpat are the fontconfig library and its fc-* command-line tools, which the Liquibase entrypoint never runs. Liquibase Secure parses changelogs and other XML with the JVM's own XML parser and never calls system libexpat. A process that already runs in the container, for example a command that a changelog starts with executeCommand, can run the fc-* tools itself, but it would only exhaust its own CPU: none of them is setuid or setgid, so it gains no privilege."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-141595"
       },
-      "timestamp": "2026-12-09T17:16:55.686831636Z",
+      "timestamp": "2026-12-11T15:45:52.574545434Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -189,7 +204,7 @@
       "vulnerability": {
         "name": "CVE-2026-141596"
       },
-      "timestamp": "2026-12-09T17:16:55.737148332Z",
+      "timestamp": "2026-12-11T15:45:52.610196844Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -204,7 +219,7 @@
       "vulnerability": {
         "name": "CVE-2026-24515"
       },
-      "timestamp": "2026-12-09T17:16:55.138303316Z",
+      "timestamp": "2026-12-11T15:45:52.164657852Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -219,7 +234,7 @@
       "vulnerability": {
         "name": "CVE-2026-25210"
       },
-      "timestamp": "2026-12-09T17:16:55.187839088Z",
+      "timestamp": "2026-12-11T15:45:52.200190373Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -234,7 +249,7 @@
       "vulnerability": {
         "name": "CVE-2026-32776"
       },
-      "timestamp": "2026-12-09T17:16:54.839723889Z",
+      "timestamp": "2026-12-11T15:45:51.955271125Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -249,7 +264,7 @@
       "vulnerability": {
         "name": "CVE-2026-32777"
       },
-      "timestamp": "2026-12-09T17:16:54.789884343Z",
+      "timestamp": "2026-12-11T15:45:51.919499709Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -264,7 +279,7 @@
       "vulnerability": {
         "name": "CVE-2026-32778"
       },
-      "timestamp": "2026-12-09T17:16:54.988665762Z",
+      "timestamp": "2026-12-11T15:45:52.060173395Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -279,7 +294,7 @@
       "vulnerability": {
         "name": "CVE-2026-41080"
       },
-      "timestamp": "2026-12-09T17:16:54.889673736Z",
+      "timestamp": "2026-12-11T15:45:51.991107559Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -294,7 +309,7 @@
       "vulnerability": {
         "name": "CVE-2026-45186"
       },
-      "timestamp": "2026-12-09T17:16:54.938479817Z",
+      "timestamp": "2026-12-11T15:45:52.025513098Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -309,7 +324,7 @@
       "vulnerability": {
         "name": "CVE-2026-50219"
       },
-      "timestamp": "2026-12-09T17:16:54.73996447Z",
+      "timestamp": "2026-12-11T15:45:51.8843246Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -324,7 +339,7 @@
       "vulnerability": {
         "name": "CVE-2026-56131"
       },
-      "timestamp": "2026-12-09T17:16:54.296085186Z",
+      "timestamp": "2026-12-11T15:45:51.568653575Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -339,7 +354,7 @@
       "vulnerability": {
         "name": "CVE-2026-56132"
       },
-      "timestamp": "2026-12-09T17:16:54.146573801Z",
+      "timestamp": "2026-12-11T15:45:51.463796052Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -354,7 +369,7 @@
       "vulnerability": {
         "name": "CVE-2026-56403"
       },
-      "timestamp": "2026-12-09T17:16:54.542481308Z",
+      "timestamp": "2026-12-11T15:45:51.743235095Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -369,7 +384,7 @@
       "vulnerability": {
         "name": "CVE-2026-56404"
       },
-      "timestamp": "2026-12-09T17:16:54.493639384Z",
+      "timestamp": "2026-12-11T15:45:51.708743809Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -384,7 +399,7 @@
       "vulnerability": {
         "name": "CVE-2026-56405"
       },
-      "timestamp": "2026-12-09T17:16:54.591594588Z",
+      "timestamp": "2026-12-11T15:45:51.778179205Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -399,7 +414,7 @@
       "vulnerability": {
         "name": "CVE-2026-56406"
       },
-      "timestamp": "2026-12-09T17:16:53.949551734Z",
+      "timestamp": "2026-12-11T15:45:51.321082904Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -414,7 +429,7 @@
       "vulnerability": {
         "name": "CVE-2026-56407"
       },
-      "timestamp": "2026-12-09T17:16:54.09769085Z",
+      "timestamp": "2026-12-11T15:45:51.428518532Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -429,7 +444,7 @@
       "vulnerability": {
         "name": "CVE-2026-56408"
       },
-      "timestamp": "2026-12-09T17:16:54.641269454Z",
+      "timestamp": "2026-12-11T15:45:51.813291585Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -444,7 +459,7 @@
       "vulnerability": {
         "name": "CVE-2026-56409"
       },
-      "timestamp": "2026-12-09T17:16:54.196162637Z",
+      "timestamp": "2026-12-11T15:45:51.499419034Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -459,7 +474,7 @@
       "vulnerability": {
         "name": "CVE-2026-56410"
       },
-      "timestamp": "2026-12-09T17:16:54.048697489Z",
+      "timestamp": "2026-12-11T15:45:51.392844218Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -474,7 +489,7 @@
       "vulnerability": {
         "name": "CVE-2026-56411"
       },
-      "timestamp": "2026-12-09T17:16:53.999781299Z",
+      "timestamp": "2026-12-11T15:45:51.357231568Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -489,7 +504,7 @@
       "vulnerability": {
         "name": "CVE-2026-56412"
       },
-      "timestamp": "2026-12-09T17:16:54.690479003Z",
+      "timestamp": "2026-12-11T15:45:51.849361109Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -504,7 +519,7 @@
       "vulnerability": {
         "name": "CVE-2026-66046"
       },
-      "timestamp": "2026-12-09T17:16:53.899743379Z",
+      "timestamp": "2026-12-11T15:45:51.284650501Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -519,7 +534,7 @@
       "vulnerability": {
         "name": "CVE-2026-72522"
       },
-      "timestamp": "2026-12-09T17:16:54.2462532Z",
+      "timestamp": "2026-12-11T15:45:51.533446383Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -534,7 +549,7 @@
       "vulnerability": {
         "name": "CVE-2026-76641"
       },
-      "timestamp": "2026-12-09T17:16:53.84930105Z",
+      "timestamp": "2026-12-11T15:45:51.249404382Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -549,7 +564,7 @@
       "vulnerability": {
         "name": "CVE-2026-76957"
       },
-      "timestamp": "2026-12-09T17:16:54.345652786Z",
+      "timestamp": "2026-12-11T15:45:51.604031518Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -564,7 +579,7 @@
       "vulnerability": {
         "name": "CVE-2026-77214"
       },
-      "timestamp": "2026-12-09T17:16:55.537122085Z",
+      "timestamp": "2026-12-11T15:45:52.467657483Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"
@@ -579,7 +594,7 @@
       "vulnerability": {
         "name": "CVE-2026-93990"
       },
-      "timestamp": "2026-12-09T17:16:55.038000614Z",
+      "timestamp": "2026-12-11T15:45:52.094939929Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libexpat1"

@@ -1829,6 +1829,67 @@
       ]
     },
     {
+      "id": "CVE-2026-139881",
+      "description": "libexpat 2.2.3 through 2.11.0 contains an insufficient entropy vulnerability in writeRandomBytes_dev_urandom() that falls back to a predictable hash salt after short reads. Attackers can craft XML documents with names colliding in the parser's hash tables, causing hash flooding and excessive CPU consumption.",
+      "recommendation": "No action required. Liquibase Secure never passes XML to system libexpat.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 6.3,
+          "severity": "medium",
+          "method": "CVSSv40",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "No program that Liquibase runs passes XML to system libexpat; the only consumers in the image are the fontconfig tools.\n"
+        }
+      ],
+      "cwes": [
+        331
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-92rc-w83g-4896",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-139881",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-139881",
+          "title": "Ubuntu Security Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Exploitation needs an application that feeds attacker-crafted XML to system libexpat, after libexpat fell back to a predictable hash salt because a read of /dev/urandom returned short. Ubuntu lists only 22.04 as affected (fixed in 2.4.7-1ubuntu0.13); the Liquibase Secure 5.0.0 and 5.0.1 images are based on 22.04 and ship libexpat1 2.4.7-1ubuntu0.6, while 5.0.2 and later are based on 24.04, for which Ubuntu lists no affected expat package. In every image, the only programs that load libexpat are the fontconfig library and its fc-* command-line tools, which the Liquibase entrypoint never runs. Liquibase Secure parses changelogs and other XML with the JVM's own XML parser and never calls system libexpat. A process that already runs in the container, for example a command that a changelog starts with executeCommand, can run the fc-* tools itself, but it would only exhaust its own CPU: none of them is setuid or setgid, so it gains no privilege.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-09T00:00:00Z",
+        "lastUpdated": "2026-12-09T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libexpat1",
+          "versions": [
+            {
+              "range": "vers:deb/<2.4.7-1ubuntu0.13",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-56410",
       "description": "xmlwf in libexpat before 2.8.2 has an integer overflow in resolveSystemId.",
       "recommendation": "No action required. Liquibase Secure does not ship or invoke xmlwf, and never links against or invokes system libexpat.",
