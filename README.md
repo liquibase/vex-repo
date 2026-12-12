@@ -10,7 +10,8 @@ This repository provides vulnerability assessments in
 > Changes will be overwritten on the next automated update.
 > To add or modify assessments, submit a PR to
 > [`liquibase-pro/vex/assessments.yaml`](https://github.com/liquibase/liquibase-pro/blob/master/vex/assessments.yaml)
-> for Liquibase Secure, or `liquibase-insights/vex/assessments.yaml` for the liquibase-platform-* images.
+> for Liquibase Secure, `liquibase-insights/vex/assessments.yaml` for the liquibase-platform-* images,
+> or `datical-service/vex/assessments.yaml` for the Liquibase Enterprise DMC image.
 > See the [contributing guide](https://github.com/liquibase/liquibase-pro/blob/master/vex/CONTRIBUTING.md).
 
 ## How it fits together
@@ -31,7 +32,9 @@ liquibase-pro                           vex-repo                    Customer
 Assessments are maintained in `liquibase-pro/vex/assessments.yaml`, and for the
 liquibase-platform-* images in `liquibase-insights/vex/assessments.yaml`. When
 either file changes on `main`, a GitHub Actions workflow dispatches to this
-repository, regenerates all VEX content, and opens a pull request.
+repository, regenerates all VEX content, and opens a pull request. The
+Liquibase Enterprise DMC image's assessments live in
+`datical-service/vex/assessments.yaml` and are picked up by a daily run.
 
 ## What is VEX?
 
@@ -72,6 +75,9 @@ trivy rootfs --vex repo /liquibase/
 
 # Scan a Liquibase platform image
 trivy image --vex repo registry.liquibase.com/liquibase-platform-api:latest
+
+# Scan the Liquibase Enterprise DMC image
+trivy image --vex repo liquibase/liquibase-enterprise-dmc:<version>
 
 # Show suppressed vulnerabilities alongside active ones
 trivy image --vex repo --show-suppressed liquibase/liquibase:latest
@@ -203,6 +209,8 @@ in the liquibase-pro repository. The update flow:
 4. That workflow sparse-checkouts `liquibase-pro/vex/`, runs `generate-vex-repo.sh`, validates the output, and opens a PR
 
 The liquibase-platform-* images follow the same flow from `liquibase-insights`: its `vex-repo-dispatch.yml` triggers the same workflow, which also checks out `liquibase-insights/vex/`, generates those statements scoped to the four platform images (as published to both `ghcr.io/liquibase` and `registry.liquibase.com`), and merges them in before validating. If the insights run fails, the workflow warns and republishes the last published insights documents, so a broken insights input never holds back the Secure update.
+
+The Liquibase Enterprise DMC image's statements come from `datical-service/vex/assessments.yaml`. That repository cannot dispatch here, so the workflow also runs daily and regenerates only when that folder changed after the DMC documents were last published. They are scoped to the DMC image (Docker Hub `liquibase/liquibase-enterprise-dmc` and `ghcr.io/datical/liquibase-enterprise-dmc`) and keep the package version each assessment names, so a statement never clears another version of the package in a later DMC release. If the Enterprise run fails, the workflow republishes the last published DMC documents, publishes everything else, and then fails so the failure is reported.
 
 The workflow can also be triggered manually via `workflow_dispatch`.
 
