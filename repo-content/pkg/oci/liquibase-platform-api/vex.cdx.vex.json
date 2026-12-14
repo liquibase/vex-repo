@@ -1406,6 +1406,226 @@
       ]
     },
     {
+      "id": "CVE-2018-20796",
+      "description": "In the GNU C Library through 2.29, check_dst_limits_calc_pos_1 in posix/regexec.c has uncontrolled recursion, as demonstrated by a crafted pattern passed to grep.",
+      "recommendation": "No action required. No platform component uses the glibc regular expression functions.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The glibc regular expression functions are not called by the Node.js runtime or by any native module in the platform images.\n"
+        }
+      ],
+      "cwes": [
+        674
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-20796",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2018-20796",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://debbugs.gnu.org/cgi/bugreport.cgi?bug=34141",
+          "title": "GNU bug 34141"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Exploitation requires an attacker to supply a crafted regular expression that a program compiles and matches with the glibc regcomp and regexec functions. A review of the dynamic symbols of every ELF file in the api and llt images (the Node.js runtime, all native modules and all shared libraries) found no import of regcomp, regexec or the other glibc regex entry points, and no runtime lookup of them. Inside glibc, these functions are called only by interfaces that no platform component uses. JavaScript regular expressions run on the V8 engine, which has its own implementation.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-11T00:00:00Z",
+        "lastUpdated": "2026-12-11T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2019-9192",
+      "description": "In the GNU C Library through 2.29, check_dst_limits_calc_pos_1 in posix/regexec.c has uncontrolled recursion, as demonstrated by a crafted pattern passed to grep. This is a different issue than CVE-2018-20796.",
+      "recommendation": "No action required. No platform component uses the glibc regular expression functions.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The glibc regular expression functions are not called by the Node.js runtime or by any native module in the platform images.\n"
+        }
+      ],
+      "cwes": [
+        674
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-9192",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2019-9192",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/bugzilla/show_bug.cgi?id=24269",
+          "title": "glibc bug 24269"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Exploitation requires an attacker to supply a crafted regular expression that a program compiles and matches with the glibc regcomp and regexec functions. A review of the dynamic symbols of every ELF file in the api and llt images (the Node.js runtime, all native modules and all shared libraries) found no import of regcomp, regexec or the other glibc regex entry points, and no runtime lookup of them. Inside glibc, these functions are called only by interfaces that no platform component uses. JavaScript regular expressions run on the V8 engine, which has its own implementation. The glibc maintainers dispute that this behaviour is a vulnerability.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-11T00:00:00Z",
+        "lastUpdated": "2026-12-11T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145112",
+      "description": "The regcomp and regexec functions in the GNU C Library version 2.3 onwards may read freed memory and free the same heap block twice when a memory allocation fails while a regular expression is compiled or matched.",
+      "recommendation": "No action required. No platform component uses the glibc regular expression functions.",
+      "ratings": [
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The glibc regular expression functions are not called by the Node.js runtime or by any native module in the platform images.\n"
+        }
+      ],
+      "cwes": [
+        415
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145112",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-145112",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0034",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0034"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The double free occurs inside the glibc regcomp and regexec functions when a memory allocation fails during compilation or matching. A review of the dynamic symbols of every ELF file in the api and llt images (the Node.js runtime, all native modules and all shared libraries) found no import of regcomp, regexec or the other glibc regex entry points, and no runtime lookup of them. Inside glibc, these functions are called only by interfaces that no platform component uses. JavaScript regular expressions run on the V8 engine, which has its own implementation.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-11T00:00:00Z",
+        "lastUpdated": "2026-12-11T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2019-1010023",
+      "description": "The GNU C Library dynamic loader can re-map a currently loaded library when it processes a malicious ELF file. An attacker who persuades a victim to run ldd on two crafted ELF files can execute code.",
+      "recommendation": "No action required. The platform never loads ELF files supplied by a user.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 8.8,
+          "severity": "high",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The images contain no ldd or shell, and the platform never loads an ELF file supplied by a user.\n"
+        }
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-1010023",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2019-1010023",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/bugzilla/show_bug.cgi?id=22851",
+          "title": "glibc bug 22851"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Exploitation requires a victim to run ldd, or otherwise load, ELF files supplied by the attacker. The api and llt images are distroless: they contain no shell, no ldd and no setuid or setgid binaries, and run a single Node.js process. The platform loads only the native modules that ship in the image, from fixed paths, and never loads a file whose path or content comes from a user or from request data. Uploaded files are not executed or loaded as libraries. The glibc maintainers do not treat this issue as a security vulnerability.",
+        "justification": "requires_environment",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-11T00:00:00Z",
+        "lastUpdated": "2026-12-11T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-4738",
       "description": "Improper restriction of operations within the bounds of a memory buffer in OSGeo GDAL's bundled zlib contrib infback9 module (inftree9.c). This issue affects GDAL before 3.11.0.",
       "recommendation": "No action required. The vulnerable infback9 code is not part of the zlib library shipped in the platform images.",
@@ -1738,6 +1958,64 @@
       ]
     },
     {
+      "id": "CVE-2026-6238",
+      "description": "The deprecated functions ns_printrrf, ns_printrr and fp_nquery in the GNU C Library version 2.0.1 to version 2.43 fail to validate the RDATA content against the RDATA length in a DNS response when processing A6, CERT, LOC, TKEY or TSIG records.",
+      "recommendation": "No action required. No platform component calls the glibc resolver print functions.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 6.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:L"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The resolver print functions are not called by the Node.js runtime or by any native module in the platform images.\n"
+        }
+      ],
+      "cwes": [
+        126
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-6238",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-6238",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34069",
+          "title": "glibc bug 34069"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Same deprecated resolver print functions as CVE-2026-5435 (ns_printrrf, ns_printrr, fp_nquery), which have no Node.js binding. A review of the dynamic symbols of every glibc-linked binary in the api and llt images (the Node.js runtime and all native modules) found no import of any of them.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-09-24T00:00:00Z",
+        "lastUpdated": "2026-09-25T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-124709",
       "description": "A QUIC server that rejects a stream opened by the peer may retain that stream's state for the lifetime of the connection if the peer resets the stream before the rejection is signalled. A remote client that completes a QUIC handshake can repeatedly open and reset streams, growing server memory without bound and causing denial of service.",
       "recommendation": "No action required. Neither image runs an OpenSSL QUIC server.",
@@ -1962,64 +2240,6 @@
       "affects": [
         {
           "ref": "pkg:apk/alpine/libcrypto3"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-6238",
-      "description": "The deprecated functions ns_printrrf, ns_printrr and fp_nquery in the GNU C Library version 2.0.1 to version 2.43 fail to validate the RDATA content against the RDATA length in a DNS response when processing A6, CERT, LOC, TKEY or TSIG records.",
-      "recommendation": "No action required. No platform component calls the glibc resolver print functions.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 6.5,
-          "severity": "medium",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:L"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "The resolver print functions are not called by the Node.js runtime or by any native module in the platform images.\n"
-        }
-      ],
-      "cwes": [
-        126
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-6238",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://security-tracker.debian.org/tracker/CVE-2026-6238",
-          "title": "Debian Security Tracker"
-        },
-        {
-          "url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34069",
-          "title": "glibc bug 34069"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "Same deprecated resolver print functions as CVE-2026-5435 (ns_printrrf, ns_printrr, fp_nquery), which have no Node.js binding. A review of the dynamic symbols of every glibc-linked binary in the api and llt images (the Node.js runtime and all native modules) found no import of any of them.",
-        "justification": "code_not_reachable",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-09-24T00:00:00Z",
-        "lastUpdated": "2026-09-25T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc6"
         }
       ]
     },
@@ -2368,6 +2588,64 @@
       ]
     },
     {
+      "id": "CVE-2026-77117",
+      "description": "Converting crafted SHIFT_JISX0213 input to UCS-4 or the internal wide character encoding, for example with iconv, in the GNU C Library version 2.3 to 2.44 may result in the converter making no progress, causing the calling application to hang.",
+      "recommendation": "No action required. The platform never runs glibc iconv conversions.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The only glibc iconv caller in the images is a library the platform never loads, and no SHIFT_JISX0213 conversion is ever requested.\n"
+        }
+      ],
+      "cwes": [
+        835
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-77117",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-77117",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0019",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0019"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The SHIFT_JISX0213 decoder is reached only through glibc iconv. Node.js decodes text with its bundled ICU, not glibc iconv. The only binary in the api and llt images that imports glibc iconv is libvips, which ships with the sharp image library as a transitive dependency of another package. The api and llt services never load sharp, and nothing in the platform requests a SHIFT_JISX0213 conversion, so the vulnerable decoder is never executed.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-09-24T00:00:00Z",
+        "lastUpdated": "2026-09-25T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-88823",
       "description": "OpenSSL's AES-GCM-SIV implementation treats a zero-length Additional Authenticated Data (AAD) update as a reset of all AAD supplied so far. An application that supplies its AAD in several fragments, one of which is empty, produces or verifies messages whose authentication tag does not cover the earlier AAD, so an attacker can forge it.",
       "recommendation": "No action required. Neither image uses AES-GCM-SIV from the system OpenSSL library.",
@@ -2599,64 +2877,6 @@
               "status": "affected"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-77117",
-      "description": "Converting crafted SHIFT_JISX0213 input to UCS-4 or the internal wide character encoding, for example with iconv, in the GNU C Library version 2.3 to 2.44 may result in the converter making no progress, causing the calling application to hang.",
-      "recommendation": "No action required. The platform never runs glibc iconv conversions.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 5.9,
-          "severity": "medium",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "The only glibc iconv caller in the images is a library the platform never loads, and no SHIFT_JISX0213 conversion is ever requested.\n"
-        }
-      ],
-      "cwes": [
-        835
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-77117",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://security-tracker.debian.org/tracker/CVE-2026-77117",
-          "title": "Debian Security Tracker"
-        },
-        {
-          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0019",
-          "title": "glibc Security Advisory GLIBC-SA-2026-0019"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The SHIFT_JISX0213 decoder is reached only through glibc iconv. Node.js decodes text with its bundled ICU, not glibc iconv. The only binary in the api and llt images that imports glibc iconv is libvips, which ships with the sharp image library as a transitive dependency of another package. The api and llt services never load sharp, and nothing in the platform requests a SHIFT_JISX0213 conversion, so the vulnerable decoder is never executed.",
-        "justification": "code_not_reachable",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-09-24T00:00:00Z",
-        "lastUpdated": "2026-09-25T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc6"
         }
       ]
     },
@@ -3040,6 +3260,64 @@
       ]
     },
     {
+      "id": "CVE-2026-80489",
+      "description": "Converting crafted EUC_JISX0213 input to UCS-4 or the internal wide character encoding, for example with iconv, in the GNU C Library version 2.3 to 2.44 may result in the converter making no progress, causing the calling application to hang.",
+      "recommendation": "No action required. The platform never runs glibc iconv conversions.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The only glibc iconv caller in the images is a library the platform never loads, and no EUC_JISX0213 conversion is ever requested.\n"
+        }
+      ],
+      "cwes": [
+        835
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-80489",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-80489",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0020",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0020"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The EUC_JISX0213 decoder is reached only through glibc iconv. Node.js decodes text with its bundled ICU, not glibc iconv. The only binary in the api and llt images that imports glibc iconv is libvips, which ships with the sharp image library as a transitive dependency of another package. The api and llt services never load sharp, and nothing in the platform requests a EUC_JISX0213 conversion, so the vulnerable decoder is never executed.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-09-24T00:00:00Z",
+        "lastUpdated": "2026-09-25T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-119350",
       "description": "Self-hosted Next.js applications with cacheComponents enabled and partialPrefetching unset or false can allow an unauthenticated request to poison a shared fallback shell through a request-supplied placeholder route param, so later requests sharing that shell can receive a persistent 404 or attacker-selected substituted param text. Next.js 16.4.0 before 16.4.5 is affected.",
       "recommendation": "No action required. The platform does not enable Cache Components.",
@@ -3274,64 +3552,6 @@
       "affects": [
         {
           "ref": "pkg:apk/alpine/libcrypto3"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-80489",
-      "description": "Converting crafted EUC_JISX0213 input to UCS-4 or the internal wide character encoding, for example with iconv, in the GNU C Library version 2.3 to 2.44 may result in the converter making no progress, causing the calling application to hang.",
-      "recommendation": "No action required. The platform never runs glibc iconv conversions.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 5.9,
-          "severity": "medium",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "The only glibc iconv caller in the images is a library the platform never loads, and no EUC_JISX0213 conversion is ever requested.\n"
-        }
-      ],
-      "cwes": [
-        835
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-80489",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://security-tracker.debian.org/tracker/CVE-2026-80489",
-          "title": "Debian Security Tracker"
-        },
-        {
-          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0020",
-          "title": "glibc Security Advisory GLIBC-SA-2026-0020"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The EUC_JISX0213 decoder is reached only through glibc iconv. Node.js decodes text with its bundled ICU, not glibc iconv. The only binary in the api and llt images that imports glibc iconv is libvips, which ships with the sharp image library as a transitive dependency of another package. The api and llt services never load sharp, and nothing in the platform requests a EUC_JISX0213 conversion, so the vulnerable decoder is never executed.",
-        "justification": "code_not_reachable",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-09-24T00:00:00Z",
-        "lastUpdated": "2026-09-25T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc6"
         }
       ]
     },
@@ -3684,6 +3904,64 @@
       ]
     },
     {
+      "id": "CVE-2026-6791",
+      "description": "When expanding paths that begin with a tilde followed by a username, the internal parse_tilde function of glibc wordexp allocates memory for the username on the stack with strndupa, and an overly long username can cause a stack-based buffer clash.",
+      "recommendation": "No action required. No platform component calls glibc wordexp.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 6.6,
+          "severity": "medium",
+          "method": "CVSSv4",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:L/VI:L/VA:H/SC:N/SI:L/SA:H/E:U"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "wordexp is not called by the Node.js runtime or by any native module in the platform images.\n"
+        }
+      ],
+      "cwes": [
+        121
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-6791",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-6791",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34091",
+          "title": "glibc bug 34091"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "wordexp performs shell-style word expansion and has no Node.js binding. A review of the dynamic symbols of every glibc-linked binary in the api and llt images (the Node.js runtime and all native modules) found no import of wordexp or wordfree, so the vulnerable tilde-expansion code is never executed.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-09-24T00:00:00Z",
+        "lastUpdated": "2026-09-25T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-95692",
       "description": "Setting an AES-GCM-SIV IV shorter than the expected nonce length through EVP_CipherInit_ex() can trigger a heap out-of-bounds read, and a longer IV is silently truncated instead of rejected, which breaks the binding between the IV and the authentication tag.",
       "recommendation": "No action required. Neither image uses the system OpenSSL library for AES-GCM-SIV.",
@@ -3918,64 +4196,6 @@
       "affects": [
         {
           "ref": "pkg:apk/alpine/libssl3"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-6791",
-      "description": "When expanding paths that begin with a tilde followed by a username, the internal parse_tilde function of glibc wordexp allocates memory for the username on the stack with strndupa, and an overly long username can cause a stack-based buffer clash.",
-      "recommendation": "No action required. No platform component calls glibc wordexp.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 6.6,
-          "severity": "medium",
-          "method": "CVSSv4",
-          "vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:L/VI:L/VA:H/SC:N/SI:L/SA:H/E:U"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "wordexp is not called by the Node.js runtime or by any native module in the platform images.\n"
-        }
-      ],
-      "cwes": [
-        121
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-6791",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://security-tracker.debian.org/tracker/CVE-2026-6791",
-          "title": "Debian Security Tracker"
-        },
-        {
-          "url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34091",
-          "title": "glibc bug 34091"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "wordexp performs shell-style word expansion and has no Node.js binding. A review of the dynamic symbols of every glibc-linked binary in the api and llt images (the Node.js runtime and all native modules) found no import of wordexp or wordfree, so the vulnerable tilde-expansion code is never executed.",
-        "justification": "code_not_reachable",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-09-24T00:00:00Z",
-        "lastUpdated": "2026-09-25T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc6"
         }
       ]
     },
