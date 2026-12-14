@@ -1,0 +1,68 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "vulnerabilities": [
+    {
+      "id": "CVE-2026-102010",
+      "description": "A flaw was found in GCC. When an application calls the erase_if function on a binary heap priority queue in libstdc++, the library reallocates storage but fails to update its internal entry pointer. An attacker capable of triggering this operation can exploit this use-after-free condition, leading to a Denial of Service (DoS) via an application crash or potential memory corruption.",
+      "recommendation": "No action required. No program that Liquibase Secure runs loads libstdc++. Liquibase Secure images from 5.0.2 onward are built on Ubuntu 24.04 and no longer ship gcc-12-base.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation needs a running program that uses a libstdc++ binary heap priority queue's erase_if on attacker-influenced data. In the Liquibase Secure image only the apt tools load libstdc++, and the container runtime path (bash entrypoint, lpm, the Java-based Liquibase CLI) never runs them.\n"
+        }
+      ],
+      "cwes": [
+        825
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-q3jj-75h6-5xmp",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-102010",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9787-1",
+          "title": "Ubuntu Security Notice USN-9787-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The Liquibase Secure 5.0.0 and 5.0.1 images, built on Ubuntu 22.04, ship the gcc-12 runtime packages (gcc-12-base, libgcc-s1 and libstdc++6) at 12.3.0-1ubuntu1~22.04.2, below Ubuntu's fixed version 12.3.0-1ubuntu1~22.04.4. The flaw is a use-after-free that occurs only when a program calls erase_if on a libstdc++ binary heap priority queue. The gcc-12-base package itself installs no executable or shared library in either image, so the flaw cannot be triggered through it. In both images the only programs that load libstdc++ are the apt package manager tools and the libapt-pkg library; no binary of the Java runtime loads it. The container entrypoint, a bash script, starts only the lpm helper (a statically linked Go binary with no shared library dependencies) and the Liquibase CLI, which runs on the Java runtime, and never runs apt. apt is used only while the image is built.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-14T00:00:00Z",
+        "lastUpdated": "2026-12-14T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/gcc-12-base",
+          "versions": [
+            {
+              "range": "vers:deb/<12.3.0-1ubuntu1~22.04.4",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
