@@ -42028,7 +42028,7 @@
     {
       "id": "CVE-2026-102554",
       "description": "CVE-2026-102554 is an uncontrolled resource allocation in Guava 4.0 through 33.7.1. Deserializing CompactHashMap, CompactHashSet or MapMakerInternalMap eagerly allocates an array sized from a value in the serialized stream, so a small crafted stream can exhaust the heap and stop the JVM with an OutOfMemoryError.",
-      "recommendation": "No action required. Liquibase does not deserialize Java objects, so the vulnerable path cannot be reached. The bundled Guava will move to a fixed version when the Google Cloud libraries BOM adopts one.",
+      "recommendation": "No action required. Liquibase does not deserialize Java objects, so the vulnerable path cannot be reached. Liquibase Secure 6.0.4 moves the Guava copies that scanners detect (GCP, BigQuery and Couchbase) to 33.7.2-jre.",
       "ratings": [
         {
           "source": {
@@ -42070,10 +42070,10 @@
       ],
       "analysis": {
         "state": "not_affected",
-        "detail": "The flaw is only reachable by Java-deserializing an attacker-supplied stream (ObjectInputStream) that contains a Guava CompactHashMap, CompactHashSet or MapMakerInternalMap. Liquibase never Java-deserializes input: no production code in the CLI, Pro or any bundled extension uses ObjectInputStream, and Liquibase opens no network listener. Guava is a transitive dependency of the Google Cloud client libraries (Cloud SQL connector, Secret Manager, BigQuery) used by the GCP and BigQuery extensions, which exchange protobuf and JSON with Google APIs, not Java serialized objects; both extensions relocate it under com.liquibase.shaded.google.common. Every Liquibase Secure release to date, including 6.0.x, ships a Guava version in the affected range (33.6.0-jre as of 6.0.1, supplied by com.google.cloud:libraries-bom 26.90.0), and this assessment applies to all of them.",
+        "detail": "The flaw is only reachable by Java-deserializing an attacker-supplied stream (ObjectInputStream) that contains a Guava CompactHashMap, CompactHashSet or MapMakerInternalMap. Liquibase never Java-deserializes input: no production code in the CLI, Pro or any bundled extension uses ObjectInputStream, and Liquibase opens no network listener. Guava is a transitive dependency of the Google Cloud client libraries (Cloud SQL connector, Secret Manager, BigQuery) used by the GCP and BigQuery extensions, which exchange protobuf and JSON with Google APIs, not Java serialized objects; both extensions relocate it under com.liquibase.shaded.google.common. Four other bundled libraries carry their own relocated copy of Guava: the Couchbase SDK (core-io), the Snowflake JDBC driver, the Databricks JDBC driver and the Apache Cassandra Java driver. Liquibase Secure 6.0.3 and earlier ship 33.6.0-jre in the GCP and BigQuery extensions (libraries-bom 26.90.0), 33.4.0-jre in Couchbase core-io 3.13.0 and 33.5.0-jre in Snowflake JDBC 4.4.0. Liquibase Secure 6.0.4 moves these to 33.7.2-jre (libraries-bom 26.95.0, Couchbase core-io 3.13.2) and 33.8.0-jre (Snowflake JDBC 4.4.2). The Databricks JDBC driver bundles 33.7.2-jre in both 3.4.5 and 3.4.6. The Cassandra extension in 6.0.3 and 6.0.4 bundles Apache Cassandra Java driver 4.19.4, which carries 33.3.1-jre under com.datastax.oss.driver.shaded.guava without Guava's version metadata, so scanners do not report it. This assessment applies to every release that ships an affected copy.",
         "justification": "code_not_reachable",
         "firstIssued": "2026-10-27T00:00:00Z",
-        "lastUpdated": "2026-10-27T00:00:00Z"
+        "lastUpdated": "2026-12-11T00:00:00Z"
       },
       "affects": [
         {
