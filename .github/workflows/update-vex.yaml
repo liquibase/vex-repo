@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   # Every run republishes all documents with new timestamps and starts the pro and platform image scans, so a
-  # scheduled run goes on only when an Enterprise source changed after its documents were last published.
+  # scheduled run goes on only when an Enterprise source's vex/ changed since the last publish.
   # A failure here fails the run, so notify-on-failure.yml reports it.
   enterprise-changed:
     name: Check for Enterprise assessment changes
@@ -71,86 +71,80 @@ jobs:
           repositories: protoclub
           permission-contents: read
 
-      # Per source: with no assessments file, or one with no entry yet, there is something to do only while its
-      # documents are still published (to remove them). Otherwise: a publish commit lands at the end of its run, after that run checked out the
-      # source, so a change merged during the run is older than the commit yet not in it. Looking back over the
-      # update-vex job's timeout (120 minutes) catches it, at the cost of one extra run after a change merged shortly
-      # before a publish. Each source is compared with the folder of one of its documents (all of a source's
-      # documents are regenerated together).
-      - name: Compare the last source changes with the last publishes
+      # The tree SHA of a source's vex/ is the same however a change merged (squash, rebase or merge commit) and also
+      # changes when the folder or a file in it is deleted; a commit date is the branch commit's for a merge-commit PR.
+      # update-vex saves the tree it published for each source in an Actions cache. With no cache yet (the first
+      # scheduled run after this merged) every source has no stored value, so that run is a full one and fills it.
+      - name: Restore the last published source trees
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .enterprise-published
+          key: enterprise-published-${{ github.run_id }}
+          restore-keys: enterprise-published-
+
+      # A source whose tree cannot be read (no token, or an API error) is reported and skipped; the others still decide.
+      - name: Compare the source trees with the last publishes
         id: compare
         env:
           TOKEN_DATICAL_SERVICE: ${{ steps.token-datical-service.outputs.token }}
           TOKEN_UPDATESITEDEPLOYER: ${{ steps.token-updatesitedeployer.outputs.token }}
           TOKEN_PROTOCLUB: ${{ steps.token-protoclub.outputs.token }}
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          exists() { # <repo> <ref> <path>: true or false; any error other than a 404 fails the step
-            local out
-            if out=$(gh api "repos/$1/contents/$3?ref=$2" --jq '.type' 2>&1); then
-              echo true
-            elif grep -q 'HTTP 404' <<< "$out"; then
-              echo false
-            else
-              echo "$out" >&2
-              return 1
-            fi
+          tree_of() { # <repo> <ref>: the tree SHA of its vex/ folder, or none; retries 429 and 5xx
+            local out try
+            for try in 1 2 3; do
+              if out=$(gh api "repos/$1/contents/?ref=$2" \
+                  --jq '[.[] | select(.name == "vex" and .type == "dir") | .sha][0] // "none"' 2>&1); then
+                echo "$out"
+                return 0
+              fi
+              grep -qE 'HTTP (429|5[0-9][0-9])' <<< "$out" || break
+              sleep $((try * 5))
+            done
+            echo "$out" >&2
+            return 1
           }
-          last_change() { # <repo> <ref> <path>
-            gh api "repos/$1/commits?sha=$2&path=$3&per_page=1" --jq '.[0].commit.committer.date // empty'
-          }
-          has_entries() { # <repo> <ref>: true when its assessments file lists at least one entry; an API error fails the step
-            local body n
-            body=$(gh api -H "Accept: application/vnd.github.raw" "repos/$1/contents/vex/assessments.yaml?ref=$2") || return 1
-            n=$(grep -c '^[[:space:]]*- vulnerability:' <<< "$body" || true)
-            [[ "$n" -gt 0 ]] && echo true || echo false
-          }
-          # <Datical source repository> <branch> <folder of one of its published documents> <token variable>
+          # <Datical source repository> <branch> <token variable>
           sources=()
           while IFS= read -r line; do
             sources+=("$line")
           done <<'SOURCES'
-          datical-service main pkg/oci/liquibase-enterprise-dmc TOKEN_DATICAL_SERVICE
-          UpdateSiteDeployer main enterprise/composite-repo TOKEN_UPDATESITEDEPLOYER
-          protoclub develop enterprise/client-installer TOKEN_PROTOCLUB
+          datical-service main TOKEN_DATICAL_SERVICE
+          UpdateSiteDeployer main TOKEN_UPDATESITEDEPLOYER
+          protoclub develop TOKEN_PROTOCLUB
           SOURCES
           changed=false
+          readable=0
           unreadable=()
           for line in "${sources[@]}"; do
-            read -r source branch published token_var <<< "$line"
+            read -r source branch token_var <<< "$line"
             token=${!token_var:-}
             if [[ -z "$token" ]]; then
               echo "::error::no GitHub App token for Datical/$source; its changes cannot be checked"
               unreadable+=("$source")
               continue
             fi
-            source_exists=$(GH_TOKEN="$token" exists "Datical/$source" "$branch" vex/assessments.yaml)
-            if [[ "$source_exists" == true ]]; then
-              source_exists=$(GH_TOKEN="$token" has_entries "Datical/$source" "$branch")
+            if ! current=$(GH_TOKEN="$token" tree_of "Datical/$source" "$branch"); then
+              echo "::warning::could not read the vex/ tree of Datical/$source; leaving it for the next run"
+              continue
             fi
-            source_date=$(GH_TOKEN="$token" last_change "Datical/$source" "$branch" vex)
-            published_exists=$(exists "$REPO" main "$published/vex.openvex.json")
-            published_date=$(last_change "$REPO" main "$published")
-            echo "Datical/${source}: assessments with entries ${source_exists}, last vex/ change ${source_date:-never}; ${published}: published ${published_exists}, last change ${published_date:-never}"
-            if [[ "$source_exists" == false ]]; then
-              this=$published_exists
-            elif [[ -z "$published_date" ]]; then
-              this=true
-            else
-              this=$(jq -rn --arg s "$source_date" --arg p "$published_date" \
-                '($s | fromdateiso8601) > (($p | fromdateiso8601) - 120 * 60)')
-            fi
-            if [[ "$this" == true ]]; then
+            readable=$((readable + 1))
+            published=$(cat ".enterprise-published/$source" 2>/dev/null || true)
+            echo "Datical/${source}: vex/ tree ${current}, last published ${published:-none recorded}"
+            if [[ "$current" != "$published" ]]; then
               changed=true
             fi
           done
           echo "changed=${changed}" >> "$GITHUB_OUTPUT"
+          echo "unreadable=${unreadable[*]:-}" >> "$GITHUB_OUTPUT"
           if [[ "$changed" != true ]]; then
             echo "No Enterprise change to publish"
           fi
-          echo "unreadable=${unreadable[*]:-}" >> "$GITHUB_OUTPUT"
+          if (( readable == 0 )); then
+            echo "::error::no Enterprise source could be read, so nothing could be compared"
+            exit 1
+          fi
 
       # The decision above is already written; failing here makes notify-on-failure.yml report the unreadable source.
       - name: Fail for a source the app cannot read
@@ -173,7 +167,7 @@ jobs:
     steps:
       - name: Fail the run
         run: |
-          echo "::error::Enterprise VEX generation failed for at least one deliverable; its last published documents were kept. See the update-vex job."
+          echo "::error::Enterprise VEX generation or validation failed; the last published Enterprise documents were kept. See the update-vex job."
           exit 1
 
   update-vex:
@@ -181,8 +175,8 @@ jobs:
     needs: enterprise-changed
     if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.enterprise-changed.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
-    # The enterprise-changed gate looks back this far; keep the two in step.
-    timeout-minutes: 120
+    # Runs took up to about 100 minutes; the timeout cancels the whole job, so Secure would not publish either.
+    timeout-minutes: 180
     # Runs share the automation/update-vex branch and each builds from main as of
     # its own checkout, so overlapping runs produce PRs that conflict with each
     # other. Queue them instead; each queued run checks out the main left by the last.
@@ -192,7 +186,7 @@ jobs:
       group: update-vex
       cancel-in-progress: false
     outputs:
-      enterprise: ${{ steps.enterprise.outcome }}
+      enterprise: ${{ (steps.enterprise.outcome == 'failure' || steps.enterprise-final.outcome == 'failure') && 'failure' || steps.enterprise.outcome }}
     steps:
       - name: Checkout vex-repo
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -311,6 +305,14 @@ jobs:
           sparse-checkout: |
             vex
           sparse-checkout-cone-mode: true
+
+      # Keeps the stored tree of a source whose generation fails below; saved again after the publish.
+      - name: Restore the last published source trees
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .enterprise-published
+          key: enterprise-published-${{ github.run_id }}
+          restore-keys: enterprise-published-
 
       - name: Install vexctl
         run: |
@@ -459,7 +461,11 @@ jobs:
           client-installer protoclub pkg:generic/liquibase-enterprise/client-installer
           DELIVERABLES
           failed=()
+          good=()
+          bad=()
           broken=false
+          # Sources whose deliverables all generated; update-vex records only their trees as published.
+          : > "$RUNNER_TEMP/enterprise-ok-sources"
           for line in "${deliverables[@]}"; do
             read -r -a row <<< "$line"
             name=${row[0]} product=${row[2]}
@@ -498,10 +504,12 @@ jobs:
               status=$?
               (( status == 0 )) || broken=true
               failed+=("$name")
+              bad+=("${sources[@]}")
               continue
             fi
             if (( ${#with_entries[@]} == 0 )); then
               echo "::notice::no assessment for $name in Datical/${row[1]}; no $name documents to publish"
+              good+=("${sources[@]}")
               continue
             fi
             # One assessments file and one alias cache from every source that has entries, in the table's order.
@@ -534,6 +542,7 @@ jobs:
               status=$?
               (( status == 0 )) || broken=true
               failed+=("$name")
+              bad+=("${sources[@]}")
               continue
             fi
             args=(--output-dir "$RUNNER_TEMP/enterprise-$name" --assessments "$src/assessments.yaml"
@@ -547,12 +556,14 @@ jobs:
               args+=(--subcomponents-as-products)
             fi
             # The source's PR checks require a version on every subcomponent; a statement that lost it would clear
-            # every version of the package.
+            # every version of the package. The alias checks are skipped here (their 85% floor is sized for Secure's
+            # hundreds of ids and would fail a small document every day); the merged tree below keeps them.
             # A subshell, not an if condition: set -e is ignored inside a condition.
             (
               set -euo pipefail
               bash liquibase-pro/vex/generate-vex-repo.sh "${args[@]}"
-              bash liquibase-pro/vex/validate-vex-repo.sh --allow-versioned-subcomponents "$RUNNER_TEMP/enterprise-$name"
+              bash liquibase-pro/vex/validate-vex-repo.sh --allow-versioned-subcomponents --skip-alias-coverage \
+                "$RUNNER_TEMP/enterprise-$name"
               doc="$RUNNER_TEMP/enterprise-$name/$folder"
               unversioned=$( { jq -r '.statements[].products[].subcomponents[]?."@id"' "$doc/vex.openvex.json"
                                jq -r '.vulnerabilities[].affects[]?.ref' "$doc/vex.cdx.vex.json"; } | grep -v '@' || true)
@@ -567,12 +578,14 @@ jobs:
               status=$?
               (( status == 0 )) || broken=true
               echo "Generated the $name documents"
+              good+=("${sources[@]}")
             else
               echo "::error::$name VEX generation failed"
               keep "$name" "$published"
               status=$?
               (( status == 0 )) || broken=true
               failed+=("$name")
+              bad+=("${sources[@]}")
             fi
           done
           if [[ "$broken" == true ]]; then
@@ -589,6 +602,9 @@ jobs:
             fi
             exit 1
           fi
+          for s in "${good[@]}"; do
+            [[ " ${bad[*]} " == *" $s "* ]] || echo "$s"
+          done | sort -u > "$RUNNER_TEMP/enterprise-ok-sources"
           if (( ${#failed[@]} > 0 )); then
             echo "::error::Enterprise VEX generation failed for: ${failed[*]}"
             exit 1
@@ -629,10 +645,35 @@ jobs:
           echo "Merged $(jq '.packages | length' "$ENTERPRISE/index.json") Enterprise index entries (total $(jq '.packages | length' repo-content/index.json)) and ${files} downloadable Enterprise files"
 
       # The step above validated liquibase-pro and liquibase-insights content with the strict rules; the Enterprise
-      # statements keep their subcomponent versions on purpose.
+      # statements keep their subcomponent versions on purpose. Enterprise documents kept from an older run can fail a
+      # newer validator, so a failure here puts the Enterprise content back as on main instead of stopping the Secure
+      # publish.
       - name: Validate VEX repo with the Enterprise content
+        id: enterprise-final
         if: steps.enterprise-merge.outputs.merged == 'true'
+        continue-on-error: true
         run: bash liquibase-pro/vex/validate-vex-repo.sh --allow-versioned-subcomponents ./repo-content
+
+      # The repo root still holds main's content, which was already published, so the publish PR has no Enterprise
+      # change. The run still fails (enterprise-failed).
+      - name: Put back the published Enterprise content
+        if: steps.enterprise-final.outcome == 'failure'
+        run: |
+          echo "::error::the merged tree failed validation with the Enterprise content; publishing without an Enterprise change"
+          dmc=pkg/oci/liquibase-enterprise-dmc
+          rm -rf "repo-content/$dmc" repo-content/enterprise
+          if [[ -d "$dmc" ]]; then
+            mkdir -p "repo-content/$(dirname "$dmc")"
+            cp -R "$dmc" "repo-content/$dmc"
+          fi
+          if [[ -d enterprise ]]; then
+            cp -R enterprise repo-content/enterprise
+          fi
+          jq -s '((.[0].packages | map(select(.id | startswith("pkg:oci/liquibase-enterprise-dmc?") | not)))
+              + (.[1].packages | map(select(.id | startswith("pkg:oci/liquibase-enterprise-dmc?")))))
+              as $packages | .[0] | .packages = $packages' \
+            repo-content/index.json index.json > "$RUNNER_TEMP/restored-index.json"
+          mv "$RUNNER_TEMP/restored-index.json" repo-content/index.json
 
       - name: Copy generated content to repo root
         run: |
@@ -697,3 +738,24 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           gh pr merge "$PR_NUMBER" --squash --repo "$REPO"
+
+      # Only on main (the scheduled gate reads main's caches) and not when the Enterprise content was put back. A
+      # source whose generation failed keeps the value restored above, so the next daily run tries it again.
+      - name: Record the published source trees
+        id: published-trees
+        if: github.ref == 'refs/heads/main' && steps.enterprise-final.outcome != 'failure'
+        run: |
+          mkdir -p .enterprise-published
+          [[ -s "$RUNNER_TEMP/enterprise-ok-sources" ]] || exit 0
+          while read -r source; do
+            tree=$(git -C "enterprise-sources/$source" rev-parse --verify --quiet HEAD:vex || echo none)
+            echo "$tree" > ".enterprise-published/$source"
+          done < "$RUNNER_TEMP/enterprise-ok-sources"
+          echo "recorded=true" >> "$GITHUB_OUTPUT"
+
+      - name: Save the published source trees
+        if: steps.published-trees.outputs.recorded == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .enterprise-published
+          key: enterprise-published-${{ github.run_id }}
