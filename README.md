@@ -161,6 +161,10 @@ vex-repo/
         liquibase-core/
           vex.openvex.json                          # OpenVEX document (Trivy suppression)
           vex.cdx.vex.json                          # CycloneDX 1.6 VEX (full advisory)
+    oci/
+      liquibase-enterprise-dmc/
+        vex.openvex.json                            # OpenVEX document for the Enterprise DMC image
+        vex.cdx.vex.json                            # CycloneDX 1.6 VEX (full advisory)
 ```
 
 | File | Purpose |
@@ -190,6 +194,9 @@ The following vulnerabilities are currently assessed:
 | CVE-2026-33870 | io.netty:netty-codec-http | not_affected | vulnerable_code_not_in_execute_path |
 | CVE-2026-33871 | io.netty:netty-codec-http2 | not_affected | vulnerable_code_not_in_execute_path |
 | GHSA-2m67-wjpj-xhg9 | tools.jackson.core:jackson-core | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2026-111497 | com.aayushatharva.brotli4j:brotli4j 1.16.0 (Enterprise DMC) | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2026-111497 | com.aayushatharva.brotli4j:native-linux-x86_64 1.16.0 (Enterprise DMC) | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2026-111497 | com.aayushatharva.brotli4j:service 1.16.0 (Enterprise DMC) | not_affected | vulnerable_code_not_in_execute_path |
 
 ## Verifying VEX documents manually
 
