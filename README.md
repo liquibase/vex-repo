@@ -167,6 +167,13 @@ vex-repo/
       liquibase-enterprise-dmc/
         vex.openvex.json                            # OpenVEX document for the Enterprise DMC image
         vex.cdx.vex.json                            # CycloneDX 1.6 VEX (full advisory)
+  enterprise/                                       # download only, not in index.json
+    dmc-installer/
+      vex.openvex.json                              # OpenVEX document for the Enterprise DMC installer
+      vex.cdx.vex.json                              # CycloneDX 1.6 VEX (full advisory)
+    composite-repo/
+      vex.openvex.json                              # OpenVEX document for the Enterprise composite repository zip
+      vex.cdx.vex.json                              # CycloneDX 1.6 VEX (full advisory)
 ```
 
 | File | Purpose |
@@ -199,6 +206,13 @@ The following vulnerabilities are currently assessed:
 | CVE-2026-111497 | com.aayushatharva.brotli4j:brotli4j 1.16.0 (Enterprise DMC) | not_affected | vulnerable_code_not_in_execute_path |
 | CVE-2026-111497 | com.aayushatharva.brotli4j:native-linux-x86_64 1.16.0 (Enterprise DMC) | not_affected | vulnerable_code_not_in_execute_path |
 | CVE-2026-111497 | com.aayushatharva.brotli4j:service 1.16.0 (Enterprise DMC) | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2026-111497 | com.aayushatharva.brotli4j:brotli4j 1.16.0 (Enterprise DMC installer) | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2026-111497 | com.aayushatharva.brotli4j:native-linux-x86_64 1.16.0 (Enterprise DMC installer) | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2026-111497 | com.aayushatharva.brotli4j:service 1.16.0 (Enterprise DMC installer) | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2020-9547 | com.fasterxml.jackson.core:jackson-databind 2.4.1 (Enterprise composite repository) | not_affected | vulnerable_code_cannot_be_controlled_by_adversary |
+| CVE-2020-9547 | com.fasterxml.jackson.core:jackson-databind 2.7.4 (Enterprise composite repository) | not_affected | vulnerable_code_cannot_be_controlled_by_adversary |
+| CVE-2020-9548 | com.fasterxml.jackson.core:jackson-databind 2.4.1 (Enterprise composite repository) | not_affected | vulnerable_code_cannot_be_controlled_by_adversary |
+| CVE-2020-9548 | com.fasterxml.jackson.core:jackson-databind 2.7.4 (Enterprise composite repository) | not_affected | vulnerable_code_cannot_be_controlled_by_adversary |
 
 ## Verifying VEX documents manually
 
