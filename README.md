@@ -175,6 +175,9 @@ vex-repo/
     composite-repo/
       vex.openvex.json                              # OpenVEX document for the Enterprise composite repository zip
       vex.cdx.vex.json                              # CycloneDX 1.6 VEX (full advisory)
+    client-installer/
+      vex.openvex.json                              # OpenVEX document for the Enterprise client installers
+      vex.cdx.vex.json                              # CycloneDX 1.6 VEX (full advisory)
 ```
 
 | File | Purpose |

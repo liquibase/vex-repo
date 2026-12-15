@@ -5,7 +5,7 @@ on:
     types: [vex-assessments-updated]
   workflow_dispatch:
   # liquibase-pro and liquibase-platform dispatch here when their assessments change. The Enterprise sources in the
-  # Datical org (datical-service, UpdateSiteDeployer) have no access to the GitHub App that sends the dispatch, so a
+  # Datical org (datical-service, UpdateSiteDeployer, protoclub) have no access to the GitHub App that sends the dispatch, so a
   # daily run picks up their changes instead; the enterprise-changed job stops it when there is nothing new.
   schedule:
     - cron: '17 6 * * *'
@@ -37,7 +37,7 @@ jobs:
           role-arn: ${{ secrets.VAULT_GROUPED_GITHUB_APP_LIQUIBASE_ROLE_ARN }}
 
       # One token per source: a source the app cannot read is reported (the job fails after deciding, so the run
-      # alerts), while the other source's changes still go through.
+      # alerts), while the other sources' changes still go through.
       - name: Get GitHub App token for datical-service
         id: token-datical-service
         continue-on-error: true
@@ -305,6 +305,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: Datical/protoclub
+          ref: develop
           token: ${{ steps.token-protoclub-source.outputs.token }}
           path: enterprise-sources/protoclub
           persist-credentials: false
@@ -514,7 +515,7 @@ jobs:
               continue
             fi
             if (( ${#with_entries[@]} == 0 )); then
-              echo "::notice::no assessment for $name in Datical/${row[1]}; no $name documents to publish"
+              echo "::notice::no assessment for $name in Datical/${row[1]//,/, Datical/}; no $name documents to publish"
               good+=("${sources[@]}")
               continue
             fi
