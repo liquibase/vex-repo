@@ -11,7 +11,8 @@ This repository provides vulnerability assessments in
 > To add or modify assessments, submit a PR to
 > [`liquibase-pro/vex/assessments.yaml`](https://github.com/liquibase/liquibase-pro/blob/master/vex/assessments.yaml)
 > for Liquibase Secure, `liquibase-insights/vex/assessments.yaml` for the liquibase-platform-* images,
-> or `datical-service/vex/assessments.yaml` for the Liquibase Enterprise DMC image.
+> or, for Liquibase Enterprise, `datical-service/vex/assessments.yaml` (the DMC image and installer) and
+> `UpdateSiteDeployer/vex/assessments.yaml` (the composite repository zip).
 > See the [contributing guide](https://github.com/liquibase/liquibase-pro/blob/master/vex/CONTRIBUTING.md).
 
 ## How it fits together
@@ -33,8 +34,9 @@ Assessments are maintained in `liquibase-pro/vex/assessments.yaml`, and for the
 liquibase-platform-* images in `liquibase-insights/vex/assessments.yaml`. When
 either file changes on `main`, a GitHub Actions workflow dispatches to this
 repository, regenerates all VEX content, and opens a pull request. The
-Liquibase Enterprise DMC image's assessments live in
-`datical-service/vex/assessments.yaml` and are picked up by a daily run.
+Liquibase Enterprise assessments live next to the code they cover, in
+`datical-service/vex/assessments.yaml` and `UpdateSiteDeployer/vex/assessments.yaml`,
+and are picked up by a daily run.
 
 ## What is VEX?
 
@@ -165,6 +167,13 @@ vex-repo/
       liquibase-enterprise-dmc/
         vex.openvex.json                            # OpenVEX document for the Enterprise DMC image
         vex.cdx.vex.json                            # CycloneDX 1.6 VEX (full advisory)
+  enterprise/                                       # download only, not in index.json
+    dmc-installer/
+      vex.openvex.json                              # OpenVEX document for the Enterprise DMC installer
+      vex.cdx.vex.json                              # CycloneDX 1.6 VEX (full advisory)
+    composite-repo/
+      vex.openvex.json                              # OpenVEX document for the Enterprise composite repository zip
+      vex.cdx.vex.json                              # CycloneDX 1.6 VEX (full advisory)
 ```
 
 | File | Purpose |
@@ -197,6 +206,13 @@ The following vulnerabilities are currently assessed:
 | CVE-2026-111497 | com.aayushatharva.brotli4j:brotli4j 1.16.0 (Enterprise DMC) | not_affected | vulnerable_code_not_in_execute_path |
 | CVE-2026-111497 | com.aayushatharva.brotli4j:native-linux-x86_64 1.16.0 (Enterprise DMC) | not_affected | vulnerable_code_not_in_execute_path |
 | CVE-2026-111497 | com.aayushatharva.brotli4j:service 1.16.0 (Enterprise DMC) | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2026-111497 | com.aayushatharva.brotli4j:brotli4j 1.16.0 (Enterprise DMC installer) | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2026-111497 | com.aayushatharva.brotli4j:native-linux-x86_64 1.16.0 (Enterprise DMC installer) | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2026-111497 | com.aayushatharva.brotli4j:service 1.16.0 (Enterprise DMC installer) | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2020-9547 | com.fasterxml.jackson.core:jackson-databind 2.4.1 (Enterprise composite repository) | not_affected | vulnerable_code_cannot_be_controlled_by_adversary |
+| CVE-2020-9547 | com.fasterxml.jackson.core:jackson-databind 2.7.4 (Enterprise composite repository) | not_affected | vulnerable_code_cannot_be_controlled_by_adversary |
+| CVE-2020-9548 | com.fasterxml.jackson.core:jackson-databind 2.4.1 (Enterprise composite repository) | not_affected | vulnerable_code_cannot_be_controlled_by_adversary |
+| CVE-2020-9548 | com.fasterxml.jackson.core:jackson-databind 2.7.4 (Enterprise composite repository) | not_affected | vulnerable_code_cannot_be_controlled_by_adversary |
 
 ## Verifying VEX documents manually
 
@@ -226,7 +242,17 @@ in the liquibase-pro repository. The update flow:
 
 The liquibase-platform-* images follow the same flow from `liquibase-insights`: its `vex-repo-dispatch.yml` triggers the same workflow, which also checks out `liquibase-insights/vex/`, generates those statements scoped to the four platform images (as published to both `ghcr.io/liquibase` and `registry.liquibase.com`), and merges them in before validating. If the insights run fails, the workflow warns and republishes the last published insights documents, so a broken insights input never holds back the Secure update.
 
-The Liquibase Enterprise DMC image's statements come from `datical-service/vex/assessments.yaml`. That repository cannot dispatch here, so the workflow also runs daily and regenerates only when that folder differs from the one the last publish used. They are scoped to the DMC image (Docker Hub `liquibase/liquibase-enterprise-dmc` and `ghcr.io/datical/liquibase-enterprise-dmc`) and keep the package version each assessment names, so a statement never clears another version of the package in a later DMC release. If the Enterprise run fails, the workflow republishes the last published DMC documents, publishes everything else, and then fails so the failure is reported.
+Liquibase Enterprise gets one document per deliverable, each scoped to that deliverable and to the package version each assessment names, so a statement never applies to another product or to another version of the package:
+
+| Deliverable | Document | Product | Source |
+|---|---|---|---|
+| DMC image (Docker Hub `liquibase/liquibase-enterprise-dmc`, `ghcr.io/datical/liquibase-enterprise-dmc`) | `pkg/oci/liquibase-enterprise-dmc/` | the image in both registries; download the file and pass it with `--vex` (not `--vex repo`, which also applies Secure's package documents) | `datical-service/vex/assessments.yaml` |
+| DMC installer | `enterprise/dmc-installer/` (download only) | `pkg:generic/liquibase-enterprise/dmc-installer` | the same file |
+| Composite repository zip | `enterprise/composite-repo/` (download only) | `pkg:generic/liquibase-enterprise/composite-repo` | `UpdateSiteDeployer/vex/assessments.yaml` |
+
+Trivy applies a product-and-subcomponent statement only to container images, so in the installer and composite documents each statement also names the versioned package as a product. Those statements would clear that package version anywhere, so their documents live in `enterprise/<deliverable>/`, outside `pkg/` and the index: neither `trivy --vex repo` nor the CI scans that merge every `pkg/` document apply them. Download the deliverable's `vex.openvex.json` and pass it with `--vex` to a scan of the unpacked zip or the installed product (`trivy rootfs --vex vex.openvex.json <folder>`); a downloaded file applies to any scan it is passed to, so pass it only to that deliverable's scan: each document is valid only for its own deliverable, and each statement in it only for the package version it names. The client installers get a document once `protoclub` has an assessments file.
+
+The Enterprise sources cannot dispatch here, so the workflow also runs daily and regenerates only when the `vex/` folder of one of them differs from the one the last publish used. If a deliverable's generation fails, the workflow republishes that deliverable's last published documents, publishes everything else, and then fails so the failure is reported.
 
 The workflow can also be triggered manually via `workflow_dispatch`.
 
