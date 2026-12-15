@@ -94,8 +94,8 @@ jobs:
     needs: enterprise-dmc-changed
     if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.enterprise-dmc-changed.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
-    # The enterprise-dmc-changed gate looks back this far; keep the two in step.
-    timeout-minutes: 120
+    # Runs took up to about 100 minutes; the timeout cancels the whole job, so Secure would not publish either.
+    timeout-minutes: 180
     # Runs share the automation/update-vex branch and each builds from main as of
     # its own checkout, so overlapping runs produce PRs that conflict with each
     # other. Queue them instead; each queued run checks out the main left by the last.
