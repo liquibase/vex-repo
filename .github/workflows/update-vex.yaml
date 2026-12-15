@@ -317,12 +317,13 @@ jobs:
             cp -R "$(dirname "$loc")/." "$ENTERPRISE/$(dirname "$loc")/"
           done
 
-      # Same clash checks as the insights merge. The content is absent only when datical-service has no assessments file.
+      # Same clash checks as the insights merge. The content is absent or empty when datical-service has no assessments
+      # file, or when nothing was published yet and the generation failed.
       - name: Merge Enterprise DMC content
         id: enterprise-merge
         run: |
           ENTERPRISE="$RUNNER_TEMP/enterprise-dmc-content"
-          if [[ ! -f "$ENTERPRISE/index.json" ]]; then
+          if [[ ! -f "$ENTERPRISE/index.json" ]] || jq -e '.packages | length == 0' "$ENTERPRISE/index.json" > /dev/null; then
             echo "No Enterprise DMC content to merge"
             exit 0
           fi
