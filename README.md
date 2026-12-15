@@ -76,15 +76,24 @@ trivy rootfs --vex repo /liquibase/
 # Scan a Liquibase platform image
 trivy image --vex repo registry.liquibase.com/liquibase-platform-api:latest
 
-# Scan the Liquibase Enterprise DMC image
-trivy image --vex repo liquibase/liquibase-enterprise-dmc:<version>
-
 # Show suppressed vulnerabilities alongside active ones
 trivy image --vex repo --show-suppressed liquibase/liquibase:latest
 ```
 
 Trivy will automatically download and cache the VEX documents from this
 repository, suppressing any CVEs that have been assessed as not exploitable.
+
+### Liquibase Enterprise DMC image
+
+Do not use `--vex repo` for the DMC image. Repository mode also applies Secure's
+package documents, whose products are version-less package PURLs, so an
+assessment made for Secure would hide a DMC finding at any version. Download the
+DMC document and pass it alone:
+
+```bash
+curl -sSfLO https://raw.githubusercontent.com/liquibase/vex-repo/main/pkg/oci/liquibase-enterprise-dmc/vex.openvex.json
+trivy image --vex vex.openvex.json --show-suppressed liquibase/liquibase-enterprise-dmc:<version>
+```
 
 ## How to use with Grype
 
