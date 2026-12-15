@@ -78,15 +78,24 @@ trivy rootfs --vex repo /liquibase/
 # Scan a Liquibase platform image
 trivy image --vex repo registry.liquibase.com/liquibase-platform-api:latest
 
-# Scan the Liquibase Enterprise DMC image
-trivy image --vex repo liquibase/liquibase-enterprise-dmc:<version>
-
 # Show suppressed vulnerabilities alongside active ones
 trivy image --vex repo --show-suppressed liquibase/liquibase:latest
 ```
 
 Trivy will automatically download and cache the VEX documents from this
 repository, suppressing any CVEs that have been assessed as not exploitable.
+
+### Liquibase Enterprise DMC image
+
+Do not use `--vex repo` for the DMC image. Repository mode also applies Secure's
+package documents, whose products are version-less package PURLs, so an
+assessment made for Secure would hide a DMC finding at any version. Download the
+DMC document and pass it alone:
+
+```bash
+curl -sSfLO https://raw.githubusercontent.com/liquibase/vex-repo/main/pkg/oci/liquibase-enterprise-dmc/vex.openvex.json
+trivy image --vex vex.openvex.json --show-suppressed liquibase/liquibase-enterprise-dmc:<version>
+```
 
 ## How to use with Grype
 
@@ -154,6 +163,10 @@ vex-repo/
         liquibase-core/
           vex.openvex.json                          # OpenVEX document (Trivy suppression)
           vex.cdx.vex.json                          # CycloneDX 1.6 VEX (full advisory)
+    oci/
+      liquibase-enterprise-dmc/
+        vex.openvex.json                            # OpenVEX document for the Enterprise DMC image
+        vex.cdx.vex.json                            # CycloneDX 1.6 VEX (full advisory)
 ```
 
 | File | Purpose |
@@ -183,6 +196,9 @@ The following vulnerabilities are currently assessed:
 | CVE-2026-33870 | io.netty:netty-codec-http | not_affected | vulnerable_code_not_in_execute_path |
 | CVE-2026-33871 | io.netty:netty-codec-http2 | not_affected | vulnerable_code_not_in_execute_path |
 | GHSA-2m67-wjpj-xhg9 | tools.jackson.core:jackson-core | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2026-111497 | com.aayushatharva.brotli4j:brotli4j 1.16.0 (Enterprise DMC) | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2026-111497 | com.aayushatharva.brotli4j:native-linux-x86_64 1.16.0 (Enterprise DMC) | not_affected | vulnerable_code_not_in_execute_path |
+| CVE-2026-111497 | com.aayushatharva.brotli4j:service 1.16.0 (Enterprise DMC) | not_affected | vulnerable_code_not_in_execute_path |
 
 ## Verifying VEX documents manually
 
@@ -222,7 +238,7 @@ Liquibase Enterprise gets one document per deliverable, each scoped to that deli
 
 Trivy applies a product-and-subcomponent statement only to container images, so in the installer and composite documents each statement also names the versioned package as a product. Those statements would clear that package version anywhere, so their documents live in `enterprise/<deliverable>/`, outside `pkg/` and the index: neither `trivy --vex repo` nor the CI scans that merge every `pkg/` document apply them. Download the deliverable's `vex.openvex.json` and pass it with `--vex` to a scan of the unpacked zip or the installed product (`trivy rootfs --vex vex.openvex.json <folder>`); a downloaded file applies to any scan it is passed to, so pass it only to that deliverable's scan: each document is valid only for its own deliverable, and each statement in it only for the package version it names. The client installers get a document once `protoclub` has an assessments file.
 
-The Enterprise sources cannot dispatch here, so the workflow also runs daily and regenerates only when one of them changed after its documents were last published. If a deliverable's generation fails, the workflow republishes that deliverable's last published documents, publishes everything else, and then fails so the failure is reported.
+The Enterprise sources cannot dispatch here, so the workflow also runs daily and regenerates only when the `vex/` folder of one of them differs from the one the last publish used. If a deliverable's generation fails, the workflow republishes that deliverable's last published documents, publishes everything else, and then fails so the failure is reported.
 
 The workflow can also be triggered manually via `workflow_dispatch`.
 
