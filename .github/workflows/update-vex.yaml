@@ -555,15 +555,20 @@ jobs:
         continue-on-error: true
         run: bash liquibase-pro/vex/validate-vex-repo.sh --allow-versioned-subcomponents ./repo-content
 
-      # main's DMC documents were already published, so the publish PR has no DMC change. The run still fails below.
-      - name: Put back the published Enterprise DMC content
+      # The repo root still holds main's content, which was already published, so the publish PR has no Enterprise
+      # change. The run still fails (enterprise-failed).
+      - name: Put back the published Enterprise content
         if: steps.enterprise-final.outcome == 'failure'
         run: |
-          echo "::error::the merged tree failed validation with the Enterprise DMC content; publishing without a DMC change"
+          echo "::error::the merged tree failed validation with the Enterprise content; publishing without an Enterprise change"
           dmc=pkg/oci/liquibase-enterprise-dmc
-          rm -rf "repo-content/$dmc"
+          rm -rf "repo-content/$dmc" repo-content/enterprise
           if [[ -d "$dmc" ]]; then
+            mkdir -p "repo-content/$(dirname "$dmc")"
             cp -R "$dmc" "repo-content/$dmc"
+          fi
+          if [[ -d enterprise ]]; then
+            cp -R enterprise repo-content/enterprise
           fi
           jq -s '((.[0].packages | map(select(.id | startswith("pkg:oci/liquibase-enterprise-dmc?") | not)))
               + (.[1].packages | map(select(.id | startswith("pkg:oci/liquibase-enterprise-dmc?")))))
