@@ -93,17 +93,21 @@ jobs:
         run: |
           set -euo pipefail
           tree_of() { # <repo> <ref>: the tree SHA of its vex/ folder, or none; retries 429 and 5xx
-            local out try
+            local out err try
+            err=$(mktemp)
             for try in 1 2 3; do
+              # stderr stays out of $out, so a gh notice on a good call cannot end up in the stored tree value
               if out=$(gh api "repos/$1/contents/?ref=$2" \
-                  --jq '[.[] | select(.name == "vex" and .type == "dir") | .sha][0] // "none"' 2>&1); then
+                  --jq '[.[] | select(.name == "vex" and .type == "dir") | .sha][0] // "none"' 2>"$err"); then
+                rm -f "$err"
                 echo "$out"
                 return 0
               fi
-              grep -qE 'HTTP (429|5[0-9][0-9])' <<< "$out" || break
-              sleep $((try * 5))
+              grep -qE 'HTTP (429|5[0-9][0-9])' "$err" || break
+              (( try == 3 )) || sleep $((try * 5))
             done
-            echo "$out" >&2
+            cat "$err" >&2
+            rm -f "$err"
             return 1
           }
           # <Datical source repository> <branch> <token variable>
@@ -770,4 +774,4 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .enterprise-published
-          key: enterprise-published-${{ github.run_id }}
+          key: enterprise-published-${{ github.run_id }}-${{ github.run_attempt }}
