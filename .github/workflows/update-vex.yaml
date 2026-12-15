@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   # Every run republishes all documents with new timestamps and starts the pro and platform image scans, so a
-  # scheduled run goes on only when datical-service's vex/ changed after the DMC documents were last published.
+  # scheduled run goes on only when datical-service's vex/ changed since the last publish.
   # A failure here fails the run, so notify-on-failure.yml reports it.
   enterprise-dmc-changed:
     name: Check for Enterprise DMC assessment changes
@@ -46,52 +46,32 @@ jobs:
           repositories: datical-service
           permission-contents: read
 
-      # With no assessments file there is something to do only while DMC documents are still published (to remove
-      # them). Otherwise: a publish commit lands at the end of its run, after that run checked out datical-service, so
-      # a source change merged during the run is older than the commit yet not in it. Looking back over the update-vex
-      # job's timeout (120 minutes) catches it, at the cost of one extra run after a change merged shortly before a
-      # publish.
-      - name: Compare the last source change with the last publish
+      # The tree SHA of vex/ is the same however a change merged (squash, rebase or merge commit) and also changes
+      # when the folder or a file in it is deleted; a commit date is the branch commit's for a merge-commit PR.
+      # update-vex saves the tree it published in an Actions cache; with no cache yet, one full run fills it.
+      - name: Restore the last published datical-service tree
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .enterprise-published
+          key: enterprise-published-${{ github.run_id }}
+          restore-keys: enterprise-published-
+
+      - name: Compare datical-service's vex/ with the last publish
         id: compare
         env:
-          DATICAL_TOKEN: ${{ steps.get-datical-token.outputs.token }}
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ steps.get-datical-token.outputs.token }}
         run: |
           set -euo pipefail
-          exists() { # <repo> <path>: true or false; any error other than a 404 fails the step
-            local out
-            if out=$(gh api "repos/$1/contents/$2?ref=main" --jq '.type' 2>&1); then
-              echo true
-            elif grep -q 'HTTP 404' <<< "$out"; then
-              echo false
-            else
-              echo "$out" >&2
-              return 1
-            fi
-          }
-          source_exists=$(GH_TOKEN="$DATICAL_TOKEN" exists Datical/datical-service vex/assessments.yaml)
-          published_exists=$(exists "$REPO" pkg/oci/liquibase-enterprise-dmc/vex.openvex.json)
-          source_date=$(GH_TOKEN="$DATICAL_TOKEN" gh api "repos/Datical/datical-service/commits?sha=main&path=vex&per_page=1" \
-            --jq '.[0].commit.committer.date // empty')
-          published_date=$(gh api "repos/${REPO}/commits?sha=main&path=pkg/oci/liquibase-enterprise-dmc&per_page=1" \
-            --jq '.[0].commit.committer.date // empty')
-          echo "datical-service vex/assessments.yaml exists: ${source_exists}, last vex/ change: ${source_date:-never}"
-          echo "DMC documents published: ${published_exists}, last change: ${published_date:-never}"
-          changed=false
-          if [[ "$source_exists" == false ]]; then
-            changed=$published_exists
-          elif [[ -z "$published_date" ]]; then
-            changed=true
-          else
-            changed=$(jq -rn --arg s "$source_date" --arg p "$published_date" \
-              '($s | fromdateiso8601) > (($p | fromdateiso8601) - 120 * 60)')
-          fi
-          if [[ "$changed" == true ]]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
+          current=$(gh api "repos/Datical/datical-service/contents/?ref=main" \
+            --jq '[.[] | select(.name == "vex" and .type == "dir") | .sha][0] // "none"')
+          published=$(cat .enterprise-published/datical-service 2>/dev/null || true)
+          echo "datical-service vex/ tree: ${current}"
+          echo "Last published vex/ tree: ${published:-none recorded}"
+          if [[ "$current" == "$published" ]]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No Enterprise DMC change to publish"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
   # By the time this runs, Secure and the platform images are published and the last good DMC documents were kept.
@@ -192,6 +172,19 @@ jobs:
           sparse-checkout: |
             vex
           sparse-checkout-cone-mode: true
+
+      - name: Restore the last published datical-service tree
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .enterprise-published
+          key: enterprise-published-${{ github.run_id }}
+          restore-keys: enterprise-published-
+
+      # The tree the Enterprise generation reads. It is saved below as the published one, once the run succeeded.
+      - name: Record the datical-service vex/ tree
+        id: datical-tree
+        if: steps.datical-checkout.outcome == 'success'
+        run: echo "tree=$(git -C enterprise-dmc rev-parse --verify --quiet HEAD:vex || echo none)" >> "$GITHUB_OUTPUT"
 
       - name: Install vexctl
         run: |
@@ -408,3 +401,21 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           gh pr merge "$PR_NUMBER" --squash --repo "$REPO"
+
+      # Only after a good Enterprise generation, so a failed one is tried again by the next daily run, and only on main:
+      # the scheduled gate reads main's caches.
+      - name: Record the published datical-service tree
+        id: published-tree
+        if: github.ref == 'refs/heads/main' && steps.enterprise.outcome == 'success'
+        env:
+          TREE: ${{ steps.datical-tree.outputs.tree }}
+        run: |
+          mkdir -p .enterprise-published
+          echo "$TREE" > .enterprise-published/datical-service
+
+      - name: Save the published datical-service tree
+        if: steps.published-tree.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .enterprise-published
+          key: enterprise-published-${{ github.run_id }}
