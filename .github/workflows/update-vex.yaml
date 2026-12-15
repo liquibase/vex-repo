@@ -71,7 +71,7 @@ jobs:
           key: enterprise-published-${{ github.run_id }}
           restore-keys: enterprise-published-
 
-      # A source without a token is reported and skipped; the other source still decides.
+      # A source whose tree cannot be read (no token, or an API error) is reported and skipped; the others still decide.
       - name: Compare the source trees with the last publishes
         id: compare
         env:
@@ -79,8 +79,19 @@ jobs:
           TOKEN_UPDATESITEDEPLOYER: ${{ steps.token-updatesitedeployer.outputs.token }}
         run: |
           set -euo pipefail
-          tree_of() { # <repo> <ref>: the tree SHA of its vex/ folder, or none
-            gh api "repos/$1/contents/?ref=$2" --jq '[.[] | select(.name == "vex" and .type == "dir") | .sha][0] // "none"'
+          tree_of() { # <repo> <ref>: the tree SHA of its vex/ folder, or none; retries 429 and 5xx
+            local out try
+            for try in 1 2 3; do
+              if out=$(gh api "repos/$1/contents/?ref=$2" \
+                  --jq '[.[] | select(.name == "vex" and .type == "dir") | .sha][0] // "none"' 2>&1); then
+                echo "$out"
+                return 0
+              fi
+              grep -qE 'HTTP (429|5[0-9][0-9])' <<< "$out" || break
+              sleep $((try * 5))
+            done
+            echo "$out" >&2
+            return 1
           }
           # <Datical source repository> <branch> <token variable>
           sources=()
@@ -91,6 +102,7 @@ jobs:
           UpdateSiteDeployer main TOKEN_UPDATESITEDEPLOYER
           SOURCES
           changed=false
+          readable=0
           unreadable=()
           for line in "${sources[@]}"; do
             read -r source branch token_var <<< "$line"
@@ -100,7 +112,11 @@ jobs:
               unreadable+=("$source")
               continue
             fi
-            current=$(GH_TOKEN="$token" tree_of "Datical/$source" "$branch")
+            if ! current=$(GH_TOKEN="$token" tree_of "Datical/$source" "$branch"); then
+              echo "::warning::could not read the vex/ tree of Datical/$source; leaving it for the next run"
+              continue
+            fi
+            readable=$((readable + 1))
             published=$(cat ".enterprise-published/$source" 2>/dev/null || true)
             echo "Datical/${source}: vex/ tree ${current}, last published ${published:-none recorded}"
             if [[ "$current" != "$published" ]]; then
@@ -111,6 +127,10 @@ jobs:
           echo "unreadable=${unreadable[*]:-}" >> "$GITHUB_OUTPUT"
           if [[ "$changed" != true ]]; then
             echo "No Enterprise change to publish"
+          fi
+          if (( readable == 0 )); then
+            echo "::error::no Enterprise source could be read, so nothing could be compared"
+            exit 1
           fi
 
       # The decision above is already written; failing here makes notify-on-failure.yml report the unreadable source.
