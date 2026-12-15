@@ -82,7 +82,8 @@ jobs:
           key: enterprise-published-${{ github.run_id }}
           restore-keys: enterprise-published-
 
-      # A source whose tree cannot be read (no token, or an API error) is reported and skipped; the others still decide.
+      # A source whose tree cannot be read (no token, or an API error after retries) is skipped, so the others still
+      # decide and publish, and the run fails afterwards so the failure alerts.
       - name: Compare the source trees with the last publishes
         id: compare
         env:
@@ -126,7 +127,8 @@ jobs:
               continue
             fi
             if ! current=$(GH_TOKEN="$token" tree_of "Datical/$source" "$branch"); then
-              echo "::warning::could not read the vex/ tree of Datical/$source; leaving it for the next run"
+              echo "::error::could not read the vex/ tree of Datical/$source; it is checked again on the next run"
+              unreadable+=("$source")
               continue
             fi
             readable=$((readable + 1))
@@ -147,12 +149,12 @@ jobs:
           fi
 
       # The decision above is already written; failing here makes notify-on-failure.yml report the unreadable source.
-      - name: Fail for a source the app cannot read
+      - name: Fail for a source that could not be read
         if: steps.compare.outputs.unreadable != ''
         env:
           UNREADABLE: ${{ steps.compare.outputs.unreadable }}
         run: |
-          echo "::error::the GitHub App cannot read Datical/${UNREADABLE}; add it to the app's Datical installation"
+          echo "::error::could not read Datical/${UNREADABLE}: no app token (add the repository to the app's Datical installation) or an API error (see the compare step)"
           exit 1
 
   # By the time this runs, Secure and the platform images are published, and every Enterprise deliverable whose
