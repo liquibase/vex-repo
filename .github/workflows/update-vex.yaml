@@ -267,6 +267,8 @@ jobs:
       # Scoped to the DMC image in Docker Hub and GHCR, and to the package version each entry names, so a statement
       # never applies to another image or to another version of the package in a later DMC release. Validated on its
       # own here, so a bad Enterprise input falls back below like the insights one instead of blocking the publish.
+      # That validation skips the alias checks, whose 85% floor is sized for Secure's hundreds of ids and would fail a
+      # small DMC file every day; the merged tree below keeps them.
       - name: Generate Enterprise DMC VEX content
         id: enterprise
         continue-on-error: true
@@ -291,7 +293,7 @@ jobs:
             --extra-product "$(dmc ghcr.io%2Fdatical)" \
             --no-subcomponent-docs \
             --keep-subcomponent-versions
-          bash liquibase-pro/vex/validate-vex-repo.sh --allow-versioned-subcomponents "$RUNNER_TEMP/enterprise-dmc-content"
+          bash liquibase-pro/vex/validate-vex-repo.sh --allow-versioned-subcomponents --skip-alias-coverage "$RUNNER_TEMP/enterprise-dmc-content"
           # datical-service's PR checks require a version on every subcomponent; a statement that lost it would clear
           # every version of the package in the DMC image.
           doc="$RUNNER_TEMP/enterprise-dmc-content/pkg/oci/liquibase-enterprise-dmc"
