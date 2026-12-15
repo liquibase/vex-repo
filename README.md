@@ -232,7 +232,7 @@ Liquibase Enterprise gets one document per deliverable, each scoped to that deli
 
 | Deliverable | Document | Product | Source |
 |---|---|---|---|
-| DMC image (Docker Hub `liquibase/liquibase-enterprise-dmc`, `ghcr.io/datical/liquibase-enterprise-dmc`) | `pkg/oci/liquibase-enterprise-dmc/` | the image in both registries, used by `trivy image --vex repo` | `datical-service/vex/assessments.yaml` |
+| DMC image (Docker Hub `liquibase/liquibase-enterprise-dmc`, `ghcr.io/datical/liquibase-enterprise-dmc`) | `pkg/oci/liquibase-enterprise-dmc/` | the image in both registries; download the file and pass it with `--vex` (not `--vex repo`, which also applies Secure's package documents) | `datical-service/vex/assessments.yaml` |
 | DMC installer | `enterprise/dmc-installer/` (download only) | `pkg:generic/liquibase-enterprise/dmc-installer` | the same file |
 | Composite repository zip | `enterprise/composite-repo/` (download only) | `pkg:generic/liquibase-enterprise/composite-repo` | `UpdateSiteDeployer/vex/assessments.yaml` |
 
