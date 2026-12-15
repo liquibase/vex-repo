@@ -86,7 +86,7 @@ jobs:
     steps:
       - name: Fail the run
         run: |
-          echo "::error::Enterprise DMC VEX generation failed; its last published documents were kept. See the update-vex job."
+          echo "::error::Enterprise DMC VEX generation or validation failed; its last published documents were kept. See the update-vex job."
           exit 1
 
   update-vex:
@@ -105,7 +105,7 @@ jobs:
       group: update-vex
       cancel-in-progress: false
     outputs:
-      enterprise: ${{ steps.enterprise.outcome }}
+      enterprise: ${{ (steps.enterprise.outcome == 'failure' || steps.enterprise-final.outcome == 'failure') && 'failure' || steps.enterprise.outcome }}
     steps:
       - name: Checkout vex-repo
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -342,10 +342,29 @@ jobs:
           echo "Merged $(jq '.packages | length' "$ENTERPRISE/index.json") Enterprise DMC index entries; total $(jq '.packages | length' repo-content/index.json)"
 
       # The step above validated liquibase-pro and liquibase-insights content with the strict rules; the Enterprise
-      # statements keep their subcomponent versions on purpose.
+      # statements keep their subcomponent versions on purpose. DMC documents kept from an older run can fail a newer
+      # validator, so a failure here puts the DMC content back as on main instead of stopping the Secure publish.
       - name: Validate VEX repo with the Enterprise DMC content
+        id: enterprise-final
         if: steps.enterprise-merge.outputs.merged == 'true'
+        continue-on-error: true
         run: bash liquibase-pro/vex/validate-vex-repo.sh --allow-versioned-subcomponents ./repo-content
+
+      # main's DMC documents were already published, so the publish PR has no DMC change. The run still fails below.
+      - name: Put back the published Enterprise DMC content
+        if: steps.enterprise-final.outcome == 'failure'
+        run: |
+          echo "::error::the merged tree failed validation with the Enterprise DMC content; publishing without a DMC change"
+          dmc=pkg/oci/liquibase-enterprise-dmc
+          rm -rf "repo-content/$dmc"
+          if [[ -d "$dmc" ]]; then
+            cp -R "$dmc" "repo-content/$dmc"
+          fi
+          jq -s '((.[0].packages | map(select(.id | startswith("pkg:oci/liquibase-enterprise-dmc?") | not)))
+              + (.[1].packages | map(select(.id | startswith("pkg:oci/liquibase-enterprise-dmc?")))))
+              as $packages | .[0] | .packages = $packages' \
+            repo-content/index.json index.json > "$RUNNER_TEMP/restored-index.json"
+          mv "$RUNNER_TEMP/restored-index.json" repo-content/index.json
 
       - name: Copy generated content to repo root
         run: |
@@ -409,7 +428,7 @@ jobs:
       # the scheduled gate reads main's caches.
       - name: Record the published datical-service tree
         id: published-tree
-        if: github.ref == 'refs/heads/main' && steps.enterprise.outcome == 'success'
+        if: github.ref == 'refs/heads/main' && steps.enterprise.outcome == 'success' && steps.enterprise-final.outcome != 'failure'
         env:
           TREE: ${{ steps.datical-tree.outputs.tree }}
         run: |
