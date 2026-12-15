@@ -528,10 +528,20 @@ jobs:
               yq eval-all '. as $doc ireduce ({}; .author = (.author // $doc.author) | .role = (.role // $doc.role)
                            | .assessments = ((.assessments // []) + ($doc.assessments // [])))' "${files[@]}" > "$src/assessments.yaml"
               jq -s 'add' "${caches[@]}" > "$src/alias-cache.json"
-              twice=$(yq -o=json '.assessments' "$src/assessments.yaml" \
-                | jq -r 'group_by(.vulnerability + " " + .subcomponent) | map(select(length > 1) | .[0] | .vulnerability + " on " + .subcomponent) | .[]')
+              # The package URL without its qualifiers and subpath, percent-decoded (ASCII only), so ?type=jar or
+              # %40 for @ cannot hide a repeat.
+              twice=$(for source in "${with_entries[@]}"; do
+                  yq -o=json '.assessments' "enterprise-sources/$source/vex/assessments.yaml" \
+                    | jq -c --arg s "$source" '.[] | {v: .vulnerability, p: (.subcomponent // ""), s: $s}'
+                done | jq -s -r '
+                  def unhex: ascii_downcase | explode | map(if . > 96 then . - 87 else . - 48 end) | .[0] * 16 + .[1];
+                  def norm: sub("#.*$"; "") | sub("[?].*$"; "")
+                    | gsub("%(?<h>[0-9A-Fa-f]{2})"; .h as $h | ($h | unhex) as $n
+                        | if $n < 128 then [$n] | implode else "%" + $h end);
+                  map(.p |= norm) | group_by(.v + " " + .p)
+                  | map(select(length > 1) | "\(.[0].v) on \(.[0].p) (\(map("Datical/" + .s) | unique | join(", ")))") | .[]')
               if [[ -n "$twice" ]]; then
-                echo "::error::$name: assessed in more than one of Datical/${with_entries[*]}: $(paste -sd ';' - <<< "$twice")"
+                echo "::error::$name: assessed more than once: $(paste -sd ';' - <<< "$twice")"
                 exit 1
               fi
             ) < /dev/null
