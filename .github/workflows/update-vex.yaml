@@ -5,7 +5,7 @@ on:
     types: [vex-assessments-updated]
   workflow_dispatch:
   # liquibase-pro and liquibase-platform dispatch here when their assessments change. The Enterprise sources in the
-  # Datical org (datical-service, UpdateSiteDeployer) have no access to the GitHub App that sends the dispatch, so a
+  # Datical org (datical-service, UpdateSiteDeployer, protoclub) have no access to the GitHub App that sends the dispatch, so a
   # daily run picks up their changes instead; the enterprise-changed job stops it when there is nothing new.
   schedule:
     - cron: '17 6 * * *'
@@ -37,7 +37,7 @@ jobs:
           role-arn: ${{ secrets.VAULT_GROUPED_GITHUB_APP_LIQUIBASE_ROLE_ARN }}
 
       # One token per source: a source the app cannot read is reported (the job fails after deciding, so the run
-      # alerts), while the other source's changes still go through.
+      # alerts), while the other sources' changes still go through.
       - name: Get GitHub App token for datical-service
         id: token-datical-service
         continue-on-error: true
@@ -60,6 +60,17 @@ jobs:
           repositories: UpdateSiteDeployer
           permission-contents: read
 
+      - name: Get GitHub App token for protoclub
+        id: token-protoclub
+        continue-on-error: true
+        uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
+        with:
+          app-id: ${{ env.LIQUIBASE_GITHUB_APP_ID }}
+          private-key: ${{ env.LIQUIBASE_GITHUB_APP_PRIVATE_KEY }}
+          owner: Datical
+          repositories: protoclub
+          permission-contents: read
+
       # The tree SHA of a source's vex/ is the same however a change merged (squash, rebase or merge commit) and also
       # changes when the folder or a file in it is deleted; a commit date is the branch commit's for a merge-commit PR.
       # update-vex saves the tree it published for each source in an Actions cache. With no cache yet (the first
@@ -78,6 +89,7 @@ jobs:
         env:
           TOKEN_DATICAL_SERVICE: ${{ steps.token-datical-service.outputs.token }}
           TOKEN_UPDATESITEDEPLOYER: ${{ steps.token-updatesitedeployer.outputs.token }}
+          TOKEN_PROTOCLUB: ${{ steps.token-protoclub.outputs.token }}
         run: |
           set -euo pipefail
           tree_of() { # <repo> <ref>: the tree SHA of its vex/ folder, or none; retries 429 and 5xx
@@ -105,6 +117,7 @@ jobs:
           done <<'SOURCES'
           datical-service main TOKEN_DATICAL_SERVICE
           UpdateSiteDeployer main TOKEN_UPDATESITEDEPLOYER
+          protoclub develop TOKEN_PROTOCLUB
           SOURCES
           changed=false
           readable=0
@@ -274,6 +287,32 @@ jobs:
             vex
           sparse-checkout-cone-mode: true
 
+      - name: Get GitHub App token for protoclub
+        id: token-protoclub-source
+        continue-on-error: true
+        uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
+        with:
+          app-id: ${{ env.LIQUIBASE_GITHUB_APP_ID }}
+          private-key: ${{ env.LIQUIBASE_GITHUB_APP_PRIVATE_KEY }}
+          owner: Datical
+          repositories: protoclub
+          permission-contents: read
+
+      - name: Checkout protoclub (sparse)
+        id: checkout-protoclub
+        if: steps.token-protoclub-source.outcome == 'success'
+        continue-on-error: true
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: Datical/protoclub
+          ref: develop
+          token: ${{ steps.token-protoclub-source.outputs.token }}
+          path: enterprise-sources/protoclub
+          persist-credentials: false
+          sparse-checkout: |
+            vex
+          sparse-checkout-cone-mode: true
+
       # Keeps the stored tree of a source whose generation fails below; saved again after the publish.
       - name: Restore the last published source trees
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -375,6 +414,7 @@ jobs:
           CHECKOUTS: >-
             datical-service=${{ steps.checkout-datical-service.outcome }}
             UpdateSiteDeployer=${{ steps.checkout-updatesitedeployer.outcome }}
+            protoclub=${{ steps.checkout-protoclub.outcome }}
         run: |
           # The runner's shell starts with -e; this step handles each deliverable's failure itself, so it turns -e off.
           set +e -uo pipefail
@@ -414,15 +454,18 @@ jobs:
               add . "$2" "$2"
             fi
           )
-          # <deliverable> <Datical source repository> <product> [<extra product>...]. Read into an array first, so no
-          # command in the loop can read the table from standard input.
+          # <deliverable> <Datical source repositories, comma-separated> <product> [<extra product>...]. A deliverable
+          # built from several repositories (the composite repository is assembled from the client's bundles and the
+          # plugins UpdateSiteDeployer adds) gets one document from all their assessments. Read into an array first,
+          # so no command in the loop can read the table from standard input.
           deliverables=()
           while IFS= read -r line; do
             deliverables+=("$line")
           done <<'DELIVERABLES'
           dmc-image datical-service pkg:oci/liquibase-enterprise-dmc?repository_url=index.docker.io%2Fliquibase%2Fliquibase-enterprise-dmc pkg:oci/liquibase-enterprise-dmc?repository_url=ghcr.io%2Fdatical%2Fliquibase-enterprise-dmc
           dmc-installer datical-service pkg:generic/liquibase-enterprise/dmc-installer
-          composite-repo UpdateSiteDeployer pkg:generic/liquibase-enterprise/composite-repo
+          composite-repo UpdateSiteDeployer,protoclub pkg:generic/liquibase-enterprise/composite-repo
+          client-installer protoclub pkg:generic/liquibase-enterprise/client-installer
           DELIVERABLES
           failed=()
           good=()
@@ -432,28 +475,95 @@ jobs:
           : > "$RUNNER_TEMP/enterprise-ok-sources"
           for line in "${deliverables[@]}"; do
             read -r -a row <<< "$line"
-            name=${row[0]} source=${row[1]} product=${row[2]}
+            name=${row[0]} product=${row[2]}
+            IFS=, read -r -a sources <<< "${row[1]}"
             folder=${product#pkg:}
             folder="pkg/${folder%%[?@]*}"
             published=$folder
             [[ "$product" == pkg:oci/* ]] || published="enterprise/$name"
-            vex="enterprise-sources/$source/vex"
-            if [[ "$(checkout_of "$source")" != success ]]; then
-              echo "::error::could not check out Datical/$source with the GitHub App token, so $name cannot be generated"
+            # A source that cannot be checked out, or whose file cannot be read as YAML, leaves the deliverable
+            # incomplete, so it keeps its published documents. Only a file that reads and lists no entry is empty.
+            unread=()
+            unparsable=()
+            with_entries=()
+            for source in "${sources[@]}"; do
+              file="enterprise-sources/$source/vex/assessments.yaml"
+              if [[ "$(checkout_of "$source")" != success ]]; then
+                unread+=("$source")
+              elif [[ -f "$file" ]]; then
+                count=$(yq '.assessments // [] | length' "$file" 2> /dev/null)
+                status=$?
+                if (( status != 0 )) || [[ ! "$count" =~ ^[0-9]+$ ]]; then
+                  unparsable+=("$source")
+                elif (( count > 0 )); then
+                  with_entries+=("$source")
+                fi
+              fi
+            done
+            if (( ${#unread[@]} > 0 || ${#unparsable[@]} > 0 )); then
+              if (( ${#unread[@]} > 0 )); then
+                echo "::error::could not check out Datical/${unread[*]} with the GitHub App token, so $name cannot be generated"
+              fi
+              if (( ${#unparsable[@]} > 0 )); then
+                echo "::error::vex/assessments.yaml of Datical/${unparsable[*]} cannot be read as YAML, so $name cannot be generated"
+              fi
               keep "$name" "$published"
               status=$?
               (( status == 0 )) || broken=true
               failed+=("$name")
-              bad+=("$source")
+              bad+=("${sources[@]}")
               continue
             fi
-            if [[ ! -f "$vex/assessments.yaml" ]]; then
-              echo "::notice::Datical/$source has no vex/assessments.yaml; no $name documents to publish"
-              good+=("$source")
+            if (( ${#with_entries[@]} == 0 )); then
+              echo "::notice::no assessment for $name in Datical/${row[1]//,/, Datical/}; no $name documents to publish"
+              good+=("${sources[@]}")
               continue
             fi
-            args=(--output-dir "$RUNNER_TEMP/enterprise-$name" --assessments "$vex/assessments.yaml"
-                  --alias-cache "$vex/alias-cache.json" --product "$product"
+            # One assessments file and one alias cache from every source that has entries, in the table's order.
+            # The same CVE and package version assessed in two sources would give two statements that may disagree.
+            src="$RUNNER_TEMP/enterprise-src-$name"
+            (
+              set -euo pipefail
+              rm -rf "$src"
+              mkdir -p "$src"
+              files=() caches=()
+              for source in "${with_entries[@]}"; do
+                files+=("enterprise-sources/$source/vex/assessments.yaml")
+                caches+=("enterprise-sources/$source/vex/alias-cache.json")
+              done
+              # shellcheck disable=SC2016 # $doc is yq's variable, not the shell's
+              yq eval-all '. as $doc ireduce ({}; .author = (.author // $doc.author) | .role = (.role // $doc.role)
+                           | .assessments = ((.assessments // []) + ($doc.assessments // [])))' "${files[@]}" > "$src/assessments.yaml"
+              jq -s 'add' "${caches[@]}" > "$src/alias-cache.json"
+              # The package URL without its qualifiers and subpath, percent-decoded (ASCII only), so ?type=jar or
+              # %40 for @ cannot hide a repeat.
+              twice=$(for source in "${with_entries[@]}"; do
+                  yq -o=json '.assessments' "enterprise-sources/$source/vex/assessments.yaml" \
+                    | jq -c --arg s "$source" '.[] | {v: .vulnerability, p: (.subcomponent // ""), s: $s}'
+                done | jq -s -r '
+                  def unhex: ascii_downcase | explode | map(if . > 96 then . - 87 else . - 48 end) | .[0] * 16 + .[1];
+                  def norm: sub("#.*$"; "") | sub("[?].*$"; "")
+                    | gsub("%(?<h>[0-9A-Fa-f]{2})"; .h as $h | ($h | unhex) as $n
+                        | if $n < 128 then [$n] | implode else "%" + $h end);
+                  map(.p |= norm) | group_by(.v + " " + .p)
+                  | map(select(length > 1) | "\(.[0].v) on \(.[0].p) (\(map("Datical/" + .s) | unique | join(", ")))") | .[]')
+              if [[ -n "$twice" ]]; then
+                echo "::error::$name: assessed more than once: $(paste -sd ';' - <<< "$twice")"
+                exit 1
+              fi
+            ) < /dev/null
+            status=$?
+            if (( status != 0 )); then
+              echo "::error::could not put the $name assessments together"
+              keep "$name" "$published"
+              status=$?
+              (( status == 0 )) || broken=true
+              failed+=("$name")
+              bad+=("${sources[@]}")
+              continue
+            fi
+            args=(--output-dir "$RUNNER_TEMP/enterprise-$name" --assessments "$src/assessments.yaml"
+                  --alias-cache "$src/alias-cache.json" --product "$product"
                   --no-subcomponent-docs --keep-subcomponent-versions)
             for extra in "${row[@]:3}"; do
               args+=(--extra-product "$extra")
@@ -485,14 +595,14 @@ jobs:
               status=$?
               (( status == 0 )) || broken=true
               echo "Generated the $name documents"
-              good+=("$source")
+              good+=("${sources[@]}")
             else
               echo "::error::$name VEX generation failed"
               keep "$name" "$published"
               status=$?
               (( status == 0 )) || broken=true
               failed+=("$name")
-              bad+=("$source")
+              bad+=("${sources[@]}")
             fi
           done
           if [[ "$broken" == true ]]; then
@@ -618,7 +728,8 @@ jobs:
           body: |
             Automated update from `liquibase-pro/vex/assessments.yaml`,
             `liquibase-insights/vex/assessments.yaml`, and the Liquibase Enterprise
-            `datical-service/vex/assessments.yaml` and `UpdateSiteDeployer/vex/assessments.yaml`.
+            `datical-service/vex/assessments.yaml`, `UpdateSiteDeployer/vex/assessments.yaml`
+            and `protoclub/vex/assessments.yaml`.
 
             This PR was generated by the `update-vex` workflow. The content is
             already validated by `validate-vex-repo.sh` before this PR is
