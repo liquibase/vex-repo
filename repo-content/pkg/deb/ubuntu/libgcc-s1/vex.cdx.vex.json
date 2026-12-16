@@ -1,0 +1,72 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "vulnerabilities": [
+    {
+      "id": "CVE-2026-102010",
+      "description": "A flaw was found in GCC. When an application calls the erase_if function on a binary heap priority queue in libstdc++, the library reallocates storage but fails to update its internal entry pointer. An attacker capable of triggering this operation can exploit this use-after-free condition, leading to a Denial of Service (DoS) via an application crash or potential memory corruption.",
+      "recommendation": "No action required. Only apt and, in 5.0.3 through 6.0.1, the bundled Conscrypt TLS library load libstdc++; the container runtime path never runs apt, and Conscrypt calls no libstdc++ heap or priority queue function. Images built after Ubuntu's fix (gcc-14 14.2.0-4ubuntu2~24.04.2) get it through apt-get upgrade.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation needs a running program that uses a libstdc++ binary heap priority queue's erase_if on attacker-influenced data. In the Liquibase Secure image libstdc++ is loaded by the apt tools, which the container runtime path (bash entrypoint, lpm, the Java-based Liquibase CLI) never runs, and in 5.0.3 through 6.0.1 by the bundled Conscrypt TLS library, which calls no libstdc++ heap or priority queue function.\n"
+        }
+      ],
+      "cwes": [
+        825
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-q3jj-75h6-5xmp",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-102010",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9787-1",
+          "title": "Ubuntu Security Notice USN-9787-1"
+        },
+        {
+          "url": "https://access.redhat.com/security/cve/CVE-2026-102010",
+          "title": "Red Hat CVE Page"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships the gcc-14 runtime packages below Ubuntu's fixed version 14.2.0-4ubuntu2~24.04.2 (14.2.0-4ubuntu2~24.04 in 5.0.3 and 5.1.0, 14.2.0-4ubuntu2~24.04.1 in 5.1.1 and later). The flaw is a use-after-free that occurs only when a program calls erase_if on a libstdc++ binary heap priority queue. The libgcc-s1 package carries only the GCC low-level runtime library (libgcc_s), which does not contain the libstdc++ priority queue code; the flaw lives in libstdc++. On disk, the only executables that load libstdc++ are the apt package manager tools and the libapt-pkg library; no binary of the Java runtime loads it. In 5.0.3 through 6.0.1, Liquibase also bundles a native library that the JVM can load and that loads libstdc++: the Conscrypt TLS library inside the BigQuery extension (5.0.3 through 5.2.2) and inside the Snowflake JDBC driver (5.0.3 through 6.0.1). It imports from libstdc++ only memory allocation, std::call_once, exception helpers and std::terminate, and it neither defines nor imports any heap or priority queue function. 6.0.2 and 6.0.3 bundle no native library that loads libstdc++. The container entrypoint, a bash script, starts only the lpm helper (a statically linked Go binary with no shared library dependencies) and the Liquibase CLI, which runs on the Java runtime, and never runs apt. apt is used only while the image is built.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-14T00:00:00Z",
+        "lastUpdated": "2026-12-16T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libgcc-s1",
+          "versions": [
+            {
+              "range": "vers:deb/<14.2.0-4ubuntu2~24.04.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
