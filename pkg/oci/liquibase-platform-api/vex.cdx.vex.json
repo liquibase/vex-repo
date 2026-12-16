@@ -178,6 +178,70 @@
       ]
     },
     {
+      "id": "CVE-2026-84785",
+      "description": "A QUIC peer that sends many small out-of-order STREAM fragments while withholding the first byte of the stream may cause OpenSSL to buffer a large number of reassembly nodes occupying much more memory than the data sent. A remote peer can pin large amounts of memory on a server that accepts incoming QUIC streams, potentially exhausting memory and causing denial of service. The default policy, which rejects peer-initiated streams, is not affected.",
+      "recommendation": "No action required. Neither image loads the system OpenSSL library or uses OpenSSL QUIC.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 6.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "No process in either image loads the system OpenSSL library or accepts QUIC streams, so the affected code never runs.\n"
+        }
+      ],
+      "cwes": [
+        770
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84785",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://secdb.alpinelinux.org/v3.24/main.json",
+          "title": "Alpine Security Database"
+        },
+        {
+          "url": "https://openssl-library.org/news/secadv/20261124.txt",
+          "title": "OpenSSL Security Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in OpenSSL's QUIC stream reassembly and only affects applications that accept incoming QUIC streams. The Alpine libcrypto3 package sits in the web and migrate images but no running process loads it. The web image runs Node.js, which bundles its own OpenSSL, links no system TLS library and does not use OpenSSL's QUIC stack. The migrate image runs the Liquibase Java CLI, which uses the JDK's own TLS implementation. The only binaries that link the system library are the BusyBox TLS helper, the package manager and OpenSSL's c_rehash tool. None of them runs in the deployed workload, and none speaks QUIC. The reassembly code is never executed.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-14T00:00:00Z",
+        "lastUpdated": "2026-12-14T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:apk/alpine/libcrypto3",
+          "versions": [
+            {
+              "range": "vers:apk/<3.5.10-r0",
+              "status": "affected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-140230",
       "description": "node-tar before 8.0.0, when extracting a crafted archive with a shallow entry path and a deeply nested symlink link path, bypasses the maxDepth guard and drives quadratic memory allocation in PathReservations.getDirs(). A small crafted archive can exhaust the Node.js heap and terminate the process.",
       "recommendation": "No action required. The platform does not extract tar archives to the filesystem.",
@@ -715,64 +779,6 @@
       ]
     },
     {
-      "id": "CVE-2026-146838",
-      "description": "MB_CUR_MAX is incorrectly set to 1 for the CP1255 character set in the GNU C Library versions 2.0 to 2.44, so calling wcrtomb or wcsrtombs with input in this character set may overflow a buffer sized using MB_CUR_MAX. The character set is only used by the yi_US locale.",
-      "recommendation": "No action required. Platform users cannot select the locale of the platform containers.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 7.4,
-          "severity": "high",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "The vulnerable conversion needs a yi_US (CP1255) process locale, which platform users cannot select.\n"
-        }
-      ],
-      "cwes": [
-        122
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-146838",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://security-tracker.debian.org/tracker/CVE-2026-146838",
-          "title": "Debian Security Tracker"
-        },
-        {
-          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0036",
-          "title": "glibc Security Advisory GLIBC-SA-2026-0036"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The wrong MB_CUR_MAX value only applies when the process locale uses the CP1255 character set, which only the yi_US locale does (CP1258 is not used by any locale). The api and llt images run a single Node.js process whose locale comes only from the environment set by the operator who deploys the container; Node.js handles text with its bundled ICU, and nothing in the platform switches the locale based on request data. A remote or authenticated platform user therefore cannot make the process run under a CP1255 locale, which the vulnerable wcrtomb and wcsrtombs conversions would need.",
-        "justification": "requires_environment",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-12-14T00:00:00Z",
-        "lastUpdated": "2026-12-14T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc6"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-86805",
       "description": "A time-of-check to time-of-use race condition in the dynamic loader (ld.so) of the GNU C Library versions 2.14 through 2.44 allows a local attacker to escalate privileges when $ORIGIN is expanded in DT_RPATH for setuid/setgid (AT_SECURE) programs.",
       "recommendation": "No action required. The platform images ship no setuid or setgid programs.",
@@ -823,6 +829,64 @@
         ],
         "firstIssued": "2026-09-24T00:00:00Z",
         "lastUpdated": "2026-09-25T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146838",
+      "description": "MB_CUR_MAX is incorrectly set to 1 for the CP1255 character set in the GNU C Library versions 2.0 to 2.44, so calling wcrtomb or wcsrtombs with input in this character set may overflow a buffer sized using MB_CUR_MAX. The character set is only used by the yi_US locale.",
+      "recommendation": "No action required. Platform users cannot select the locale of the platform containers.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.4,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The vulnerable conversion needs a yi_US (CP1255) process locale, which platform users cannot select.\n"
+        }
+      ],
+      "cwes": [
+        122
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-146838",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-146838",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0036",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0036"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The wrong MB_CUR_MAX value only applies when the process locale uses the CP1255 character set, which only the yi_US locale does (CP1258 is not used by any locale). The api and llt images run a single Node.js process whose locale comes only from the environment set by the operator who deploys the container; Node.js handles text with its bundled ICU, and nothing in the platform switches the locale based on request data. A remote or authenticated platform user therefore cannot make the process run under a CP1255 locale, which the vulnerable wcrtomb and wcsrtombs conversions would need.",
+        "justification": "requires_environment",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-14T00:00:00Z",
+        "lastUpdated": "2026-12-14T00:00:00Z"
       },
       "affects": [
         {
@@ -1398,69 +1462,6 @@
       ]
     },
     {
-      "id": "CVE-2026-114940",
-      "description": "Vulnerability in Oracle Java SE (component: JSSE), fixed in Alpine's openjdk21 package 21.0.13.1_p2-r0. A difficult to exploit vulnerability allows an unauthenticated attacker with network access to cause unauthorized creation, deletion or modification of critical data and unauthorized access to critical data. The vendor states that it can be exploited by supplying data to APIs in the JSSE component, for example through a web service.",
-      "recommendation": "Upgrade the platform to release 6.0.3 or later.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 7.4,
-          "severity": "high",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 6.8,
-          "severity": "medium",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
-          "justification": "An attacker must run the platform database or sit on the network path between the migrate job and the database, which needs a position next to the deployment.\n"
-        }
-      ],
-      "cwes": [
-        284
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-114940",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://www.oracle.com/security-alerts/cspunov2026.html",
-          "title": "Oracle Critical Patch Update Advisory - November 2026"
-        },
-        {
-          "url": "https://secdb.alpinelinux.org/v3.24/community.json",
-          "title": "Alpine Security Database (community)"
-        }
-      ],
-      "analysis": {
-        "state": "exploitable",
-        "detail": "Upgrade the platform to release 6.0.3 or later. Its migrate image ships openjdk21 21.0.13.1_p2-r0 or later, which fixes the flaw. On earlier releases the flaw can be reached through the TLS connection the job opens to the platform database. The migrate container opens no listening port and runs once, so an attacker would have to run that database or sit on the network path between the job and the database while the job runs. Until you upgrade, keep the migrate job and the platform database on a network that only the platform uses.",
-        "response": [
-          "update"
-        ],
-        "firstIssued": "2026-12-14T00:00:00Z",
-        "lastUpdated": "2026-12-14T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:apk/alpine/openjdk21-jre-headless",
-          "versions": [
-            {
-              "range": "vers:apk/<21.0.13.1_p2-r0",
-              "status": "affected"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-8674",
       "description": "Initializing the DNS stub resolver from an /etc/resolv.conf file, or a LOCALDOMAIN environment variable, whose search list contains a domain of roughly 200 characters or more in the GNU C Library version 2.26 to 2.44 results in an assertion failure which aborts the process.",
       "recommendation": "Releases from 6.0.3 ship the fixed glibc. On 6.0.0 to 6.0.2, keep the container DNS search list within normal length. It is set by the host or orchestrator DNS configuration.",
@@ -1518,6 +1519,69 @@
           "versions": [
             {
               "range": "vers:deb/<2.41-12+deb13u5",
+              "status": "affected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-114940",
+      "description": "Vulnerability in Oracle Java SE (component: JSSE), fixed in Alpine's openjdk21 package 21.0.13.1_p2-r0. A difficult to exploit vulnerability allows an unauthenticated attacker with network access to cause unauthorized creation, deletion or modification of critical data and unauthorized access to critical data. The vendor states that it can be exploited by supplying data to APIs in the JSSE component, for example through a web service.",
+      "recommendation": "Upgrade the platform to release 6.0.3 or later.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.4,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 6.8,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "justification": "An attacker must run the platform database or sit on the network path between the migrate job and the database, which needs a position next to the deployment.\n"
+        }
+      ],
+      "cwes": [
+        284
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-114940",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://www.oracle.com/security-alerts/cspunov2026.html",
+          "title": "Oracle Critical Patch Update Advisory - November 2026"
+        },
+        {
+          "url": "https://secdb.alpinelinux.org/v3.24/community.json",
+          "title": "Alpine Security Database (community)"
+        }
+      ],
+      "analysis": {
+        "state": "exploitable",
+        "detail": "Upgrade the platform to release 6.0.3 or later. Its migrate image ships openjdk21 21.0.13.1_p2-r0 or later, which fixes the flaw. On earlier releases the flaw can be reached through the TLS connection the job opens to the platform database. The migrate container opens no listening port and runs once, so an attacker would have to run that database or sit on the network path between the job and the database while the job runs. Until you upgrade, keep the migrate job and the platform database on a network that only the platform uses.",
+        "response": [
+          "update"
+        ],
+        "firstIssued": "2026-12-14T00:00:00Z",
+        "lastUpdated": "2026-12-14T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:apk/alpine/openjdk21-jre-headless",
+          "versions": [
+            {
+              "range": "vers:apk/<21.0.13.1_p2-r0",
               "status": "affected"
             }
           ]
@@ -2088,6 +2152,64 @@
       ]
     },
     {
+      "id": "CVE-2026-6368",
+      "description": "Calling wordexp with WRDE_APPEND in the GNU C Library version 2.0 to 2.43 can cause the interface to return invalid memory in the we_wordv member, which on subsequent calls to wordfree may abort the process.",
+      "recommendation": "No action required. No platform component calls glibc wordexp.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 2.1,
+          "severity": "low",
+          "method": "CVSSv4",
+          "vector": "CVSS:4.0/AV:L/AC:H/AT:P/PR:N/UI:N/VC:L/VI:L/VA:L/SC:L/SI:L/SA:L"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "wordexp is not called by the Node.js runtime or by any native module in the platform images, so the vulnerable code path is not reachable.\n"
+        }
+      ],
+      "cwes": [
+        908
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-6368",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-6368",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0014",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0014"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in glibc wordexp when it is called with WRDE_APPEND. A review of the dynamic symbols of every glibc-linked binary in the api and llt images (the Node.js runtime and all native modules) found no import of wordexp or wordfree, so the vulnerable code is never executed.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-09-25T00:00:00Z",
+        "lastUpdated": "2026-09-25T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-107891",
       "description": "musl libc before 1.2.7, when an untrusted regular expression is used with regcomp, has multiple integer overflows, possibly leading to incorrect allocation sizes and out-of-bounds heap writes.",
       "recommendation": "No action required. The platform never passes an untrusted regular expression to the C library's regcomp.",
@@ -2144,64 +2266,6 @@
               "status": "affected"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-6368",
-      "description": "Calling wordexp with WRDE_APPEND in the GNU C Library version 2.0 to 2.43 can cause the interface to return invalid memory in the we_wordv member, which on subsequent calls to wordfree may abort the process.",
-      "recommendation": "No action required. No platform component calls glibc wordexp.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 2.1,
-          "severity": "low",
-          "method": "CVSSv4",
-          "vector": "CVSS:4.0/AV:L/AC:H/AT:P/PR:N/UI:N/VC:L/VI:L/VA:L/SC:L/SI:L/SA:L"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "wordexp is not called by the Node.js runtime or by any native module in the platform images, so the vulnerable code path is not reachable.\n"
-        }
-      ],
-      "cwes": [
-        908
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-6368",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://security-tracker.debian.org/tracker/CVE-2026-6368",
-          "title": "Debian Security Tracker"
-        },
-        {
-          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0014",
-          "title": "glibc Security Advisory GLIBC-SA-2026-0014"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The flaw is in glibc wordexp when it is called with WRDE_APPEND. A review of the dynamic symbols of every glibc-linked binary in the api and llt images (the Node.js runtime and all native modules) found no import of wordexp or wordfree, so the vulnerable code is never executed.",
-        "justification": "code_not_reachable",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-09-25T00:00:00Z",
-        "lastUpdated": "2026-09-25T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc6"
         }
       ]
     },
@@ -2713,60 +2777,6 @@
       ]
     },
     {
-      "id": "CVE-2026-125709",
-      "description": "A flaw was found in libstdc++. When a byte-by-byte write operation fails during file stream processing, the library may still append data into the internal memory buffer. An attacker capable of inducing repeated write failures in an affected service can trigger a buffer overflow, potentially resulting in a Denial of Service (DoS) or memory corruption.",
-      "recommendation": "No action required for this package. It contains no executable code.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 4.2,
-          "severity": "medium",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:L/A:L"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:N/A:N",
-          "justification": "gcc-14-base ships no compiled code, so nothing in it can run.\n"
-        }
-      ],
-      "cwes": [
-        787
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-125709",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://security-tracker.debian.org/tracker/CVE-2026-125709",
-          "title": "Debian Security Tracker"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The api and llt images carry gcc-14-base only because the Debian base image installs it as a dependency of the GCC runtime libraries. The package holds documentation and licence files only, with no compiled code, so the vulnerable libstdc++ code is not present in this package. Scanners attribute the issue to every binary package built from the gcc-14 source, which is why gcc-14-base is flagged. Debian marks it a minor issue for trixie with no fixed package.",
-        "justification": "code_not_present",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-12-14T00:00:00Z",
-        "lastUpdated": "2026-12-14T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/gcc-14-base"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-95818",
       "description": "A stack-based buffer overflow in the dynamic loader (ld.so) of the GNU C Library versions 2.14 through 2.44 allows a local attacker to crash or corrupt the memory of setuid/setgid (AT_SECURE) programs whose DT_RPATH or DT_RUNPATH begins with $ORIGIN.",
       "recommendation": "No action required. The platform images ship no setuid or setgid programs.",
@@ -2821,6 +2831,60 @@
       "affects": [
         {
           "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-125709",
+      "description": "A flaw was found in libstdc++. When a byte-by-byte write operation fails during file stream processing, the library may still append data into the internal memory buffer. An attacker capable of inducing repeated write failures in an affected service can trigger a buffer overflow, potentially resulting in a Denial of Service (DoS) or memory corruption.",
+      "recommendation": "No action required for this package. It contains no executable code.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 4.2,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:L/A:L"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "gcc-14-base ships no compiled code, so nothing in it can run.\n"
+        }
+      ],
+      "cwes": [
+        787
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-125709",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-125709",
+          "title": "Debian Security Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The api and llt images carry gcc-14-base only because the Debian base image installs it as a dependency of the GCC runtime libraries. The package holds documentation and licence files only, with no compiled code, so the vulnerable libstdc++ code is not present in this package. Scanners attribute the issue to every binary package built from the gcc-14 source, which is why gcc-14-base is flagged. Debian marks it a minor issue for trixie with no fixed package.",
+        "justification": "code_not_present",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-14T00:00:00Z",
+        "lastUpdated": "2026-12-14T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/gcc-14-base"
         }
       ]
     },
@@ -3311,60 +3375,6 @@
       ]
     },
     {
-      "id": "CVE-2026-115456",
-      "description": "A flaw was found in gcc. An attacker could cause a Denial of Service (DoS) by passing a string that is not null-terminated to the std::from_chars() function in the libstdc++ library. This issue triggers an out-of-bounds read beyond the allocated buffer, potentially leading to invalid data parsing or an application crash.",
-      "recommendation": "No action required for this package. The affected code is in libstdc++, and nothing loads this library.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 3.7,
-          "severity": "low",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "The library holds no C++ standard library code and no binary loads it.\n"
-        }
-      ],
-      "cwes": [
-        125
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-115456",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://security-tracker.debian.org/tracker/CVE-2026-115456",
-          "title": "Debian Security Tracker"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The api and llt images carry libgomp1, the GCC OpenMP runtime, as a dependency of the GCC runtime libraries. It exports no C++ standard library code, so the flawed libstdc++ code is not present in this package, and no binary in the images links libgomp. Scanners attribute the issue to every binary package built from the gcc-14 source, which is why libgomp1 is flagged. Debian marks it a minor issue for trixie with no fixed package.",
-        "justification": "code_not_present",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-12-14T00:00:00Z",
-        "lastUpdated": "2026-12-14T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libgomp1"
-        }
-      ]
-    },
-    {
       "id": "CVE-2025-60876",
       "description": "BusyBox wget through 1.37 accepted raw CR, LF and other C0 control bytes in the HTTP request-target, allowing the request line to be split and attacker-controlled headers to be injected.",
       "recommendation": "No action required. busybox wget is not invoked by the platform runtime.",
@@ -3415,6 +3425,60 @@
       "affects": [
         {
           "ref": "pkg:apk/alpine/busybox"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-115456",
+      "description": "A flaw was found in gcc. An attacker could cause a Denial of Service (DoS) by passing a string that is not null-terminated to the std::from_chars() function in the libstdc++ library. This issue triggers an out-of-bounds read beyond the allocated buffer, potentially leading to invalid data parsing or an application crash.",
+      "recommendation": "No action required for this package. The affected code is in libstdc++, and nothing loads this library.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 3.7,
+          "severity": "low",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The library holds no C++ standard library code and no binary loads it.\n"
+        }
+      ],
+      "cwes": [
+        125
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-115456",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-115456",
+          "title": "Debian Security Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The api and llt images carry libgomp1, the GCC OpenMP runtime, as a dependency of the GCC runtime libraries. It exports no C++ standard library code, so the flawed libstdc++ code is not present in this package, and no binary in the images links libgomp. Scanners attribute the issue to every binary package built from the gcc-14 source, which is why libgomp1 is flagged. Debian marks it a minor issue for trixie with no fixed package.",
+        "justification": "code_not_present",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-14T00:00:00Z",
+        "lastUpdated": "2026-12-14T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libgomp1"
         }
       ]
     },
@@ -3918,65 +3982,6 @@
       ]
     },
     {
-      "id": "CVE-2026-38754",
-      "description": "A heap overflow in the ifsbreakup() function of the BusyBox 1.38.0 ash shell allows attackers to cause a denial of service by supplying crafted input.",
-      "recommendation": "No action required for this package. It does not contain the affected code.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 7.5,
-          "severity": "high",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "The helper binary contains none of the affected code.\n"
-        }
-      ],
-      "cwes": [
-        125,
-        122
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-38754",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://lists.busybox.net/pipermail/busybox/2026-June/092353.html",
-          "title": "BusyBox mailing list report"
-        },
-        {
-          "url": "https://secdb.alpinelinux.org/v3.25/main.json",
-          "title": "Alpine Security Database"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The flaw is in the BusyBox ash shell, which is code inside the busybox binary. The ssl_client package is a separate helper binary that only performs the TLS handshake on behalf of busybox wget, and it contains none of the affected code. Scanners attribute the issue to every binary package built from the busybox source, which is why ssl_client is flagged. Alpine has no fixed package yet.",
-        "justification": "code_not_present",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-12-14T00:00:00Z",
-        "lastUpdated": "2026-12-14T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:apk/alpine/ssl_client"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-114607",
       "description": "Better Auth is an authentication and authorization library for TypeScript. From 1.4.0-beta.18 until 1.7.7, deployments that enable Magic Link with storeToken set to plain, or with storeToken set to hashed and the global verification.storeIdentifier setting also set to hashed, enable a built-in social or Generic OAuth provider, and use account.storeStateStrategy set to database can accept an OAuth sign-in state value as a Magic Link token, allowing an unauthenticated attacker to obtain a session for an existing user or create an account incorrectly marked as email verified.",
       "recommendation": "No action required. The platform does not enable the better-auth Magic Link plugin.",
@@ -4033,6 +4038,65 @@
               "status": "affected"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-38754",
+      "description": "A heap overflow in the ifsbreakup() function of the BusyBox 1.38.0 ash shell allows attackers to cause a denial of service by supplying crafted input.",
+      "recommendation": "No action required for this package. It does not contain the affected code.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The helper binary contains none of the affected code.\n"
+        }
+      ],
+      "cwes": [
+        125,
+        122
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-38754",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://lists.busybox.net/pipermail/busybox/2026-June/092353.html",
+          "title": "BusyBox mailing list report"
+        },
+        {
+          "url": "https://secdb.alpinelinux.org/v3.25/main.json",
+          "title": "Alpine Security Database"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in the BusyBox ash shell, which is code inside the busybox binary. The ssl_client package is a separate helper binary that only performs the TLS handshake on behalf of busybox wget, and it contains none of the affected code. Scanners attribute the issue to every binary package built from the busybox source, which is why ssl_client is flagged. Alpine has no fixed package yet.",
+        "justification": "code_not_present",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-14T00:00:00Z",
+        "lastUpdated": "2026-12-14T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:apk/alpine/ssl_client"
         }
       ]
     },
@@ -4345,6 +4409,71 @@
       "affects": [
         {
           "ref": "pkg:deb/debian/libstdc%2B%2B6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-136270",
+      "description": "The OUTPUT_CHARSET environment variable is not sanitized and is passed to AT_SECURE programs in the GNU C Library versions from 2.2 to 2.44, which may allow an attacker who can influence the environment and run standard setuid programs to escalate privileges.",
+      "recommendation": "No action required. The platform images ship no setuid or setgid programs.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.8,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation needs a setuid or setgid program, and the platform images contain none.\n"
+        }
+      ],
+      "cwes": [
+        184,
+        270
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-136270",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-136270",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0033",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0033"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw lets a crafted OUTPUT_CHARSET environment variable pass through to a setuid or setgid (AT_SECURE) program, so exploitation needs both local control of a process environment and a setuid or setgid program to start. The api and llt images are distroless: they contain no shell and no setuid or setgid binaries, and run a single Node.js process. With no AT_SECURE program to start, the unsanitized variable never crosses a privilege boundary.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-14T00:00:00Z",
+        "lastUpdated": "2026-12-14T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6",
+          "versions": [
+            {
+              "range": "vers:deb/<2.41-12+deb13u6",
+              "status": "affected"
+            }
+          ]
         }
       ]
     },
@@ -5273,6 +5402,70 @@
       ]
     },
     {
+      "id": "CVE-2026-100290",
+      "description": "The regcomp and regexec functions in the GNU C Library version 2.3 to version 2.44 may read freed memory and free the same heap block twice when a memory allocation fails while a regular expression is compiled or matched. The issue can only be reached when the system is already under memory pressure, and the expected impact is a crash of the process.",
+      "recommendation": "No action required. No platform component uses the glibc regular expression functions.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 3.7,
+          "severity": "low",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The glibc regular expression functions are not called by the Node.js runtime or by any native module in the platform images.\n"
+        }
+      ],
+      "cwes": [
+        415
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100290",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-100290",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0028",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0028"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The double free occurs inside the glibc regcomp and regexec functions when a memory allocation fails while a regular expression is compiled or matched. A review of the dynamic symbols of every ELF file in the api and llt images (the Node.js runtime, all native modules and all shared libraries) found no import of regcomp, regexec or the other glibc regex entry points, and no runtime lookup of them. JavaScript regular expressions run on the V8 engine, which has its own implementation, so no platform component compiles or matches a pattern with the glibc regex functions.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-14T00:00:00Z",
+        "lastUpdated": "2026-12-14T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6",
+          "versions": [
+            {
+              "range": "vers:deb/<2.41-12+deb13u6",
+              "status": "affected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-4738",
       "description": "Improper restriction of operations within the bounds of a memory buffer in OSGeo GDAL's bundled zlib contrib infback9 module (inftree9.c). This issue affects GDAL before 3.11.0.",
       "recommendation": "No action required. The vulnerable infback9 code is not part of the zlib library shipped in the platform images.",
@@ -5721,64 +5914,6 @@
       ]
     },
     {
-      "id": "CVE-2026-107494",
-      "description": "The OpenSSL QUIC stack queues a RETIRE_CONNECTION_ID frame for every retransmitted NEW_CONNECTION_ID frame it receives, with no limit on the queue. A malicious remote QUIC peer can grow it until the process runs out of memory. The earlier fix for CVE-2026-84784 was incomplete.",
-      "recommendation": "No action required. The system OpenSSL library is not loaded by the platform runtime, and the platform uses no QUIC.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 7.5,
-          "severity": "high",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "No process in the api or llt image loads the system OpenSSL library, and the platform opens no QUIC connection.\n"
-        }
-      ],
-      "cwes": [
-        770
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107494",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://security-tracker.debian.org/tracker/CVE-2026-107494",
-          "title": "Debian Security Tracker"
-        },
-        {
-          "url": "https://openssl-library.org/news/secadv/20261124.txt",
-          "title": "OpenSSL Security Advisory 2026-11-24"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The flaw is in OpenSSL's QUIC stack. The libssl3t64 package sits in the Debian base for the api and llt images and nothing loads it. In the 6.0.3 api image the node binary bundles its own OpenSSL and its dynamic dependencies are only libc, libm, libdl, libpthread, libstdc++ and libgcc_s. None of the native add-ons in node_modules (better-sqlite3, sqlite3, @parcel/watcher, @next/swc) links libssl or libcrypto either. The platform also opens no QUIC connection, as a client or as a server, so the RETIRE_CONNECTION_ID queueing path cannot be entered.",
-        "justification": "code_not_reachable",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-11-24T00:00:00Z",
-        "lastUpdated": "2026-11-24T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libssl3t64"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-6238",
       "description": "The deprecated functions ns_printrrf, ns_printrr and fp_nquery in the GNU C Library version 2.0.1 to version 2.43 fail to validate the RDATA content against the RDATA length in a DNS response when processing A6, CERT, LOC, TKEY or TSIG records.",
       "recommendation": "No action required. No platform component calls the glibc resolver print functions.",
@@ -5833,6 +5968,64 @@
       "affects": [
         {
           "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107494",
+      "description": "The OpenSSL QUIC stack queues a RETIRE_CONNECTION_ID frame for every retransmitted NEW_CONNECTION_ID frame it receives, with no limit on the queue. A malicious remote QUIC peer can grow it until the process runs out of memory. The earlier fix for CVE-2026-84784 was incomplete.",
+      "recommendation": "No action required. The system OpenSSL library is not loaded by the platform runtime, and the platform uses no QUIC.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "No process in the api or llt image loads the system OpenSSL library, and the platform opens no QUIC connection.\n"
+        }
+      ],
+      "cwes": [
+        770
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107494",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-107494",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://openssl-library.org/news/secadv/20261124.txt",
+          "title": "OpenSSL Security Advisory 2026-11-24"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in OpenSSL's QUIC stack. The libssl3t64 package sits in the Debian base for the api and llt images and nothing loads it. In the 6.0.3 api image the node binary bundles its own OpenSSL and its dynamic dependencies are only libc, libm, libdl, libpthread, libstdc++ and libgcc_s. None of the native add-ons in node_modules (better-sqlite3, sqlite3, @parcel/watcher, @next/swc) links libssl or libcrypto either. The platform also opens no QUIC connection, as a client or as a server, so the RETIRE_CONNECTION_ID queueing path cannot be entered.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-11-24T00:00:00Z",
+        "lastUpdated": "2026-11-24T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libssl3t64"
         }
       ]
     },
@@ -6349,6 +6542,64 @@
       ]
     },
     {
+      "id": "CVE-2026-77117",
+      "description": "Converting crafted SHIFT_JISX0213 input to UCS-4 or the internal wide character encoding, for example with iconv, in the GNU C Library version 2.3 to 2.44 may result in the converter making no progress, causing the calling application to hang.",
+      "recommendation": "No action required. The platform never runs glibc iconv conversions.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The only glibc iconv caller in the images is a library the platform never loads, and no SHIFT_JISX0213 conversion is ever requested.\n"
+        }
+      ],
+      "cwes": [
+        835
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-77117",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-77117",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0019",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0019"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The SHIFT_JISX0213 decoder is reached only through glibc iconv. Node.js decodes text with its bundled ICU, not glibc iconv. The only binary in the api and llt images that imports glibc iconv is libvips, which ships with the sharp image library as a transitive dependency of another package. The api and llt services never load sharp, and nothing in the platform requests a SHIFT_JISX0213 conversion, so the vulnerable decoder is never executed.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-09-24T00:00:00Z",
+        "lastUpdated": "2026-09-25T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-114939",
       "description": "Vulnerability in the Oracle Java SE, Oracle GraalVM for JDK and Oracle GraalVM Enterprise Edition product of Oracle Java SE (component: JGSS). Affected supported versions include Oracle Java SE 8u511b33, 11.0.33.0.3, 17.0.21.0.3, 21.0.13.0.3, 25.0.5.0.3 and 27.0.1.0.3. A difficult to exploit vulnerability allows an unauthenticated attacker with network access to gain unauthorized creation, deletion, modification of or access to critical data. It applies to Java deployments that load and run untrusted code and rely on the Java sandbox for security, not to deployments that run only trusted code.",
       "recommendation": "No action required. The platform runs only trusted code on the Java runtime and never uses the Java sandbox.",
@@ -6406,64 +6657,6 @@
               "status": "affected"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-77117",
-      "description": "Converting crafted SHIFT_JISX0213 input to UCS-4 or the internal wide character encoding, for example with iconv, in the GNU C Library version 2.3 to 2.44 may result in the converter making no progress, causing the calling application to hang.",
-      "recommendation": "No action required. The platform never runs glibc iconv conversions.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 5.9,
-          "severity": "medium",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "The only glibc iconv caller in the images is a library the platform never loads, and no SHIFT_JISX0213 conversion is ever requested.\n"
-        }
-      ],
-      "cwes": [
-        835
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-77117",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://security-tracker.debian.org/tracker/CVE-2026-77117",
-          "title": "Debian Security Tracker"
-        },
-        {
-          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0019",
-          "title": "glibc Security Advisory GLIBC-SA-2026-0019"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The SHIFT_JISX0213 decoder is reached only through glibc iconv. Node.js decodes text with its bundled ICU, not glibc iconv. The only binary in the api and llt images that imports glibc iconv is libvips, which ships with the sharp image library as a transitive dependency of another package. The api and llt services never load sharp, and nothing in the platform requests a SHIFT_JISX0213 conversion, so the vulnerable decoder is never executed.",
-        "justification": "code_not_reachable",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-09-24T00:00:00Z",
-        "lastUpdated": "2026-09-25T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc6"
         }
       ]
     },
@@ -7027,64 +7220,6 @@
       ]
     },
     {
-      "id": "CVE-2026-107493",
-      "description": "When an application passes a stack to PEM_X509_INFO_read_bio_ex() to add entries to, and reading fails, OpenSSL frees every entry in the stack but leaves them in it. An application that keeps using the stack after a failed read may use memory that was already freed, which can cause a crash or, in principle, memory corruption.",
-      "recommendation": "No action required. Neither image calls the affected OpenSSL function.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 7.7,
-          "severity": "high",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:H"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "No process in either image calls PEM_X509_INFO_read_bio_ex() with an existing stack, so the use-after-free cannot occur.\n"
-        }
-      ],
-      "cwes": [
-        416
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107493",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://secdb.alpinelinux.org/v3.24/main.json",
-          "title": "Alpine Security Database"
-        },
-        {
-          "url": "https://openssl-library.org/news/secadv/20261117.txt",
-          "title": "OpenSSL Security Advisory 2026-11-17"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The flaw only affects applications that pass an existing, non-empty stack to PEM_X509_INFO_read_bio_ex() and keep using it after a failed read. OpenSSL itself never does this. The Alpine libcrypto3 package sits in the web and migrate images, but no running process loads it. The web image runs Node.js, which bundles its own OpenSSL and links no system TLS library. The migrate image runs the Liquibase Java CLI, which uses the JDK's own certificate handling. The only binaries that link the system library are the BusyBox TLS helper, the package manager and OpenSSL's c_rehash tool. None of them runs in the deployed workload, and none calls PEM_X509_INFO_read_bio_ex() with an existing stack.",
-        "justification": "code_not_reachable",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-11-26T00:00:00Z",
-        "lastUpdated": "2026-11-26T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:apk/alpine/libcrypto3"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-80489",
       "description": "Converting crafted EUC_JISX0213 input to UCS-4 or the internal wide character encoding, for example with iconv, in the GNU C Library version 2.3 to 2.44 may result in the converter making no progress, causing the calling application to hang.",
       "recommendation": "No action required. The platform never runs glibc iconv conversions.",
@@ -7139,6 +7274,64 @@
       "affects": [
         {
           "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107493",
+      "description": "When an application passes a stack to PEM_X509_INFO_read_bio_ex() to add entries to, and reading fails, OpenSSL frees every entry in the stack but leaves them in it. An application that keeps using the stack after a failed read may use memory that was already freed, which can cause a crash or, in principle, memory corruption.",
+      "recommendation": "No action required. Neither image calls the affected OpenSSL function.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.7,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "No process in either image calls PEM_X509_INFO_read_bio_ex() with an existing stack, so the use-after-free cannot occur.\n"
+        }
+      ],
+      "cwes": [
+        416
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107493",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://secdb.alpinelinux.org/v3.24/main.json",
+          "title": "Alpine Security Database"
+        },
+        {
+          "url": "https://openssl-library.org/news/secadv/20261117.txt",
+          "title": "OpenSSL Security Advisory 2026-11-17"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw only affects applications that pass an existing, non-empty stack to PEM_X509_INFO_read_bio_ex() and keep using it after a failed read. OpenSSL itself never does this. The Alpine libcrypto3 package sits in the web and migrate images, but no running process loads it. The web image runs Node.js, which bundles its own OpenSSL and links no system TLS library. The migrate image runs the Liquibase Java CLI, which uses the JDK's own certificate handling. The only binaries that link the system library are the BusyBox TLS helper, the package manager and OpenSSL's c_rehash tool. None of them runs in the deployed workload, and none calls PEM_X509_INFO_read_bio_ex() with an existing stack.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-11-26T00:00:00Z",
+        "lastUpdated": "2026-11-26T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:apk/alpine/libcrypto3"
         }
       ]
     },
@@ -7671,64 +7864,6 @@
       ]
     },
     {
-      "id": "CVE-2026-107493",
-      "description": "When an application passes a stack to PEM_X509_INFO_read_bio_ex() to add entries to, and reading fails, OpenSSL frees every entry in the stack but leaves them in it. An application that keeps using the stack after a failed read may use memory that was already freed, which can cause a crash or, in principle, memory corruption.",
-      "recommendation": "No action required. Neither image calls the affected OpenSSL function.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 7.7,
-          "severity": "high",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:H"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "No process in either image calls PEM_X509_INFO_read_bio_ex() with an existing stack, so the use-after-free cannot occur.\n"
-        }
-      ],
-      "cwes": [
-        416
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107493",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://secdb.alpinelinux.org/v3.24/main.json",
-          "title": "Alpine Security Database"
-        },
-        {
-          "url": "https://openssl-library.org/news/secadv/20261117.txt",
-          "title": "OpenSSL Security Advisory 2026-11-17"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The flaw only affects applications that pass an existing, non-empty stack to PEM_X509_INFO_read_bio_ex() and keep using it after a failed read. OpenSSL itself never does this. The Alpine libssl3 package sits in the web and migrate images, but no running process loads it. The web image runs Node.js, which bundles its own OpenSSL and links no system TLS library. The migrate image runs the Liquibase Java CLI, which uses the JDK's own certificate handling. The only binaries that link the system library are the BusyBox TLS helper, the package manager and OpenSSL's c_rehash tool. None of them runs in the deployed workload, and none calls PEM_X509_INFO_read_bio_ex() with an existing stack.",
-        "justification": "code_not_reachable",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-11-26T00:00:00Z",
-        "lastUpdated": "2026-11-26T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:apk/alpine/libssl3"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-6791",
       "description": "When expanding paths that begin with a tilde followed by a username, the internal parse_tilde function of glibc wordexp allocates memory for the username on the stack with strndupa, and an overly long username can cause a stack-based buffer clash.",
       "recommendation": "No action required. No platform component calls glibc wordexp.",
@@ -7783,6 +7918,64 @@
       "affects": [
         {
           "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107493",
+      "description": "When an application passes a stack to PEM_X509_INFO_read_bio_ex() to add entries to, and reading fails, OpenSSL frees every entry in the stack but leaves them in it. An application that keeps using the stack after a failed read may use memory that was already freed, which can cause a crash or, in principle, memory corruption.",
+      "recommendation": "No action required. Neither image calls the affected OpenSSL function.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.7,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "No process in either image calls PEM_X509_INFO_read_bio_ex() with an existing stack, so the use-after-free cannot occur.\n"
+        }
+      ],
+      "cwes": [
+        416
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107493",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://secdb.alpinelinux.org/v3.24/main.json",
+          "title": "Alpine Security Database"
+        },
+        {
+          "url": "https://openssl-library.org/news/secadv/20261117.txt",
+          "title": "OpenSSL Security Advisory 2026-11-17"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw only affects applications that pass an existing, non-empty stack to PEM_X509_INFO_read_bio_ex() and keep using it after a failed read. OpenSSL itself never does this. The Alpine libssl3 package sits in the web and migrate images, but no running process loads it. The web image runs Node.js, which bundles its own OpenSSL and links no system TLS library. The migrate image runs the Liquibase Java CLI, which uses the JDK's own certificate handling. The only binaries that link the system library are the BusyBox TLS helper, the package manager and OpenSSL's c_rehash tool. None of them runs in the deployed workload, and none calls PEM_X509_INFO_read_bio_ex() with an existing stack.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-11-26T00:00:00Z",
+        "lastUpdated": "2026-11-26T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:apk/alpine/libssl3"
         }
       ]
     },
@@ -8309,6 +8502,64 @@
       ]
     },
     {
+      "id": "CVE-2026-19542",
+      "description": "Calling tdelete on a sufficiently deep tree in the GNU C Library version 2.1 to 2.44 may write one pointer past the end of an alloca-allocated array on the stack, which may crash the application.",
+      "recommendation": "No action required. No platform component calls glibc tdelete.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.6,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "tdelete is not called by the Node.js runtime or by any native module in the platform images.\n"
+        }
+      ],
+      "cwes": [
+        121
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-19542",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-19542",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0018",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0018"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The tdelete/tsearch binary-tree functions have no Node.js binding. A review of the dynamic symbols of every glibc-linked binary in the api and llt images (the Node.js runtime and all native modules) found no import of tdelete, tsearch, tfind or twalk.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-09-24T00:00:00Z",
+        "lastUpdated": "2026-09-25T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-91464",
       "description": "Vulnerability in the Oracle Java SE, Oracle GraalVM for JDK and Oracle GraalVM Enterprise Edition product of Oracle Java SE (component: JGSS). Affected supported versions include Oracle Java SE 8u503, 8u503-perf, 11.0.32.1, 17.0.20.1, 21.0.12.1, 25.0.4.1 and 27. A difficult to exploit vulnerability allows an unauthenticated attacker with network access via multiple protocols, and with human interaction from a person other than the attacker, to gain unauthorized access to critical data. It applies to Java deployments, typically clients running sandboxed Java Web Start applications or applets, that load and run untrusted code and rely on the Java sandbox for security.",
       "recommendation": "No action required. The platform does not run untrusted code inside a Java sandbox.",
@@ -8365,64 +8616,6 @@
               "status": "unaffected"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-19542",
-      "description": "Calling tdelete on a sufficiently deep tree in the GNU C Library version 2.1 to 2.44 may write one pointer past the end of an alloca-allocated array on the stack, which may crash the application.",
-      "recommendation": "No action required. No platform component calls glibc tdelete.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 5.6,
-          "severity": "medium",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "tdelete is not called by the Node.js runtime or by any native module in the platform images.\n"
-        }
-      ],
-      "cwes": [
-        121
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-19542",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://security-tracker.debian.org/tracker/CVE-2026-19542",
-          "title": "Debian Security Tracker"
-        },
-        {
-          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0018",
-          "title": "glibc Security Advisory GLIBC-SA-2026-0018"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The tdelete/tsearch binary-tree functions have no Node.js binding. A review of the dynamic symbols of every glibc-linked binary in the api and llt images (the Node.js runtime and all native modules) found no import of tdelete, tsearch, tfind or twalk.",
-        "justification": "code_not_reachable",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-09-24T00:00:00Z",
-        "lastUpdated": "2026-09-25T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc6"
         }
       ]
     },
@@ -8974,6 +9167,64 @@
       ]
     },
     {
+      "id": "CVE-2026-18374",
+      "description": "Passing an effectively empty string to the ,ccs= syntax extension of the mode argument in the fopen function in the GNU C Library version 2.45 or earlier may result in a heap buffer overflow when the mode string input to the function is attacker controlled.",
+      "recommendation": "No action required. The platform never passes a ccs= mode to fopen.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 4.9,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation needs an attacker-controlled fopen mode string with the ccs= extension, and the platform never builds one.\n"
+        }
+      ],
+      "cwes": [
+        787
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-18374",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-18374",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0015",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0015"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The overflow requires an attacker-controlled fopen mode string that uses the glibc-specific \",ccs=\" extension. Node.js performs file I/O through libuv with open(2), not fopen. The binaries in the api and llt images that do call fopen use fixed mode strings, and none of them contains a \"ccs=\" mode, so no request input can reach the vulnerable parser.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-09-24T00:00:00Z",
+        "lastUpdated": "2026-09-25T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6"
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-140246",
       "description": "node-tar is a tar archive manipulation library for Node.js. Prior to 8.0.0, on non-Windows hosts, SymbolicLink extraction applies Windows-style backslash separator semantics during the linkpath containment check but passes the raw linkpath to the filesystem, where a backslash is an ordinary filename character. A crafted archive can therefore plant a link inside the extraction directory that resolves to a host path outside it. A later consumer can read through the link, but node-tar does not itself establish an arbitrary-write impact. This issue is fixed in version 8.0.0.",
       "recommendation": "No action required. The platform reads uploaded archives with the node-tar parser only and never extracts them to disk.",
@@ -9031,64 +9282,6 @@
               "status": "affected"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-18374",
-      "description": "Passing an effectively empty string to the ,ccs= syntax extension of the mode argument in the fopen function in the GNU C Library version 2.45 or earlier may result in a heap buffer overflow when the mode string input to the function is attacker controlled.",
-      "recommendation": "No action required. The platform never passes a ccs= mode to fopen.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 4.9,
-          "severity": "medium",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "Exploitation needs an attacker-controlled fopen mode string with the ccs= extension, and the platform never builds one.\n"
-        }
-      ],
-      "cwes": [
-        787
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-18374",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://security-tracker.debian.org/tracker/CVE-2026-18374",
-          "title": "Debian Security Tracker"
-        },
-        {
-          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0015",
-          "title": "glibc Security Advisory GLIBC-SA-2026-0015"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The overflow requires an attacker-controlled fopen mode string that uses the glibc-specific \",ccs=\" extension. Node.js performs file I/O through libuv with open(2), not fopen. The binaries in the api and llt images that do call fopen use fixed mode strings, and none of them contains a \"ccs=\" mode, so no request input can reach the vulnerable parser.",
-        "justification": "code_not_reachable",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-09-24T00:00:00Z",
-        "lastUpdated": "2026-09-25T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:deb/debian/libc6"
         }
       ]
     },
@@ -9606,70 +9799,6 @@
       "analysis": {
         "state": "not_affected",
         "detail": "The Alpine libcrypto3 package sits in the web and migrate images but no running process loads it. The web image runs Node.js, which bundles its own OpenSSL and links no system cryptography library. The migrate image runs the Liquibase Java CLI, which uses the JDK's own cryptography. The only binaries that link the system library are the BusyBox TLS helper, the package manager and OpenSSL's c_rehash tool. None of them runs in the deployed workload, and none encrypts or decrypts with AES-SIV. The affected AES-SIV code is never executed.",
-        "justification": "code_not_reachable",
-        "response": [
-          "will_not_fix"
-        ],
-        "firstIssued": "2026-12-14T00:00:00Z",
-        "lastUpdated": "2026-12-14T00:00:00Z"
-      },
-      "affects": [
-        {
-          "ref": "pkg:apk/alpine/libcrypto3",
-          "versions": [
-            {
-              "range": "vers:apk/<3.5.10-r0",
-              "status": "affected"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "CVE-2026-84785",
-      "description": "A QUIC peer that sends many small out-of-order STREAM fragments while withholding the first byte of the stream may cause OpenSSL to buffer a large number of reassembly nodes occupying much more memory than the data sent. A remote peer can pin large amounts of memory on a server that accepts incoming QUIC streams, potentially exhausting memory and causing denial of service. The default policy, which rejects peer-initiated streams, is not affected.",
-      "recommendation": "No action required. Neither image loads the system OpenSSL library or uses OpenSSL QUIC.",
-      "ratings": [
-        {
-          "source": {
-            "name": "NVD"
-          },
-          "score": 6.5,
-          "severity": "medium",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H"
-        },
-        {
-          "source": {
-            "name": "Liquibase"
-          },
-          "score": 0,
-          "severity": "none",
-          "method": "CVSSv31",
-          "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:N",
-          "justification": "No process in either image loads the system OpenSSL library or accepts QUIC streams, so the affected code never runs.\n"
-        }
-      ],
-      "cwes": [
-        770
-      ],
-      "advisories": [
-        {
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84785",
-          "title": "NVD Entry"
-        },
-        {
-          "url": "https://secdb.alpinelinux.org/v3.24/main.json",
-          "title": "Alpine Security Database"
-        },
-        {
-          "url": "https://openssl-library.org/news/secadv/20261124.txt",
-          "title": "OpenSSL Security Advisory"
-        }
-      ],
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The flaw is in OpenSSL's QUIC stream reassembly and only affects applications that accept incoming QUIC streams. The Alpine libcrypto3 package sits in the web and migrate images but no running process loads it. The web image runs Node.js, which bundles its own OpenSSL, links no system TLS library and does not use OpenSSL's QUIC stack. The migrate image runs the Liquibase Java CLI, which uses the JDK's own TLS implementation. The only binaries that link the system library are the BusyBox TLS helper, the package manager and OpenSSL's c_rehash tool. None of them runs in the deployed workload, and none speaks QUIC. The reassembly code is never executed.",
         "justification": "code_not_reachable",
         "response": [
           "will_not_fix"
