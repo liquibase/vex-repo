@@ -1,0 +1,24 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://openvex.dev/docs/public/vex-741780cbc3877f7993840acbb50c40db2387f078305bddecbe89de285dba4b87",
+  "author": "Liquibase Security Team",
+  "timestamp": "2026-12-16T17:12:19.723027468Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-102010"
+      },
+      "timestamp": "2026-12-16T17:12:19.72302887Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libstdc++6"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "A flaw was found in GCC. When an application calls the erase_if function on a binary heap priority queue in libstdc++, the library reallocates storage but fails to update its internal entry pointer. An attacker capable of triggering this operation can exploit this use-after-free condition, leading to a Denial of Service (DoS) via an application crash or potential memory corruption.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships the gcc-14 runtime packages below Ubuntu's fixed version 14.2.0-4ubuntu2~24.04.2 (14.2.0-4ubuntu2~24.04 in 5.0.3 and 5.1.0, 14.2.0-4ubuntu2~24.04.1 in 5.1.1 and later). The flaw is a use-after-free that occurs only when a program calls erase_if on a libstdc++ binary heap priority queue. The libstdc++6 package carries the C++ standard library that the description names; it is reachable only through the programs that load it, listed below. On disk, the only executables that load libstdc++ are the apt package manager tools and the libapt-pkg library; no binary of the Java runtime loads it. In 5.0.3 through 6.0.1, Liquibase also bundles a native library that the JVM can load and that loads libstdc++: the Conscrypt TLS library inside the BigQuery extension (5.0.3 through 5.2.2) and inside the Snowflake JDBC driver (5.0.3 through 6.0.1). It imports from libstdc++ only memory allocation, std::call_once, exception helpers and std::terminate, and it neither defines nor imports any heap or priority queue function. 6.0.2 and 6.0.3 bundle no native library that loads libstdc++. The container entrypoint, a bash script, starts only the lpm helper (a statically linked Go binary with no shared library dependencies) and the Liquibase CLI, which runs on the Java runtime, and never runs apt. apt is used only while the image is built."
+    }
+  ]
+}
