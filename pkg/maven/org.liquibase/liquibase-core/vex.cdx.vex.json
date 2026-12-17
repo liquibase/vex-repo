@@ -3185,6 +3185,311 @@
       ]
     },
     {
+      "id": "CVE-2026-150246",
+      "description": "A flaw was found in shadow-utils. The prefix option processing in the account management utilities scans the full command line for the \"--prefix\" option before parsing their normal options, and confuses an attacker-controlled argument that begins with \"--prefix=\" as the filesystem prefix for account databases. A local attacker able to control a string that a privileged process passes as an argument to usermod, such as a user's real name stored by AccountsService, could use this flaw, along with a symbolic link race, to overwrite the system password file and gain root privileges.",
+      "recommendation": "No action required. Do not run a privileged service in the container that passes untrusted input to account management utilities. Images built after Ubuntu's fix (shadow 1:4.13+dfsg1-4ubuntu3.4) get it through apt-get upgrade.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 8.8,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:N/I:N/A:N",
+          "justification": "The attack needs a privileged process that passes attacker input to an account management utility. The image runs no such process.\n"
+        }
+      ],
+      "cwes": [
+        88
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-8458-33ch-fg2h",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150246",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9867-1",
+          "title": "Ubuntu Security Notice USN-9867-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Exploitation needs a privileged process that passes a string an attacker controls (the advisory's example is a user's real name stored by AccountsService) as an argument to a shadow account management utility such as usermod, combined with a symbolic link race. No such process exists in the Liquibase Secure images: AccountsService, sudo and polkit are not installed in any image, the container runs as the unprivileged liquibase user, and the entrypoint runs only the Liquibase CLI, the lpm helper, or a command the operator supplies. Nothing in that path invokes login, newgrp, faillog, lastlog or any account management utility; useradd and groupadd ran only while the image was built, with fixed arguments. All images from 5.0.3 through 6.0.3 ship shadow 1:4.13+dfsg1-4ubuntu3.2, below Ubuntu's fixed version 1:4.13+dfsg1-4ubuntu3.4.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/login",
+          "versions": [
+            {
+              "range": "vers:deb/<1:4.13+dfsg1-4ubuntu3.4",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-150246",
+      "description": "A flaw was found in shadow-utils. The prefix option processing in the account management utilities scans the full command line for the \"--prefix\" option before parsing their normal options, and confuses an attacker-controlled argument that begins with \"--prefix=\" as the filesystem prefix for account databases. A local attacker able to control a string that a privileged process passes as an argument to usermod, such as a user's real name stored by AccountsService, could use this flaw, along with a symbolic link race, to overwrite the system password file and gain root privileges.",
+      "recommendation": "No action required. Do not run a privileged service in the container that passes untrusted input to account management utilities. Images built after Ubuntu's fix (shadow 1:4.13+dfsg1-4ubuntu3.4) get it through apt-get upgrade.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 8.8,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:N/I:N/A:N",
+          "justification": "The attack needs a privileged process that passes attacker input to an account management utility. The image runs no such process.\n"
+        }
+      ],
+      "cwes": [
+        88
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-8458-33ch-fg2h",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150246",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9867-1",
+          "title": "Ubuntu Security Notice USN-9867-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The passwd package ships usermod and the other account management utilities named in the advisory. Exploitation needs a privileged process that passes a string an attacker controls (the advisory's example is a user's real name stored by AccountsService) as an argument to one of them, combined with a symbolic link race. No such process exists in the Liquibase Secure images: AccountsService, sudo and polkit are not installed in any image, the container runs as the unprivileged liquibase user, and the entrypoint runs only the Liquibase CLI, the lpm helper, or a command the operator supplies. useradd and groupadd ran only while the image was built, with fixed arguments. All images from 5.0.3 through 6.0.3 ship shadow 1:4.13+dfsg1-4ubuntu3.2, below Ubuntu's fixed version 1:4.13+dfsg1-4ubuntu3.4.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/passwd",
+          "versions": [
+            {
+              "range": "vers:deb/<1:4.13+dfsg1-4ubuntu3.4",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-148636",
+      "description": "CPAN::Meta::YAML versions before 0.021 for Perl take quadratic time to load a value containing a long run of whitespace. CPAN::Meta::YAML reads and writes a subset of YAML for CPAN Meta files. Trailing whitespace is stripped from each scalar value with s/\\s*\\z//. Because \\s* can match the empty string, the match is attempted at every offset, and inside a run of whitespace followed by another character each attempt scans the rest of the run before failing. The time grows with the square of the run's length. An attacker who can supply a YAML document can exhaust CPU with a single long line.",
+      "recommendation": "No action required. Liquibase does not run Perl. Images built after Ubuntu's fix (perl 5.38.2-3.2ubuntu0.8) get it through apt-get upgrade.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "No Perl program runs in the container at runtime, so no attacker YAML document can reach CPAN::Meta::YAML.\n"
+        }
+      ],
+      "cwes": [
+        1333
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-w94x-h36x-8c2p",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-148636",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9806-1",
+          "title": "Ubuntu Security Notice USN-9806-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in the CPAN::Meta::YAML module and is triggered only when a Perl program uses it to load a YAML document an attacker supplies. Nothing in the runtime path of the Liquibase Secure images runs perl: the container runs as the liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script), the lpm helper, or a command the operator supplies. perl-base is the only Perl package installed (perl, perl-modules-5.38 and libperl5.38t64 are not installed in any image), and the perl interpreter is used only by package maintainer scripts while the image is built. The images ship perl-base 5.38.2-3.2ubuntu0.2 (5.0.3 to 5.2.1), 5.38.2-3.2ubuntu0.6 (5.2.2 to 6.0.1) and 5.38.2-3.2ubuntu0.7 (6.0.2 and 6.0.3); Ubuntu fixes this in 5.38.2-3.2ubuntu0.8. The vulnerable module is not shipped either: perl-base in every image from 5.0.3 through 6.0.3 does not contain CPAN/Meta/YAML.pm.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/perl-base",
+          "versions": [
+            {
+              "range": "vers:deb/<5.38.2-3.2ubuntu0.8",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-40558",
+      "description": "Net::FTP versions before 3.17 for Perl connect the passive data channel to the address named in the server's PASV reply. The pasv method uses the IP address from the server's 227 reply for the data connection and never compares it with the control connection's peer. A malicious FTP server can make the client open TCP connections to arbitrary hosts and ports, including internal addresses reachable only from the client.",
+      "recommendation": "No action required. Liquibase does not run Perl. Images built after Ubuntu's fix (perl 5.38.2-3.2ubuntu0.8) get it through apt-get upgrade.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.3,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "No Perl program runs in the container at runtime, so Net::FTP never connects to any FTP server.\n"
+        }
+      ],
+      "cwes": [
+        918
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-gpfx-rpc3-h6c9",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-40558",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9806-1",
+          "title": "Ubuntu Security Notice USN-9806-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in the Net::FTP module and is triggered only when a Perl program uses it to connect to a malicious FTP server in passive mode. Nothing in the runtime path of the Liquibase Secure images runs perl: the container runs as the liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script), the lpm helper, or a command the operator supplies. perl-base is the only Perl package installed (perl, perl-modules-5.38 and libperl5.38t64 are not installed in any image), and the perl interpreter is used only by package maintainer scripts while the image is built. The images ship perl-base 5.38.2-3.2ubuntu0.2 (5.0.3 to 5.2.1), 5.38.2-3.2ubuntu0.6 (5.2.2 to 6.0.1) and 5.38.2-3.2ubuntu0.7 (6.0.2 and 6.0.3); Ubuntu fixes this in 5.38.2-3.2ubuntu0.8. The vulnerable module is not shipped either: perl-base in every image from 5.0.3 through 6.0.3 does not contain Net/FTP.pm.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/perl-base",
+          "versions": [
+            {
+              "range": "vers:deb/<5.38.2-3.2ubuntu0.8",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-91094",
+      "description": "A directory traversal bug was discovered when unpacking 3.0 (quilt) source packages, where the packaging tarball could contain the quilt database directory (.pc) with attacker controlled symlinks, where that in combination with patches that would fail to apply, could be used to make the code used to restore the backup files to either modify or remove the files pointed to by the attacker controlled symlinks.",
+      "recommendation": "No action required. Liquibase does not unpack Debian source packages.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "No Debian source package is unpacked in the container, and the source-package tooling is not installed.\n"
+        }
+      ],
+      "cwes": [
+        22
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-2qrp-jmvp-2795",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-91094",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-91094",
+          "title": "Ubuntu Security Tracker"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is triggered only when a user unpacks an attacker-supplied 3.0 (quilt) source package whose patches fail to apply. Nothing in the runtime path of the Liquibase Secure images unpacks Debian source packages or runs any dpkg tool: the container runs as the liquibase user, and its entrypoint runs only the Liquibase CLI, the lpm helper, or a command the operator supplies. dpkg runs only while the image is built (apt-get and dpkg --print-architecture). libdpkg-perl and dpkg-dev, which provide Debian's source-package tooling, are not installed in any image, and neither is the full perl package. The images ship dpkg 1.22.6ubuntu6.5 (5.0.3 to 5.1.1) and 1.22.6ubuntu6.6 (5.2.0 to 6.0.3). The vulnerable code is not shipped either: the dpkg package in every image from 5.0.3 through 6.0.3 contains no quilt or source-package code.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/dpkg",
+          "versions": [
+            {
+              "range": "vers:deb/<=1.22.6ubuntu6.6",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-33811",
       "description": "When using LookupCNAME with the cgo DNS resolver, a very long CNAME response can trigger a double-free of C memory and a crash.",
       "recommendation": "No action required. lpm does not call LookupCNAME and the cgo DNS resolver is not active on Linux.",
