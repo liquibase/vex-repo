@@ -48,6 +48,67 @@
           "ref": "pkg:deb/ubuntu/passwd"
         }
       ]
+    },
+    {
+      "id": "CVE-2026-150246",
+      "description": "A flaw was found in shadow-utils. The prefix option processing in the account management utilities scans the full command line for the \"--prefix\" option before parsing their normal options, and confuses an attacker-controlled argument that begins with \"--prefix=\" as the filesystem prefix for account databases. A local attacker able to control a string that a privileged process passes as an argument to usermod, such as a user's real name stored by AccountsService, could use this flaw, along with a symbolic link race, to overwrite the system password file and gain root privileges.",
+      "recommendation": "No action required. Do not run a privileged service in the container that passes untrusted input to account management utilities. Images built after Ubuntu's fix (shadow 1:4.13+dfsg1-4ubuntu3.4) get it through apt-get upgrade.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 8.8,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:N/I:N/A:N",
+          "justification": "The attack needs a privileged process that passes attacker input to an account management utility. The image runs no such process.\n"
+        }
+      ],
+      "cwes": [
+        88
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-8458-33ch-fg2h",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150246",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9867-1",
+          "title": "Ubuntu Security Notice USN-9867-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The passwd package ships usermod and the other account management utilities named in the advisory. Exploitation needs a privileged process that passes a string an attacker controls (the advisory's example is a user's real name stored by AccountsService) as an argument to one of them, combined with a symbolic link race. No such process exists in the Liquibase Secure images: AccountsService, sudo and polkit are not installed in any image, the container runs as the unprivileged liquibase user, and the entrypoint runs only the Liquibase CLI, the lpm helper, or a command the operator supplies. useradd and groupadd ran only while the image was built, with fixed arguments. All images from 5.0.3 through 6.0.3 ship shadow 1:4.13+dfsg1-4ubuntu3.2, below Ubuntu's fixed version 1:4.13+dfsg1-4ubuntu3.4.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/passwd",
+          "versions": [
+            {
+              "range": "vers:deb/<1:4.13+dfsg1-4ubuntu3.4",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

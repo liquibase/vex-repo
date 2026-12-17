@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-09353baf3101014d3bdc1bc67779f8e9205b3fbcbbf8f98b696d1973884b9039",
+  "@id": "merged-vex-1deddb25e66bec4246d39085b6980b09cb43e65bb38752fa05065ac46e5bcd2c",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-16T18:08:19.216181871Z",
+  "timestamp": "2026-12-17T17:58:57.105954552Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2023-29383"
       },
-      "timestamp": "2026-12-16T18:08:19.19995543Z",
+      "timestamp": "2026-12-17T17:58:57.051225647Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/login"
@@ -24,7 +24,7 @@
       "vulnerability": {
         "name": "CVE-2024-56433"
       },
-      "timestamp": "2026-12-16T18:08:19.150003912Z",
+      "timestamp": "2026-12-17T17:58:57.012900106Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/login"
@@ -34,6 +34,21 @@
       "status_notes": "shadow-utils (aka shadow) 4.4 through 4.17.0 establishes a default /etc/subuid behavior (e.g., uid 100000 through 165535 for the first user account) that can realistically conflict with the uids of users defined on locally administered networks, potentially leading to account takeover, e.g., by leveraging newuidmap for access to an NFS home directory (or same-host resources in the case of remote logins by these local network users). NOTE: it may also be argued that system administrators should not have assigned uids, within local networks, that are within the range that can occur in /etc/subuid.",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "shadow-utils establishes a default /etc/subuid range (uid 100000-165535 for the first user account) that can realistically collide with the uids of users on a network, enabling account takeover via newuidmap when a host operator has configured rootless user-namespace remapping. This is a host-level configuration concern; this image never sets up subuid ranges or invokes newuidmap itself."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-150246"
+      },
+      "timestamp": "2026-12-17T17:58:57.090850099Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/login"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "A flaw was found in shadow-utils. The prefix option processing in the account management utilities scans the full command line for the \"--prefix\" option before parsing their normal options, and confuses an attacker-controlled argument that begins with \"--prefix=\" as the filesystem prefix for account databases. A local attacker able to control a string that a privileged process passes as an argument to usermod, such as a user's real name stored by AccountsService, could use this flaw, along with a symbolic link race, to overwrite the system password file and gain root privileges.",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "Exploitation needs a privileged process that passes a string an attacker controls (the advisory's example is a user's real name stored by AccountsService) as an argument to a shadow account management utility such as usermod, combined with a symbolic link race. No such process exists in the Liquibase Secure images: AccountsService, sudo and polkit are not installed in any image, the container runs as the unprivileged liquibase user, and the entrypoint runs only the Liquibase CLI, the lpm helper, or a command the operator supplies. Nothing in that path invokes login, newgrp, faillog, lastlog or any account management utility; useradd and groupadd ran only while the image was built, with fixed arguments. All images from 5.0.3 through 6.0.3 ship shadow 1:4.13+dfsg1-4ubuntu3.2, below Ubuntu's fixed version 1:4.13+dfsg1-4ubuntu3.4."
     }
   ]
 }

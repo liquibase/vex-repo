@@ -529,6 +529,128 @@
       ]
     },
     {
+      "id": "CVE-2026-148636",
+      "description": "CPAN::Meta::YAML versions before 0.021 for Perl take quadratic time to load a value containing a long run of whitespace. CPAN::Meta::YAML reads and writes a subset of YAML for CPAN Meta files. Trailing whitespace is stripped from each scalar value with s/\\s*\\z//. Because \\s* can match the empty string, the match is attempted at every offset, and inside a run of whitespace followed by another character each attempt scans the rest of the run before failing. The time grows with the square of the run's length. An attacker who can supply a YAML document can exhaust CPU with a single long line.",
+      "recommendation": "No action required. Liquibase does not run Perl. Images built after Ubuntu's fix (perl 5.38.2-3.2ubuntu0.8) get it through apt-get upgrade.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "No Perl program runs in the container at runtime, so no attacker YAML document can reach CPAN::Meta::YAML.\n"
+        }
+      ],
+      "cwes": [
+        1333
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-w94x-h36x-8c2p",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-148636",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9806-1",
+          "title": "Ubuntu Security Notice USN-9806-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in the CPAN::Meta::YAML module and is triggered only when a Perl program uses it to load a YAML document an attacker supplies. Nothing in the runtime path of the Liquibase Secure images runs perl: the container runs as the liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script), the lpm helper, or a command the operator supplies. perl-base is the only Perl package installed (perl, perl-modules-5.38 and libperl5.38t64 are not installed in any image), and the perl interpreter is used only by package maintainer scripts while the image is built. The images ship perl-base 5.38.2-3.2ubuntu0.2 (5.0.3 to 5.2.1), 5.38.2-3.2ubuntu0.6 (5.2.2 to 6.0.1) and 5.38.2-3.2ubuntu0.7 (6.0.2 and 6.0.3); Ubuntu fixes this in 5.38.2-3.2ubuntu0.8. The vulnerable module is not shipped either: perl-base in every image from 5.0.3 through 6.0.3 does not contain CPAN/Meta/YAML.pm.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/perl-base",
+          "versions": [
+            {
+              "range": "vers:deb/<5.38.2-3.2ubuntu0.8",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-40558",
+      "description": "Net::FTP versions before 3.17 for Perl connect the passive data channel to the address named in the server's PASV reply. The pasv method uses the IP address from the server's 227 reply for the data connection and never compares it with the control connection's peer. A malicious FTP server can make the client open TCP connections to arbitrary hosts and ports, including internal addresses reachable only from the client.",
+      "recommendation": "No action required. Liquibase does not run Perl. Images built after Ubuntu's fix (perl 5.38.2-3.2ubuntu0.8) get it through apt-get upgrade.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.3,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "No Perl program runs in the container at runtime, so Net::FTP never connects to any FTP server.\n"
+        }
+      ],
+      "cwes": [
+        918
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-gpfx-rpc3-h6c9",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-40558",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9806-1",
+          "title": "Ubuntu Security Notice USN-9806-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in the Net::FTP module and is triggered only when a Perl program uses it to connect to a malicious FTP server in passive mode. Nothing in the runtime path of the Liquibase Secure images runs perl: the container runs as the liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script), the lpm helper, or a command the operator supplies. perl-base is the only Perl package installed (perl, perl-modules-5.38 and libperl5.38t64 are not installed in any image), and the perl interpreter is used only by package maintainer scripts while the image is built. The images ship perl-base 5.38.2-3.2ubuntu0.2 (5.0.3 to 5.2.1), 5.38.2-3.2ubuntu0.6 (5.2.2 to 6.0.1) and 5.38.2-3.2ubuntu0.7 (6.0.2 and 6.0.3); Ubuntu fixes this in 5.38.2-3.2ubuntu0.8. The vulnerable module is not shipped either: perl-base in every image from 5.0.3 through 6.0.3 does not contain Net/FTP.pm.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/perl-base",
+          "versions": [
+            {
+              "range": "vers:deb/<5.38.2-3.2ubuntu0.8",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-13221",
       "description": "Perl through version 5.43.9 has a regex overflow flaw. When an alternation compiled into a trie by Perl_study_chunk contains more than 65,535 branches, a 16-bit delta field overflows and the trie's match decision table is silently truncated with no warning, causing the regex to return both false positives and false negatives.",
       "recommendation": "No action required. Liquibase never invokes Perl, and no Liquibase security control is implemented via a Perl regex.",

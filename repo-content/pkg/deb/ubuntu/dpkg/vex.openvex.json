@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-d15c6f11886304c1f680e1988f09fed67fd36f9701e95bd158edca1409123c98",
+  "@id": "merged-vex-56c127bd6f49c30b1e20319ff657fad8edb1e3d750429c6d549d26837d5c3169",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-16T18:07:52.819103708Z",
+  "timestamp": "2026-12-17T17:58:35.534835336Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2025-6297"
       },
-      "timestamp": "2026-12-16T18:07:52.750959373Z",
+      "timestamp": "2026-12-17T17:58:35.432291231Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/dpkg"
@@ -24,7 +24,7 @@
       "vulnerability": {
         "name": "CVE-2026-2219"
       },
-      "timestamp": "2026-12-16T18:07:52.802178972Z",
+      "timestamp": "2026-12-17T17:58:35.475082212Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/dpkg"
@@ -34,6 +34,21 @@
       "status_notes": "It was discovered that dpkg-deb (a component of dpkg, the Debian package management system) does not properly validate the end of the data stream when uncompressing a zstd-compressed .deb archive, which may result in denial of service (infinite loop spinning the CPU).",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "The infinite loop needs dpkg-deb to decompress a zstd-compressed .deb archive supplied by an attacker. dpkg is used only by the package manager while the image is built, and the build's one direct call is \"dpkg --print-architecture\", which reads no archive. The container entrypoint and the liquibase launcher script never invoke dpkg or dpkg-deb; the entrypoint runs another program only when the operator names it as the container's first argument. The Liquibase CLI is a Java process and lpm is a statically linked Go binary, so dpkg-deb's decompression path is never reached by Liquibase Secure. The flaw came with upstream dpkg's own zstd support in 1.21.18. Ubuntu's jammy dpkg reads zstd archives through an older Ubuntu patch instead, and Ubuntu lists it as not affected: Docker images 5.0.0 (1.21.1ubuntu2.3) and 5.0.1 (1.21.1ubuntu2.6) are not affected. Ubuntu fixed noble in 1.22.6ubuntu6.6 (USN-8249-1). Docker images 5.0.2 through 5.1.1 carry the unfixed 1.22.6ubuntu6.5; 5.2.0 and later carry 1.22.6ubuntu6.6."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-91094"
+      },
+      "timestamp": "2026-12-17T17:58:35.518555872Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/dpkg"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "A directory traversal bug was discovered when unpacking 3.0 (quilt) source packages, where the packaging tarball could contain the quilt database directory (.pc) with attacker controlled symlinks, where that in combination with patches that would fail to apply, could be used to make the code used to restore the backup files to either modify or remove the files pointed to by the attacker controlled symlinks.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is triggered only when a user unpacks an attacker-supplied 3.0 (quilt) source package whose patches fail to apply. Nothing in the runtime path of the Liquibase Secure images unpacks Debian source packages or runs any dpkg tool: the container runs as the liquibase user, and its entrypoint runs only the Liquibase CLI, the lpm helper, or a command the operator supplies. dpkg runs only while the image is built (apt-get and dpkg --print-architecture). libdpkg-perl and dpkg-dev, which provide Debian's source-package tooling, are not installed in any image, and neither is the full perl package. The images ship dpkg 1.22.6ubuntu6.5 (5.0.3 to 5.1.1) and 1.22.6ubuntu6.6 (5.2.0 to 6.0.3). The vulnerable code is not shipped either: the dpkg package in every image from 5.0.3 through 6.0.3 contains no quilt or source-package code."
     }
   ]
 }
