@@ -20,7 +20,7 @@ There is no build system, test suite, or source code in this repo. The generator
 Notes that follow from this:
 - `repo-content/` is committed as a byproduct of step 3 (create-pull-request commits the whole working tree). It is byte-identical to the root copy. Treat it as noise, not a second source of truth.
 - `liquibase-pro/` at the root is an empty leftover from local runs of the workflow's sparse checkout. Nothing here depends on it.
-- Both workflows get a GitHub App token via AWS OIDC -> Secrets Manager (`/vault/liquibase`), using the double-prefixed env names `LIQUIBASE_LIQUIBASE_GITHUB_APP_ID` / `..._PRIVATE_KEY`. All actions are pinned to commit SHAs with a version comment; keep that convention when bumping.
+- Both workflows get a GitHub App token from App credentials read with build-logic's `setup-aws-vault`, as the env names `LIQUIBASE_GITHUB_APP_ID` / `LIQUIBASE_GITHUB_APP_PRIVATE_KEY`. All actions are pinned to commit SHAs with a version comment; keep that convention when bumping.
 
 ## Content layout
 
