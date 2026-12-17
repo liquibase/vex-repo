@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://openvex.dev/docs/public/vex-922398f9943fa40fa2c1c0ac5faa3e7bf442de9d677b6ed4906a6bc6ef657e50",
+  "@id": "merged-vex-e2bd12682d135ac5011cdb228685584b0885805342f9376dab6fa0a6a13f0b2f",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-17T17:58:35.610376768Z",
+  "timestamp": "2026-12-17T18:37:49.37695114Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2026-102010"
       },
-      "timestamp": "2026-12-17T17:58:35.61037801Z",
+      "timestamp": "2026-12-17T18:37:49.293917359Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/gcc-12-base"
@@ -19,6 +19,21 @@
       "status_notes": "A flaw was found in GCC. When an application calls the erase_if function on a binary heap priority queue in libstdc++, the library reallocates storage but fails to update its internal entry pointer. An attacker capable of triggering this operation can exploit this use-after-free condition, leading to a Denial of Service (DoS) via an application crash or potential memory corruption.",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "The Liquibase Secure 5.0.0 and 5.0.1 images, built on Ubuntu 22.04, ship the gcc-12 runtime packages (gcc-12-base, libgcc-s1 and libstdc++6) at 12.3.0-1ubuntu1~22.04.2, below Ubuntu's fixed version 12.3.0-1ubuntu1~22.04.4. The flaw is a use-after-free that occurs only when a program calls erase_if on a libstdc++ binary heap priority queue. The gcc-12-base package itself installs no executable or shared library in either image, so the flaw cannot be triggered through it. In both images the only programs that load libstdc++ are the apt package manager tools and the libapt-pkg library; no binary of the Java runtime loads it. The container entrypoint, a bash script, starts only the lpm helper (a statically linked Go binary with no shared library dependencies) and the Liquibase CLI, which runs on the Java runtime, and never runs apt. apt is used only while the image is built."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95619"
+      },
+      "timestamp": "2026-12-17T18:37:49.356362226Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/gcc-12-base"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "A flaw was found in libstdc++. An integer overflow can occur when processing large inputs to the aligned operator new in the C++ library. This vulnerability could lead to an undersized memory allocation, potentially causing memory corruption or application instability.",
+      "justification": "component_not_present",
+      "impact_statement": "gcc-12-base installs no executable or shared library, so it holds none of the code with the flaw, an integer overflow in the aligned operator new of libstdc++. The Liquibase Secure 5.0.0 and 5.0.1 images, built on Ubuntu 22.04, ship it at 12.3.0-1ubuntu1~22.04.2, below Ubuntu's fixed version 12.3.0-1ubuntu1~22.04.5. Images from 5.0.2 onward, built on Ubuntu 24.04, do not ship gcc-12-base."
     }
   ]
 }

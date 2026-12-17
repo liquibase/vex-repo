@@ -67,6 +67,67 @@
           ]
         }
       ]
+    },
+    {
+      "id": "CVE-2026-95619",
+      "description": "A flaw was found in libstdc++. An integer overflow can occur when processing large inputs to the aligned operator new in the C++ library. This vulnerability could lead to an undersized memory allocation, potentially causing memory corruption or application instability.",
+      "recommendation": "No action required. Liquibase Secure images from 5.0.2 onward ship libstdc++6 from gcc-14, which the Ubuntu advisory does not list.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.7,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation needs a running program that calls the aligned operator new of libstdc++ with attacker-influenced sizes. In 5.0.0 and 5.0.1 the Conscrypt TLS library of the BigQuery extension and the Snowflake JDBC driver loads libstdc++ but calls none of the aligned operator new overloads, and the apt tools, the only installed programs that load libstdc++, never run in the container.\n"
+        }
+      ],
+      "cwes": [
+        190
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-9cg4-x5gg-7ww7",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-95619",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9793-1",
+          "title": "Ubuntu Security Notice USN-9793-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is an integer overflow in the aligned operator new of libstdc++ (the operator new and new[] overloads that take std::align_val_t). The Liquibase Secure 5.0.0 and 5.0.1 images, built on Ubuntu 22.04, ship libstdc++6 from gcc-12 at 12.3.0-1ubuntu1~22.04.2, below Ubuntu's fixed version 12.3.0-1ubuntu1~22.04.5. Images from 5.0.2 onward, built on Ubuntu 24.04, ship libstdc++6 from gcc-14, which the Ubuntu advisory does not list. Among the programs installed in the images, only the apt tools and the libapt-pkg library load libstdc++, and the container never runs apt. In 5.0.0 and 5.0.1, libstdc++ is also loaded at run time by the Conscrypt TLS library (libconscrypt_openjdk_jni) that the BigQuery extension and the Snowflake JDBC driver unpack from their jars. Conscrypt imports from libstdc++ only the plain operator new and new[], operator delete, std::call_once and the C++ exception and static-initialization runtime: none of the aligned operator new overloads, and no function that calls them.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-15T00:00:00Z",
+        "lastUpdated": "2026-12-16T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libstdc++6",
+          "versions": [
+            {
+              "range": "vers:deb/<12.3.0-1ubuntu1~22.04.5",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

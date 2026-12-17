@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://openvex.dev/docs/public/vex-e5353f23301308c0440f920b3134229c1f3943b2b55892d0a3a128e5ea5b4223",
+  "@id": "merged-vex-57893b0fa650c0d17362a27d770691ebae58b87b4e2e8032eb2459562ee939d0",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-17T17:58:43.491453272Z",
+  "timestamp": "2026-12-17T18:38:01.143694465Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2026-102010"
       },
-      "timestamp": "2026-12-17T17:58:43.491454053Z",
+      "timestamp": "2026-12-17T18:38:01.063341757Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libgcc-s1"
@@ -19,6 +19,21 @@
       "status_notes": "A flaw was found in GCC. When an application calls the erase_if function on a binary heap priority queue in libstdc++, the library reallocates storage but fails to update its internal entry pointer. An attacker capable of triggering this operation can exploit this use-after-free condition, leading to a Denial of Service (DoS) via an application crash or potential memory corruption.",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "Every inventoried Liquibase Secure image from 5.0.3 through 6.0.3 ships the gcc-14 runtime packages below Ubuntu's fixed version 14.2.0-4ubuntu2~24.04.2 (14.2.0-4ubuntu2~24.04 in 5.0.3 and 5.1.0, 14.2.0-4ubuntu2~24.04.1 in 5.1.1 and later). The flaw is a use-after-free that occurs only when a program calls erase_if on a libstdc++ binary heap priority queue. The libgcc-s1 package carries only the GCC low-level runtime library (libgcc_s), which does not contain the libstdc++ priority queue code; the flaw lives in libstdc++. On disk, the only executables that load libstdc++ are the apt package manager tools and the libapt-pkg library; no binary of the Java runtime loads it. In 5.0.3 through 6.0.1, Liquibase also bundles a native library that the JVM can load and that loads libstdc++: the Conscrypt TLS library inside the BigQuery extension (5.0.3 through 5.2.2) and inside the Snowflake JDBC driver (5.0.3 through 6.0.1). It imports from libstdc++ only memory allocation, std::call_once, exception helpers and std::terminate, and it neither defines nor imports any heap or priority queue function. 6.0.2 and 6.0.3 bundle no native library that loads libstdc++. The container entrypoint, a bash script, starts only the lpm helper (a statically linked Go binary with no shared library dependencies) and the Liquibase CLI, which runs on the Java runtime, and never runs apt. apt is used only while the image is built."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95619"
+      },
+      "timestamp": "2026-12-17T18:38:01.123632373Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libgcc-s1"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "A flaw was found in libstdc++. An integer overflow can occur when processing large inputs to the aligned operator new in the C++ library. This vulnerability could lead to an undersized memory allocation, potentially causing memory corruption or application instability.",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The flaw is an integer overflow in the aligned operator new of libstdc++. libgcc-s1 is built from the same gcc source but ships only libgcc_s.so.1, the GCC low-level runtime (stack unwinding and helper routines), which contains no operator new. The Liquibase Secure 5.0.0 and 5.0.1 images, built on Ubuntu 22.04, ship libgcc-s1 from gcc-12 at 12.3.0-1ubuntu1~22.04.2, which Ubuntu's fix (12.3.0-1ubuntu1~22.04.5) also updates. Images from 5.0.2 onward ship it from gcc-14. libgcc_s is loaded at run time, by libstdc++ and by native libraries such as netty-tcnative and sqlite-jdbc, but the code with the flaw is not in this package."
     }
   ]
 }
