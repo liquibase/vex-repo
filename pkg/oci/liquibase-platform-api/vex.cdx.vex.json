@@ -4539,6 +4539,67 @@
       ]
     },
     {
+      "id": "CVE-2026-140118",
+      "description": "node-tar before 8.0.0, on POSIX hosts, materializes every ancestor prefix in PathReservations.getDirs() during asynchronous extraction of an attacker-controlled archive with a deeply nested link path. The quadratic allocation can exhaust the Node.js heap and terminate the process.",
+      "recommendation": "No action required. The platform does not extract tar archives to the filesystem.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.1,
+          "severity": "high",
+          "method": "CVSSv4",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The platform only lists tar archives with the streaming parser and never extracts them, so the vulnerable path-reservation code is not executed.\n"
+        }
+      ],
+      "cwes": [
+        400,
+        407
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-140118",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://github.com/isaacs/node-tar/security/advisories/GHSA-343g-5v7x-x325",
+          "title": "GitHub Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The quadratic allocation is in the path-reservation step that node-tar runs only while extracting an archive to the filesystem. The api and llt images carry node-tar as a dependency of the API service, which uses it for one thing: listing the entries of an uploaded checks export archive with the streaming tar parser and reading the file bodies into memory. The parser does not reserve paths, and the platform never extracts an archive to disk, so a deeply nested link path is never reserved. The other packages that depend on node-tar in the images are native-module build and install tools, which the platform does not run.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-16T00:00:00Z",
+        "lastUpdated": "2026-12-16T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/tar",
+          "versions": [
+            {
+              "range": "vers:npm/<8.0.0",
+              "status": "affected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "GHSA-q84f-53jg-9ppm",
       "description": "better-auth from 1.3.8-beta.3 before 1.7.0-rc.3 contains a UI misrepresentation vulnerability in the deviceAuthorization plugin because GET /device omits the requesting client_id and scope. Attackers can start a device request via /device/code, trick signed-in users into approving the code, then redeem it at /device/token for a live session token.",
       "recommendation": "No action required. The platform does not enable the better-auth device authorization plugin.",
@@ -4592,6 +4653,191 @@
           "versions": [
             {
               "range": "vers:npm/>=1.3.8-beta.3|<1.7.0-rc.3",
+              "status": "affected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140119",
+      "description": "node-tar before 8.0.0, on non-Windows hosts, reaches the quadratic PathReservations.getDirs() path during asynchronous Unpack extraction of an attacker-controlled archive with a deeply nested link path, which can exhaust the Node.js heap and terminate the process. Synchronous extraction and the Windows reservation path are not affected by this vector.",
+      "recommendation": "No action required. The platform does not extract tar archives to the filesystem.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.1,
+          "severity": "high",
+          "method": "CVSSv4",
+          "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The platform never runs node-tar's Unpack extraction, so the vulnerable path-reservation code is not executed.\n"
+        }
+      ],
+      "cwes": [
+        400,
+        407
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-140119",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://github.com/isaacs/node-tar/security/advisories/GHSA-5qxq-cgm8-6j7r",
+          "title": "GitHub Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is reached only through node-tar's asynchronous Unpack extraction, which reserves the paths of each entry before writing it to the filesystem. The api and llt images carry node-tar as a dependency of the API service, which only lists the entries of an uploaded checks export archive with the streaming tar parser and keeps the file bodies in memory. It never creates an Unpack stream or extracts an archive to disk, so the quadratic path-reservation code is never executed. The other packages that depend on node-tar in the images are native-module build and install tools, which the platform does not run.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-16T00:00:00Z",
+        "lastUpdated": "2026-12-16T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/tar",
+          "versions": [
+            {
+              "range": "vers:npm/<8.0.0",
+              "status": "affected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-144306",
+      "description": "Engine.IO before 6.6.13 processes polling POST requests with unbounded request body chunk buffering. An unauthenticated attacker with direct server access can establish a polling session and then send a POST request with its session identifier fragmented into many small chunks, forcing excessive string-object creation and memory consumption.",
+      "recommendation": "No action required. The platform does not enable the Engine.IO polling transport.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The polling transport is disabled, so no polling session or polling POST request can reach the vulnerable code.\n"
+        }
+      ],
+      "cwes": [
+        770
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144306",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://github.com/socketio/socket.io/security/advisories/GHSA-c8pq-854x-25q2",
+          "title": "GitHub Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The unbounded chunk buffering is in Engine.IO's HTTP long-polling transport, and an attacker first needs a polling session whose identifier the POST request then reuses. The api service's only Socket.IO server allows the WebSocket transport alone, so Engine.IO rejects any polling handshake or polling POST as an unknown transport before reading its body, and no polling session can ever be created. The llt image does not start a Socket.IO server.",
+        "justification": "requires_configuration",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-16T00:00:00Z",
+        "lastUpdated": "2026-12-16T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/engine.io",
+          "versions": [
+            {
+              "range": "vers:npm/<6.6.13",
+              "status": "affected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-115819",
+      "description": "Calling the wide scanf family of functions (swscanf, fwscanf, wscanf, vswscanf, vfwscanf and vwscanf) with a %s or %[ conversion without the 'l' length modifier in the GNU C Library version 2.2 to version 2.44 writes an extra null byte one past the end of the destination array when the converted multibyte string and its terminating null byte exactly fill that array.",
+      "recommendation": "No action required. No platform component calls the glibc wide scanf functions.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 4.8,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:L"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The glibc wide scanf functions are not called by the Node.js runtime or by any native module in the platform images.\n"
+        }
+      ],
+      "cwes": [
+        193
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-115819",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://security-tracker.debian.org/tracker/CVE-2026-115819",
+          "title": "Debian Security Tracker"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0027",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0027"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "Exploitation requires a program to call one of the glibc wide scanf functions (swscanf, fwscanf, wscanf, vswscanf, vfwscanf or vwscanf) with a %s or %[ conversion into a narrow char array, on input an attacker controls. A review of the dynamic symbols of the Node.js runtime and of the native modules the platform depends on (the better-sqlite3 SQLite binding, the parcel file watcher and the Rust-based Node-API addons) found no import of any wide scanf function. Node.js imports only the narrow sscanf and fscanf functions, which this issue does not affect, and the SQLite source bundled with better-sqlite3 does not use the wide scanf family. The api and llt images are distroless and run a single Node.js process, with no shell or other program that could call these functions.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-16T00:00:00Z",
+        "lastUpdated": "2026-12-16T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/debian/libc6",
+          "versions": [
+            {
+              "range": "vers:deb/<2.41-12+deb13u6",
               "status": "affected"
             }
           ]
