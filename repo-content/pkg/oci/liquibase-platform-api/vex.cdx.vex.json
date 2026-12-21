@@ -4845,6 +4845,367 @@
       ]
     },
     {
+      "id": "CVE-2026-144291",
+      "description": "Glob matches files using patterns the shell uses. Prior to 14.0.6, the glob ignore option composes absolute ignore patterns by inserting an escaped root/cwd path into a new glob string, but the escape operation does not preserve braces as literal characters. When an affected application uses an absolute ignore rule and processes a brace-containing root/cwd path, the path is brace-expanded during re-parsing, the ignore matcher no longer matches the real literal path, and files intended to be excluded can be returned to the caller.",
+      "recommendation": "No action required. The glob version in the platform images does not contain the affected ignore-pattern code.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 6.3,
+          "severity": "medium",
+          "method": "CVSSv4",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv4",
+          "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N",
+          "justification": "The glob version shipped in the images does not compose ignore patterns from the root or cwd path, so the flaw is absent.\n"
+        }
+      ],
+      "cwes": [
+        20,
+        693
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144291",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+          "title": "GitHub Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in how glob 9 and later build absolute ignore patterns: they paste the escaped root or cwd path into a new glob string and re-parse it, so braces in that path are expanded and the ignore rule no longer matches. The glob 7.2.3 copy reported in the images predates that code. Its ignore option compiles each ignore pattern exactly as the caller supplied it and matches it against result paths, and never inserts the root or cwd path into a pattern, so the brace re-expansion cannot happen. The platform's own dependency tree resolves glob only at a fixed version, and no platform code calls glob directly.",
+        "justification": "code_not_present",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-16T00:00:00Z",
+        "lastUpdated": "2026-12-16T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/glob",
+          "versions": [
+            {
+              "range": "vers:npm/<14.0.6",
+              "status": "affected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143941",
+      "description": "A use-after-free in Node.js HTTP/2 file responses lets a remote, unauthenticated client crash a server that uses stream.respondWithFD(). When the client resets the stream while a file read is still pending, the FileHandle can be garbage collected and libuv later dereferences the freed request, terminating the process. Affects Node.js 26.x, 24.x and 22.x.",
+      "recommendation": "No action required. The platform does not run an HTTP/2 server.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The vulnerable HTTP/2 server code is never used by the platform.\n"
+        }
+      ],
+      "cwes": [
+        416
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143941",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The issue is in the Node.js HTTP/2 server, in file responses sent with stream.respondWithFD(). No process in the api, llt or web image runs an HTTP/2 server: each serves plain HTTP/1.1 through the Node.js http module, and neither the platform code nor its dependencies call the http2 module's server or file response functions.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143942",
+      "description": "A client certificate validation flaw in Node.js TLS lets a client keep socket.authorized set to true after renegotiating with an untrusted certificate. On a server configured with requestCert, a ca and rejectUnauthorized set to false, which uses authorized together with the certificate identity to authenticate users, a client can impersonate another user. Affects Node.js 26.x, 24.x and 22.x.",
+      "recommendation": "No action required. The platform does not run a TLS server or use client certificate authentication.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The platform runs no TLS server, so client certificate checks are never performed by Node.js.\n"
+        }
+      ],
+      "cwes": [
+        295
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143942",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The issue is in the Node.js TLS server's handling of client certificates during renegotiation, on a server that requests client certificates. No process in the api, llt or web image runs a TLS server: each listens for plain HTTP, and TLS for client traffic is terminated in front of the platform. The platform does not authenticate users with TLS client certificates. Exploitation would also require a server configured with requestCert, a custom ca and rejectUnauthorized disabled, which the platform never sets up.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-123873",
+      "description": "A Permission Model bypass in Node.js lets code write a heap snapshot outside the directories granted by --allow-fs-write. v8.setHeapSnapshotNearHeapLimit() resolves the destination only when the callback fires and wrote the file without checking it against the filesystem write grants. Affects Node.js 26.x, 24.x and 22.x.",
+      "recommendation": "No action required. The platform does not use the Node.js Permission Model.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 3.3,
+          "severity": "low",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The Permission Model is not enabled in any platform image.\n"
+        }
+      ],
+      "cwes": [
+        284
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-123873",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The issue is a bypass of the Node.js Permission Model, which is only active when Node.js is started with the permission flag and filesystem grants. The api, llt and web images start Node.js without the Permission Model, and the platform never registers a heap snapshot near the heap limit, so there is no permission boundary for the snapshot to cross.",
+        "justification": "requires_configuration",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143884",
+      "description": "An incomplete fix in Node.js HTTP/2 session handling lets a remote peer keep sessions and their sockets open indefinitely after a GOAWAY followed by a protocol error, leaking one session, its streams and its socket per connection until memory or file descriptors are exhausted. Affects http2.createServer() servers and http2.connect() clients in Node.js 26.x, 24.x and 22.x.",
+      "recommendation": "No action required. The platform does not use HTTP/2.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The Node.js HTTP/2 implementation is not used by the platform.\n"
+        }
+      ],
+      "cwes": [
+        400
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143884",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The issue is in Node.js HTTP/2 session handling, against HTTP/2 servers and HTTP/2 clients. No process in the api, llt or web image runs an HTTP/2 server: each serves plain HTTP/1.1. The platform code does not use the http2 module as a client either, and its outbound HTTP clients use HTTP/1.1, as HTTP/2 is opt-in for them and never enabled.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143936",
+      "description": "An incomplete fix in Node.js HTTP/2 session memory accounting lets a remote client make a single session retain far more inbound data than maxSessionMemory allows, by sending many small DATA frames on streams the application does not drain, until the process exhausts its memory. Affects http2.createServer() and http2.createSecureServer() servers in Node.js 26.x and 24.x.",
+      "recommendation": "No action required. The platform does not run an HTTP/2 server.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The vulnerable HTTP/2 server code is never used by the platform.\n"
+        }
+      ],
+      "cwes": [
+        400
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143936",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The issue is in the Node.js HTTP/2 server's session memory accounting. No process in the api, llt or web image runs an HTTP/2 server: each serves plain HTTP/1.1 through the Node.js http module.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143937",
+      "description": "A TLS session resumption flaw in Node.js lets a client authenticated with one TLS-PSK identity resume its session on a different server socket that would reject that identity, when several server sockets share one SecureContext with different pskCallback policies and no sessionIdContext. Affects Node.js 26.x, 24.x and 22.x.",
+      "recommendation": "No action required. The platform does not run a TLS server or use TLS pre-shared keys.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 6.8,
+          "severity": "medium",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The platform runs no TLS server and uses no TLS pre-shared keys.\n"
+        }
+      ],
+      "cwes": [
+        287
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143937",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The issue is in TLS session resumption on Node.js TLS servers that authenticate clients with pre-shared keys. No process in the api, llt or web image runs a TLS server: each listens for plain HTTP, and TLS for client traffic is terminated in front of the platform. The platform does not use TLS pre-shared keys anywhere.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
+        }
+      ]
+    },
+    {
       "id": "GHSA-r4xp-prcw-77qf",
       "description": "Better Auth from 1.5.0-beta.12 before 1.7.7 contains an authentication bypass vulnerability in the OAuth Proxy plugin that allows unauthenticated attackers to sign in as other users by forging encrypted profiles. When the proxy shares the global secret and cookie-stored state is used, attackers can obtain encrypted state for a fake profile with a victim's verified email to take over the account via implicit linking.",
       "recommendation": "No action required. The platform does not enable the better-auth OAuth Proxy plugin and disables account linking.",
@@ -4901,6 +5262,430 @@
               "status": "affected"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143938",
+      "description": "An incomplete fix in Node.js TLS lets a client authorized for the default hostname complete mutual TLS to a protected hostname whose certificate-less SNI context is configured with an empty ca list, as the handshake keeps the default context's client CA. Affects Node.js 26.x, 24.x and 22.x.",
+      "recommendation": "No action required. The platform does not run a TLS server or use client certificate authentication.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 6.8,
+          "severity": "medium",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The platform runs no TLS server, so client certificate checks are never performed by Node.js.\n"
+        }
+      ],
+      "cwes": [
+        295
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143938",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The issue is in client certificate checks on Node.js TLS servers with per-hostname SNI contexts. No process in the api, llt or web image runs a TLS server: each listens for plain HTTP, and TLS for client traffic is terminated in front of the platform. The platform does not authenticate users with TLS client certificates.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143940",
+      "description": "A client certificate revocation bypass in Node.js TLS lets a client present a revoked certificate to a hostname whose certificate-less SNI context sets only a certificate revocation list, because that context is skipped and the CRL never applied. Affects Node.js 26.x, 24.x and 22.x.",
+      "recommendation": "No action required. The platform does not run a TLS server or use client certificate authentication.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 6.8,
+          "severity": "medium",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The platform runs no TLS server, so client certificate checks are never performed by Node.js.\n"
+        }
+      ],
+      "cwes": [
+        295
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143940",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The issue is in certificate revocation checks on Node.js TLS servers with per-hostname SNI contexts. No process in the api, llt or web image runs a TLS server: each listens for plain HTTP, and TLS for client traffic is terminated in front of the platform. The platform does not authenticate users with TLS client certificates.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143947",
+      "description": "A client certificate authorization bypass in Node.js TLS lets a client authenticated for one SNI hostname resume its session on another hostname served by the same server that does not trust its certificate, when the server implements the external session cache through the newSession and resumeSession events, hosts several hostnames with server.addContext(), each with its own client CA, and requires client certificates. Affects Node.js 26.x, 24.x and 22.x.",
+      "recommendation": "No action required. The platform does not run a TLS server in Node.js.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 6.8,
+          "severity": "medium",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The platform runs no Node.js TLS server, so the session resumption path is never reached.\n"
+        }
+      ],
+      "cwes": [
+        295
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143947",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+          "title": "Node.js December 2026 Security Releases"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in the Node.js TLS server: it lets a client resume, under a second SNI hostname, a session it obtained under the first, when the server keeps an external session cache and serves several hostnames with their own client certificate authorities. None of the images runs a TLS server. The api and llt services listen over plain HTTP and the web image runs the Next.js server over plain HTTP; TLS is terminated in front of them. Nothing in the images creates an HTTPS, TLS or HTTP/2 secure server, adds SNI contexts, handles the newSession or resumeSession events, or requests client certificates.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143949",
+      "description": "An authorization bypass in Node.js net lets clients from blocked addresses reach a TCP server whose blockList stops being enforced after the server is transferred to a Worker with worker.postMessage(). The server rebuilt in the receiving Worker has no block list, so every connection is accepted. Affects Node.js 26.x and 24.x.",
+      "recommendation": "No action required. The platform does not use server block lists or transfer servers to Worker threads.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 4.8,
+          "severity": "medium",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The platform uses neither net.Server block lists nor server transfer to Worker threads.\n"
+        }
+      ],
+      "cwes": [
+        284
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143949",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+          "title": "Node.js December 2026 Security Releases"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw drops the blockList of a net.Server when the listening server is transferred to a Worker thread. No service in the api, llt or web image creates a server with a blockList, and none transfers a listening server to a Worker. Each image runs a single HTTP server in its main thread.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-144275",
+      "description": "An incomplete fix for CVE-2026-123871 in Node.js proxy support lets proxy credentials reach ERR_PROXY_INVALID_CONFIG and ERR_PROXY_TUNNEL error messages, and with NODE_USE_ENV_PROXY stderr, when the proxy URL cannot be parsed. These messages can reach container logs and log aggregation services. Affects Node.js 26.x, 24.x and 22.x.",
+      "recommendation": "No action required. Do not enable the built-in Node.js proxy support (NODE_USE_ENV_PROXY or --use-env-proxy) on the platform containers; configure an outbound proxy with HTTPS_PROXY as documented.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 6.2,
+          "severity": "medium",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:L/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The built-in Node.js proxy support is not enabled in the platform images.\n"
+        }
+      ],
+      "cwes": [
+        209
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144275",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+          "title": "Node.js December 2026 Security Releases"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in the proxy support built into Node.js, which is only active when NODE_USE_ENV_PROXY or the --use-env-proxy flag is set, or when an HTTP agent is created with the proxyEnv option. None of the images sets either, and the platform does not create agents with proxyEnv. Where the api honours an HTTPS_PROXY setting for outbound single sign-on requests, it reads the variable itself and hands it to the undici library's proxy agent, which does not go through the Node.js redaction code this flaw is in; the platform also redacts credentials itself when it reports the proxy it uses. The issue only arises if an operator enables the built-in Node.js proxy support themselves and supplies a proxy URL with credentials that cannot be parsed, and the leak is limited to that operator's own logs.",
+        "justification": "requires_configuration",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-144276",
+      "description": "An incomplete fix for CVE-2026-58040 in Node.js HTTPS lets a server certificate that fails a per-request checkServerIdentity callback be accepted when the request is made through http.request() with an explicit https.Agent, because such a request can be served on a kept-alive socket or resumed session established without the check. Affects Node.js 26.x, 24.x and 22.x.",
+      "recommendation": "No action required. The platform does not pin certificates on HTTP requests made through an agent.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 6.8,
+          "severity": "medium",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:C/C:N/I:N/A:N",
+          "justification": "No request in the platform combines http.request(), an https.Agent and a per-request checkServerIdentity callback.\n"
+        }
+      ],
+      "cwes": [
+        295
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144276",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+          "title": "Node.js December 2026 Security Releases"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw only affects an HTTPS request made through http.request() with an explicit https.Agent and its own checkServerIdentity callback for certificate pinning. Neither the platform code nor the libraries it ships make such a request. The only custom checkServerIdentity in the platform is on the PostgreSQL connection, which opens its TLS socket directly rather than through an HTTP agent, and the platform's shared HTTPS agent is used without per-request identity callbacks.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-144277",
+      "description": "An incomplete fix for CVE-2026-48934 in Node.js TLS lets a client skip hostname verification by resuming a session obtained from a connection made with rejectUnauthorized set to false, on a later connection with rejectUnauthorized set to true and the same servername. Affects Node.js 26.x, 24.x and 22.x.",
+      "recommendation": "No action required. The platform does not reuse TLS sessions from unverified connections.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 6.3,
+          "severity": "medium",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:L/UI:N/S:C/C:N/I:N/A:N",
+          "justification": "The platform never resumes a session from a connection made without certificate verification.\n"
+        }
+      ],
+      "cwes": [
+        295
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144277",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+          "title": "Node.js December 2026 Security Releases"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw needs a client that first connects with certificate verification turned off, keeps the TLS session, and later passes that session to tls.connect() on a connection with verification turned on. The platform never turns certificate verification off on its outbound connections, and nothing in the images carries a TLS session from one connection to another with a different verification setting: the PostgreSQL client does not reuse sessions, the single sign-on certificate probe opens a fresh verified connection each time, and the HTTP clients' session caches are kept per agent, whose verification setting does not change.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-144283",
+      "description": "An authorization bypass in Node.js HTTPS and HTTP/2 servers lets a client that the application refuses during the TLS handshake, by calling socket.destroy() in a secureConnection listener, still have requests that arrive in the same read processed by the request or stream handler. Affects Node.js 26.x, 24.x and 22.x.",
+      "recommendation": "No action required. The platform does not run an HTTPS or HTTP/2 server in Node.js.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv3",
+          "vector": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The platform runs no Node.js HTTPS or HTTP/2 server.\n"
+        }
+      ],
+      "cwes": [
+        284
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144283",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+          "title": "Node.js December 2026 Security Releases"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in the Node.js HTTPS and HTTP/2 servers, where a client that the application rejects during the TLS handshake can still have requests processed. None of the images runs an HTTPS or HTTP/2 server. The api and llt services listen over plain HTTP and the web image runs the Next.js server over plain HTTP; TLS is terminated in front of them. Nothing in the images listens for secureConnection or rejects clients in it.",
+        "justification": "code_not_reachable",
+        "response": [
+          "will_not_fix"
+        ],
+        "firstIssued": "2026-12-17T00:00:00Z",
+        "lastUpdated": "2026-12-17T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:generic/node"
         }
       ]
     },
