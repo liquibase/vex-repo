@@ -411,6 +411,67 @@
           ]
         }
       ]
+    },
+    {
+      "id": "CVE-2026-112307",
+      "description": "sqlparse through 0.6.0 contains a PHP code injection vulnerability that allows attackers to inject PHP expressions by supplying SQL text containing unescaped dollar signs. Attackers can embed ${expr} or {${expr}} sequences that OutputPHPFilter places in double-quoted strings, executing arbitrary PHP code when the generated snippet runs.",
+      "recommendation": "No action required. Authors of Python custom checks should not format untrusted SQL with output_format='php' and execute the result.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.3,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:L"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "Liquibase never formats SQL with sqlparse's PHP output mode and never executes generated PHP code, so the injection cannot occur through Liquibase.\n"
+        }
+      ],
+      "cwes": [
+        94
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-xmww-55xg-h3vc",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112307",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/sqlparse-through-0.6.0-php-code-injection-via-output-format-php",
+          "title": "VulnCheck Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The vulnerability is in sqlparse's OutputPHPFilter, which runs only when SQL is formatted with output_format='php' (or `sqlformat -l php`), and the resulting PHP snippet is then executed by a PHP interpreter. sqlparse is bundled only in the embedded GraalPy virtual environment of the Liquibase checks extension, where it is available to user-written Python custom checks. A source review found that none of the Liquibase Python modules or built-in check scripts import sqlparse, and nothing in Liquibase calls sqlparse.format with output_format='php', OutputPHPFilter or the sqlformat command line tool. Liquibase never generates or runs PHP code, so the vulnerable output filter is not reachable from Liquibase.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-23T00:00:00Z",
+        "lastUpdated": "2026-12-23T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:pypi/sqlparse",
+          "versions": [
+            {
+              "range": "vers:pypi/<=0.6.0",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
