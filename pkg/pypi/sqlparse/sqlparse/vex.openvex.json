@@ -1,8 +1,8 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-2cf11d68ff3721794e0f4bfd09e63fb59e66ba1c434a3fcdb86a5515b48a5dd0",
+  "@id": "merged-vex-188780f480097c94c4e6e21fcd4a0649d37b8f80c15558b39d82045e805d00f3",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-21T22:48:06.3216755Z",
+  "timestamp": "2026-12-23T15:38:41.60561836Z",
   "version": 1,
   "statements": [
     {
@@ -13,7 +13,7 @@
           "PYSEC-2023-87"
         ]
       },
-      "timestamp": "2026-12-21T22:48:06.305627295Z",
+      "timestamp": "2026-12-23T15:38:41.5247595Z",
       "products": [
         {
           "@id": "pkg:pypi/sqlparse"
@@ -32,7 +32,7 @@
           "PYSEC-2026-1940"
         ]
       },
-      "timestamp": "2026-12-21T22:48:05.963055014Z",
+      "timestamp": "2026-12-23T15:38:41.103433434Z",
       "products": [
         {
           "@id": "pkg:pypi/sqlparse"
@@ -44,13 +44,31 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-112307",
+        "aliases": [
+          "GHSA-xmww-55xg-h3vc"
+        ]
+      },
+      "timestamp": "2026-12-23T15:38:41.584844498Z",
+      "products": [
+        {
+          "@id": "pkg:pypi/sqlparse"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "sqlparse through 0.6.0 contains a PHP code injection vulnerability that allows attackers to inject PHP expressions by supplying SQL text containing unescaped dollar signs. Attackers can embed ${expr} or {${expr}} sequences that OutputPHPFilter places in double-quoted strings, executing arbitrary PHP code when the generated snippet runs.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The vulnerability is in sqlparse's OutputPHPFilter, which runs only when SQL is formatted with output_format='php' (or `sqlformat -l php`), and the resulting PHP snippet is then executed by a PHP interpreter. sqlparse is bundled only in the embedded GraalPy virtual environment of the Liquibase checks extension, where it is available to user-written Python custom checks. A source review found that none of the Liquibase Python modules or built-in check scripts import sqlparse, and nothing in Liquibase calls sqlparse.format with output_format='php', OutputPHPFilter or the sqlformat command line tool. Liquibase never generates or runs PHP code, so the vulnerable output filter is not reachable from Liquibase."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-54284",
         "aliases": [
           "GHSA-pwgv-4x5q-6m9f",
           "PYSEC-2026-3699"
         ]
       },
-      "timestamp": "2026-12-21T22:48:06.011903993Z",
+      "timestamp": "2026-12-23T15:38:41.165023849Z",
       "products": [
         {
           "@id": "pkg:pypi/sqlparse"
@@ -69,7 +87,7 @@
           "PYSEC-2026-3698"
         ]
       },
-      "timestamp": "2026-12-21T22:48:06.061023605Z",
+      "timestamp": "2026-12-23T15:38:41.22439161Z",
       "products": [
         {
           "@id": "pkg:pypi/sqlparse"
@@ -88,7 +106,7 @@
           "PYSEC-2026-3696"
         ]
       },
-      "timestamp": "2026-12-21T22:48:06.160685349Z",
+      "timestamp": "2026-12-23T15:38:41.34386367Z",
       "products": [
         {
           "@id": "pkg:pypi/sqlparse"
@@ -107,7 +125,7 @@
           "PYSEC-2026-3697"
         ]
       },
-      "timestamp": "2026-12-21T22:48:06.111093547Z",
+      "timestamp": "2026-12-23T15:38:41.284159508Z",
       "products": [
         {
           "@id": "pkg:pypi/sqlparse"
@@ -126,7 +144,7 @@
           "PYSEC-2026-3923"
         ]
       },
-      "timestamp": "2026-12-21T22:48:06.208987124Z",
+      "timestamp": "2026-12-23T15:38:41.403939412Z",
       "products": [
         {
           "@id": "pkg:pypi/sqlparse"
@@ -141,7 +159,7 @@
       "vulnerability": {
         "name": "GHSA-27jp-wm6q-gp25"
       },
-      "timestamp": "2026-12-21T22:48:06.257454238Z",
+      "timestamp": "2026-12-23T15:38:41.465000094Z",
       "products": [
         {
           "@id": "pkg:pypi/sqlparse"
