@@ -518,6 +518,183 @@
       ]
     },
     {
+      "id": "CVE-2026-111951",
+      "description": "When `curl -O -J` encounters a `Content-Disposition:` header lacking a usable `filename=`, it can prematurely open and truncate an existing file whose name matches the URL-derived output filename. If a later `Content-Disposition:` header specifies that same filename, curl terminates with return code 23, but the file has already been truncated, violating its documented no-overwrite behavior.",
+      "recommendation": "No action required. Liquibase Secure does not run curl or use libcurl. Images built after Ubuntu's fix (curl 8.5.0-2ubuntu10.17) get it through apt-get upgrade.",
+      "ratings": [
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "Liquibase Secure never runs curl or loads libcurl, so curl -O -J downloads never happen in the container.\n"
+        }
+      ],
+      "cwes": [
+        73
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-75wr-x764-6v29",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111951",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://curl.se/docs/CVE-2026-111951.html",
+          "title": "curl Advisory"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9886-1",
+          "title": "Ubuntu Security Notice USN-9886-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in the curl command-line tool's handling of the -O -J (remote-header-name) options, which can truncate an existing file when a Content-Disposition header lacks a usable filename; the libcurl library does not contain this code. Nothing in the runtime path of the Liquibase Secure images runs curl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. The only program in any image that loads libcurl is the curl command-line tool, which Liquibase never invokes (the image build itself downloads with wget), and the Liquibase CLI is a Java application that does not use libcurl. The images ship libcurl4t64 8.5.0-2ubuntu10.6 (5.0.3 and 5.1.0), 8.5.0-2ubuntu10.8 (5.1.1), 8.5.0-2ubuntu10.9 (5.2.0), 8.5.0-2ubuntu10.10 (5.2.1), 8.5.0-2ubuntu10.13 (5.2.2), 8.5.0-2ubuntu10.15 (6.0.0) and 8.5.0-2ubuntu10.16 (6.0.1 to 6.0.3); Ubuntu fixes this in 8.5.0-2ubuntu10.17.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-21T00:00:00Z",
+        "lastUpdated": "2026-12-21T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libcurl4t64",
+          "versions": [
+            {
+              "range": "vers:deb/<8.5.0-2ubuntu10.17",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-125700",
+      "description": "A flaw in libcurl makes use an already freed list of headers when the transfer first sent an email over SMTP or IMAP, the header list is cleared and then the curl handle is duplicated.",
+      "recommendation": "No action required. Liquibase Secure does not run curl or use libcurl. Images built after Ubuntu's fix (curl 8.5.0-2ubuntu10.17) get it through apt-get upgrade.",
+      "ratings": [
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Liquibase Secure never runs curl or loads libcurl, so libcurl SMTP or IMAP transfers never happen in the container.\n"
+        }
+      ],
+      "cwes": [
+        416
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-x23f-59c7-fvm2",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-125700",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://curl.se/docs/CVE-2026-125700.html",
+          "title": "curl Advisory"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9886-1",
+          "title": "Ubuntu Security Notice USN-9886-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is a use-after-free in libcurl, reached only when a transfer sends email over SMTP or IMAP, its header list is cleared and the curl handle is then duplicated. Nothing in the runtime path of the Liquibase Secure images runs curl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. The only program in any image that loads libcurl is the curl command-line tool, which Liquibase never invokes (the image build itself downloads with wget), and the Liquibase CLI is a Java application that does not use libcurl. The images ship libcurl4t64 8.5.0-2ubuntu10.6 (5.0.3 and 5.1.0), 8.5.0-2ubuntu10.8 (5.1.1), 8.5.0-2ubuntu10.9 (5.2.0), 8.5.0-2ubuntu10.10 (5.2.1), 8.5.0-2ubuntu10.13 (5.2.2), 8.5.0-2ubuntu10.15 (6.0.0) and 8.5.0-2ubuntu10.16 (6.0.1 to 6.0.3); Ubuntu fixes this in 8.5.0-2ubuntu10.17.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-21T00:00:00Z",
+        "lastUpdated": "2026-12-21T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libcurl4t64",
+          "versions": [
+            {
+              "range": "vers:deb/<8.5.0-2ubuntu10.17",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-8926",
+      "description": "When asking curl to use a `.netrc` file to find credentials and at the same time specifying a URL with a username (without a password), like `https://user@example.com/`, curl could wrongly get and use the password for another user set in the `.netrc` file for that host if such a one exists and there is no match for the specified user.",
+      "recommendation": "No action required. Liquibase Secure does not run curl or use libcurl. Images built after Ubuntu's fix (curl 8.5.0-2ubuntu10.17) get it through apt-get upgrade.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 9.1,
+          "severity": "critical",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Liquibase Secure never runs curl or loads libcurl, so curl .netrc lookups never happen in the container.\n"
+        }
+      ],
+      "cwes": [
+        522
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-vw2x-3w8j-rq82",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-8926",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://curl.se/docs/CVE-2026-8926.html",
+          "title": "curl Advisory"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9886-1",
+          "title": "Ubuntu Security Notice USN-9886-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in curl's .netrc credential lookup, reached only when curl is asked to read a .netrc file and is given a URL with a username but no password. Nothing in the runtime path of the Liquibase Secure images runs curl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. The only program in any image that loads libcurl is the curl command-line tool, which Liquibase never invokes (the image build itself downloads with wget), and the Liquibase CLI is a Java application that does not use libcurl. The images ship libcurl4t64 8.5.0-2ubuntu10.6 (5.0.3 and 5.1.0), 8.5.0-2ubuntu10.8 (5.1.1), 8.5.0-2ubuntu10.9 (5.2.0), 8.5.0-2ubuntu10.10 (5.2.1), 8.5.0-2ubuntu10.13 (5.2.2), 8.5.0-2ubuntu10.15 (6.0.0) and 8.5.0-2ubuntu10.16 (6.0.1 to 6.0.3); Ubuntu fixes this in 8.5.0-2ubuntu10.17.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-21T00:00:00Z",
+        "lastUpdated": "2026-12-21T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libcurl4t64",
+          "versions": [
+            {
+              "range": "vers:deb/<8.5.0-2ubuntu10.17",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2025-14524",
       "description": "When an OAuth2 bearer token is used for an HTTP(S) transfer, and that transfer performs a cross-protocol redirect to a second URL that uses an IMAP, LDAP, POP3 or SMTP scheme, curl might wrongly pass on the bearer token to the new target host.",
       "recommendation": "No action required. Liquibase Secure does not perform libcurl transfers at runtime.",
