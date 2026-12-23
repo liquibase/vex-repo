@@ -1,8 +1,8 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-130d96a65f78412fe87043207f4310e923ac1a22380476ff72698a97a0586e2d",
+  "@id": "merged-vex-68c834d4ff9acfe9253c5461641d463836fb94b4d4d8c9bf4bef6e4632fef727",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-23T17:47:37.43700276Z",
+  "timestamp": "2026-12-23T18:00:51.700162589Z",
   "version": 1,
   "statements": [
     {
@@ -12,7 +12,7 @@
           "CURL-CVE-2025-0167"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.751160294Z",
+      "timestamp": "2026-12-23T18:00:50.932727746Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -30,7 +30,7 @@
           "CURL-CVE-2025-10148"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.811999793Z",
+      "timestamp": "2026-12-23T18:00:51.009175338Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -48,7 +48,7 @@
           "CURL-CVE-2025-14017"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.510579635Z",
+      "timestamp": "2026-12-23T18:00:50.713062996Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -66,7 +66,7 @@
           "CURL-CVE-2025-14524"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.570244786Z",
+      "timestamp": "2026-12-23T18:00:50.768221445Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -84,7 +84,7 @@
           "CURL-CVE-2025-14819"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.873152429Z",
+      "timestamp": "2026-12-23T18:00:51.062202178Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -102,7 +102,7 @@
           "CURL-CVE-2025-15079"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.631027027Z",
+      "timestamp": "2026-12-23T18:00:50.819986769Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -120,7 +120,7 @@
           "CURL-CVE-2025-15224"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.691012041Z",
+      "timestamp": "2026-12-23T18:00:50.872726658Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -138,7 +138,7 @@
           "CURL-CVE-2026-10536"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.424738778Z",
+      "timestamp": "2026-12-23T18:00:49.791501255Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -151,12 +151,27 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-111951"
+      },
+      "timestamp": "2026-12-23T18:00:51.579756555Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/curl"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "When `curl -O -J` encounters a `Content-Disposition:` header lacking a usable `filename=`, it can prematurely open and truncate an existing file whose name matches the URL-derived output filename. If a later `Content-Disposition:` header specifies that same filename, curl terminates with return code 23, but the file has already been truncated, violating its documented no-overwrite behavior.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the curl command-line tool's handling of the -O -J (remote-header-name) options, which can truncate an existing file when a Content-Disposition header lacks a usable filename; the libcurl library does not contain this code. Nothing in the runtime path of the Liquibase Secure images runs curl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. The only program in any image that loads libcurl is the curl command-line tool, which Liquibase never invokes (the image build itself downloads with wget), and the Liquibase CLI is a Java application that does not use libcurl. The images ship curl 8.5.0-2ubuntu10.6 (5.0.3 and 5.1.0), 8.5.0-2ubuntu10.8 (5.1.1), 8.5.0-2ubuntu10.9 (5.2.0), 8.5.0-2ubuntu10.10 (5.2.1), 8.5.0-2ubuntu10.13 (5.2.2), 8.5.0-2ubuntu10.15 (6.0.0) and 8.5.0-2ubuntu10.16 (6.0.1 to 6.0.3); Ubuntu fixes this in 8.5.0-2ubuntu10.17."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-11856",
         "aliases": [
           "CURL-CVE-2026-11856"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.06200295Z",
+      "timestamp": "2026-12-23T18:00:49.484831583Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -169,12 +184,30 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-125700",
+        "aliases": [
+          "CURL-CVE-2026-125700"
+        ]
+      },
+      "timestamp": "2026-12-23T18:00:51.631367703Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/curl"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "A flaw in libcurl makes use an already freed list of headers when the transfer first sent an email over SMTP or IMAP, the header list is cleared and then the curl handle is duplicated.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is a use-after-free in libcurl, reached only when a transfer sends email over SMTP or IMAP, its header list is cleared and the curl handle is then duplicated. Nothing in the runtime path of the Liquibase Secure images runs curl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. The only program in any image that loads libcurl is the curl command-line tool, which Liquibase never invokes (the image build itself downloads with wget), and the Liquibase CLI is a Java application that does not use libcurl. The images ship curl 8.5.0-2ubuntu10.6 (5.0.3 and 5.1.0), 8.5.0-2ubuntu10.8 (5.1.1), 8.5.0-2ubuntu10.9 (5.2.0), 8.5.0-2ubuntu10.10 (5.2.1), 8.5.0-2ubuntu10.13 (5.2.2), 8.5.0-2ubuntu10.15 (6.0.0) and 8.5.0-2ubuntu10.16 (6.0.1 to 6.0.3); Ubuntu fixes this in 8.5.0-2ubuntu10.17."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-13608",
         "aliases": [
           "CURL-CVE-2026-13608"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.365249153Z",
+      "timestamp": "2026-12-23T18:00:49.741393391Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -192,7 +225,7 @@
           "CURL-CVE-2026-18924"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.182924197Z",
+      "timestamp": "2026-12-23T18:00:49.586884839Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -210,7 +243,7 @@
           "CURL-CVE-2026-1965"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.450733611Z",
+      "timestamp": "2026-12-23T18:00:50.662396405Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -228,7 +261,7 @@
           "CURL-CVE-2026-19931"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.123222929Z",
+      "timestamp": "2026-12-23T18:00:49.535998585Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -246,7 +279,7 @@
           "CURL-CVE-2026-3783"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.787762409Z",
+      "timestamp": "2026-12-23T18:00:50.10011266Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -264,7 +297,7 @@
           "CURL-CVE-2026-3784"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.848398074Z",
+      "timestamp": "2026-12-23T18:00:50.15154602Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -282,7 +315,7 @@
           "CURL-CVE-2026-4873"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.908457574Z",
+      "timestamp": "2026-12-23T18:00:50.201924964Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -300,7 +333,7 @@
           "CURL-CVE-2026-5545"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.208981038Z",
+      "timestamp": "2026-12-23T18:00:50.457120566Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -318,7 +351,7 @@
           "CURL-CVE-2026-5773"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.270336141Z",
+      "timestamp": "2026-12-23T18:00:50.507849234Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -336,7 +369,7 @@
           "CURL-CVE-2026-6253"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.330645862Z",
+      "timestamp": "2026-12-23T18:00:50.55916424Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -354,7 +387,7 @@
           "CURL-CVE-2026-6276"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.390860142Z",
+      "timestamp": "2026-12-23T18:00:50.611238179Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -372,7 +405,7 @@
           "CURL-CVE-2026-6429"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.968879483Z",
+      "timestamp": "2026-12-23T18:00:50.252983523Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -390,7 +423,7 @@
           "CURL-CVE-2026-7168"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.028485345Z",
+      "timestamp": "2026-12-23T18:00:50.303526543Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -408,7 +441,7 @@
           "CURL-CVE-2026-80230"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.304324557Z",
+      "timestamp": "2026-12-23T18:00:49.690201627Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -426,7 +459,7 @@
           "CURL-CVE-2026-82209"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.243343297Z",
+      "timestamp": "2026-12-23T18:00:49.638491587Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -444,7 +477,7 @@
           "CURL-CVE-2026-8286"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.087951688Z",
+      "timestamp": "2026-12-23T18:00:50.354951421Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -462,7 +495,7 @@
           "CURL-CVE-2026-8458"
         ]
       },
-      "timestamp": "2026-12-23T17:47:36.147914899Z",
+      "timestamp": "2026-12-23T18:00:50.406163106Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -477,7 +510,7 @@
       "vulnerability": {
         "name": "CVE-2026-86409"
       },
-      "timestamp": "2026-12-23T17:47:36.934046909Z",
+      "timestamp": "2026-12-23T18:00:51.115346273Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -492,7 +525,7 @@
       "vulnerability": {
         "name": "CVE-2026-86414"
       },
-      "timestamp": "2026-12-23T17:47:36.994014299Z",
+      "timestamp": "2026-12-23T18:00:51.167812203Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -507,7 +540,7 @@
       "vulnerability": {
         "name": "CVE-2026-87862"
       },
-      "timestamp": "2026-12-23T17:47:37.055060875Z",
+      "timestamp": "2026-12-23T18:00:51.220223563Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -522,7 +555,7 @@
       "vulnerability": {
         "name": "CVE-2026-87863"
       },
-      "timestamp": "2026-12-23T17:47:37.115004125Z",
+      "timestamp": "2026-12-23T18:00:51.273811626Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -537,7 +570,7 @@
       "vulnerability": {
         "name": "CVE-2026-87864"
       },
-      "timestamp": "2026-12-23T17:47:37.175020154Z",
+      "timestamp": "2026-12-23T18:00:51.32602218Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -555,7 +588,7 @@
           "CURL-CVE-2026-8924"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.484877104Z",
+      "timestamp": "2026-12-23T18:00:49.843543312Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -573,7 +606,7 @@
           "CURL-CVE-2026-8925"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.545737156Z",
+      "timestamp": "2026-12-23T18:00:49.896430272Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -586,12 +619,30 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-8926",
+        "aliases": [
+          "CURL-CVE-2026-8926"
+        ]
+      },
+      "timestamp": "2026-12-23T18:00:51.681773571Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/curl"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "When asking curl to use a `.netrc` file to find credentials and at the same time specifying a URL with a username (without a password), like `https://user@example.com/`, curl could wrongly get and use the password for another user set in the `.netrc` file for that host if such a one exists and there is no match for the specified user.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in curl's .netrc credential lookup, reached only when curl is asked to read a .netrc file and is given a URL with a username but no password. Nothing in the runtime path of the Liquibase Secure images runs curl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. The only program in any image that loads libcurl is the curl command-line tool, which Liquibase never invokes (the image build itself downloads with wget), and the Liquibase CLI is a Java application that does not use libcurl. The images ship curl 8.5.0-2ubuntu10.6 (5.0.3 and 5.1.0), 8.5.0-2ubuntu10.8 (5.1.1), 8.5.0-2ubuntu10.9 (5.2.0), 8.5.0-2ubuntu10.10 (5.2.1), 8.5.0-2ubuntu10.13 (5.2.2), 8.5.0-2ubuntu10.15 (6.0.0) and 8.5.0-2ubuntu10.16 (6.0.1 to 6.0.3); Ubuntu fixes this in 8.5.0-2ubuntu10.17."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-8927",
         "aliases": [
           "CURL-CVE-2026-8927"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.60607112Z",
+      "timestamp": "2026-12-23T18:00:49.947313172Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -609,7 +660,7 @@
           "CURL-CVE-2026-8932"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.666258748Z",
+      "timestamp": "2026-12-23T18:00:49.998215591Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -624,7 +675,7 @@
       "vulnerability": {
         "name": "CVE-2026-92388"
       },
-      "timestamp": "2026-12-23T17:47:37.235277584Z",
+      "timestamp": "2026-12-23T18:00:51.377446267Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -639,7 +690,7 @@
       "vulnerability": {
         "name": "CVE-2026-92389"
       },
-      "timestamp": "2026-12-23T17:47:37.296919383Z",
+      "timestamp": "2026-12-23T18:00:51.427863476Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -654,7 +705,7 @@
       "vulnerability": {
         "name": "CVE-2026-92391"
       },
-      "timestamp": "2026-12-23T17:47:37.356219817Z",
+      "timestamp": "2026-12-23T18:00:51.47851452Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -669,7 +720,7 @@
       "vulnerability": {
         "name": "CVE-2026-94266"
       },
-      "timestamp": "2026-12-23T17:47:37.415273376Z",
+      "timestamp": "2026-12-23T18:00:51.528654642Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"
@@ -687,7 +738,7 @@
           "CURL-CVE-2026-9547"
         ]
       },
-      "timestamp": "2026-12-23T17:47:35.727236287Z",
+      "timestamp": "2026-12-23T18:00:50.049426985Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/curl"

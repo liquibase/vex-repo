@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-3dabf29312eb54b185365c51ed08881fcd01deee750e9cff6961e723425e6bba",
+  "@id": "merged-vex-594469d6545848f1f81334903c616012311e69aee633d761aa752814ea674ced",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-23T17:48:15.436591835Z",
+  "timestamp": "2026-12-23T18:01:24.598278963Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2025-15649"
       },
-      "timestamp": "2026-12-23T17:48:14.325966659Z",
+      "timestamp": "2026-12-23T18:01:23.34782744Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -24,7 +24,7 @@
       "vulnerability": {
         "name": "CVE-2026-12087"
       },
-      "timestamp": "2026-12-23T17:48:14.385684775Z",
+      "timestamp": "2026-12-23T18:01:23.399712965Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -39,7 +39,7 @@
       "vulnerability": {
         "name": "CVE-2026-13221"
       },
-      "timestamp": "2026-12-23T17:48:14.444802674Z",
+      "timestamp": "2026-12-23T18:01:23.452372049Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -52,9 +52,69 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-139841"
+      },
+      "timestamp": "2026-12-23T18:01:24.3248087Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "File::Path versions before 2.21 for Perl change the mode or owner of arbitrary files when a directory just created by make_path is replaced with a symlink.  File::Path creates and removes directory trees.  When given the chmod, owner or group options, make_path and mkpath create each directory and then apply chown and chmod to its pathname, with no check that it still names that directory.  A local user who can write to the parent directory can swap in a symlink between the two steps, so a privileged caller changes the mode or owner of the symlink's target.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the File::Path Perl module and is triggered only when a Perl program calls make_path or mkpath with the chmod, owner or group options in a directory a local attacker can write. Nothing in the runtime path of the Liquibase Secure images runs perl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. perl-base is the only Perl package installed (perl, perl-modules-5.38 and libperl5.38t64 are not installed in any image), so no Perl library or program links or embeds the interpreter. The images ship perl-base 5.38.2-3.2ubuntu0.2 (5.0.3 to 5.2.1), 5.38.2-3.2ubuntu0.6 (5.2.2 to 6.0.1) and 5.38.2-3.2ubuntu0.7 (6.0.2 and 6.0.3); Ubuntu fixes this in 5.38.2-3.2ubuntu0.9."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139842"
+      },
+      "timestamp": "2026-12-23T18:01:24.376325579Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "File::Path versions before 2.21 for Perl allow CPU and memory exhaustion via a long path of many components in make_path.  File::Path creates and removes directory trees.  For a missing directory, make_path and mkpath recurse on the parent before calling mkdir, and every level holds its own copy of the path. A path longer than the system allows fails every lookup, so the recursion runs once per component before the first mkdir fails. CPU time and memory grow with the square of the path length.  An attacker who can supply a path to make_path can exhaust CPU and memory with a single long path.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the File::Path Perl module and is triggered only when a Perl program calls make_path or mkpath with an attacker-supplied path. Nothing in the runtime path of the Liquibase Secure images runs perl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. perl-base is the only Perl package installed (perl, perl-modules-5.38 and libperl5.38t64 are not installed in any image), so no Perl library or program links or embeds the interpreter. The images ship perl-base 5.38.2-3.2ubuntu0.2 (5.0.3 to 5.2.1), 5.38.2-3.2ubuntu0.6 (5.2.2 to 6.0.1) and 5.38.2-3.2ubuntu0.7 (6.0.2 and 6.0.3); Ubuntu fixes this in 5.38.2-3.2ubuntu0.9."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139843"
+      },
+      "timestamp": "2026-12-23T18:01:24.42674234Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "File::Path versions before 2.21 for Perl allow memory exhaustion via a deeply nested directory tree in remove_tree.  File::Path creates and removes directory trees.  At every directory level, remove_tree and rmtree keep the path from the top of the tree to the current entry, once for messages and once as the prefix passed to the next level. The walk uses chdir, so the system's path length limit does not bound the depth, and memory grows with the square of the depth.  A local user who can create directories in a tree that another process removes can exhaust that process's memory.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the File::Path Perl module and is triggered only when a Perl program calls remove_tree or rmtree on a directory tree a local attacker can write. Nothing in the runtime path of the Liquibase Secure images runs perl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. perl- base is the only Perl package installed (perl, perl-modules-5.38 and libperl5.38t64 are not installed in any image), so no Perl library or program links or embeds the interpreter. The images ship perl-base 5.38.2-3.2ubuntu0.2 (5.0.3 to 5.2.1), 5.38.2-3.2ubuntu0.6 (5.2.2 to 6.0.1) and 5.38.2-3.2ubuntu0.7 (6.0.2 and 6.0.3); Ubuntu fixes this in 5.38.2-3.2ubuntu0.9."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139845"
+      },
+      "timestamp": "2026-12-23T18:01:24.477657875Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "File::Path versions from 2.12_008 before 2.21 for Perl block indefinitely in remove_tree when a directory is replaced with a symlink to a FIFO.  File::Path creates and removes directory trees.  When remove_tree or rmtree cannot chdir into an entry that lstat reported as a directory, they open it by name to change its permissions, and compare the handle with the lstat result only afterwards. The open follows symlinks and blocks. If the entry was replaced with a symlink to a FIFO after the lstat, the chdir fails and the open waits for a writer.  A local user who can rename entries in a tree that another process removes can hang that process.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the File::Path Perl module and is triggered only when a Perl program calls remove_tree or rmtree on a directory tree a local attacker can rename entries in. Nothing in the runtime path of the Liquibase Secure images runs perl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. perl-base is the only Perl package installed (perl, perl-modules-5.38 and libperl5.38t64 are not installed in any image), so no Perl library or program links or embeds the interpreter. The images ship perl-base 5.38.2-3.2ubuntu0.2 (5.0.3 to 5.2.1), 5.38.2-3.2ubuntu0.6 (5.2.2 to 6.0.1) and 5.38.2-3.2ubuntu0.7 (6.0.2 and 6.0.3); Ubuntu fixes this in 5.38.2-3.2ubuntu0.9."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-148636"
       },
-      "timestamp": "2026-12-23T17:48:15.353655892Z",
+      "timestamp": "2026-12-23T18:01:24.222991681Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -67,9 +127,39 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-151128"
+      },
+      "timestamp": "2026-12-23T18:01:24.528769618Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "Module::Load versions before 0.40 for Perl allow code injection through the package, module and import names passed to load_remote and autoload_remote.  Module::Load loads modules and files at runtime.  Both functions build a Perl statement from these values and run it with a string eval. Nothing checks them, so a semicolon in the package name, a single quote in the module name or a slash in an import name ends the surrounding syntax, and the rest of the value runs as code.  An attacker who can choose any of these values can run arbitrary Perl code in the process.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the Module::Load Perl module and is triggered only when a Perl program calls load_remote or autoload_remote with attacker-chosen package, module or import names. Nothing in the runtime path of the Liquibase Secure images runs perl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. perl-base is the only Perl package installed (perl, perl-modules-5.38 and libperl5.38t64 are not installed in any image), so no Perl library or program links or embeds the interpreter. Module::Load is not in the images either: Module/Load.pm ships in perl-modules-5.38, not in perl-base. The images ship perl-base 5.38.2-3.2ubuntu0.2 (5.0.3 to 5.2.1), 5.38.2-3.2ubuntu0.6 (5.2.2 to 6.0.1) and 5.38.2-3.2ubuntu0.7 (6.0.2 and 6.0.3); Ubuntu fixes this in 5.38.2-3.2ubuntu0.9."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151129"
+      },
+      "timestamp": "2026-12-23T18:01:24.580289532Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/perl-base"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "Module::Load versions from 0.22 before 0.40 for Perl allow files outside of @INC to be loaded via module names with repeated leading separators. Module::Load loads modules and files at runtime.  This is an incomplete fix of CVE-2011-10043. Version 0.22 removes a single leading empty element when it splits a module name into path components. A name with two or more leading separators, such as \"::::tmp::x\" or \"''tmp'x\", keeps an empty first element, so it becomes the absolute path /tmp/x.pm and is loaded without searching @INC. These names contain only word characters and separators, so load treats them as module names and a check such as /^[\\w:]+$/ accepts them.  An attacker who can choose a module name passed to load or autoload, and can place a file at a path made of word characters, can run that file as Perl code.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the Module::Load Perl module and is triggered only when a Perl program calls load or autoload with an attacker-chosen module name. Nothing in the runtime path of the Liquibase Secure images runs perl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. perl-base is the only Perl package installed (perl, perl-modules-5.38 and libperl5.38t64 are not installed in any image), so no Perl library or program links or embeds the interpreter. Module::Load is not in the images either: Module/Load.pm ships in perl-modules-5.38, not in perl-base. The images ship perl-base 5.38.2-3.2ubuntu0.2 (5.0.3 to 5.2.1), 5.38.2-3.2ubuntu0.6 (5.2.2 to 6.0.1) and 5.38.2-3.2ubuntu0.7 (6.0.2 and 6.0.3); Ubuntu fixes this in 5.38.2-3.2ubuntu0.9."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-15534"
       },
-      "timestamp": "2026-12-23T17:48:14.504426642Z",
+      "timestamp": "2026-12-23T18:01:23.50229262Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -84,7 +174,7 @@
       "vulnerability": {
         "name": "CVE-2026-19487"
       },
-      "timestamp": "2026-12-23T17:48:14.565335272Z",
+      "timestamp": "2026-12-23T18:01:23.554365797Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -99,7 +189,7 @@
       "vulnerability": {
         "name": "CVE-2026-40558"
       },
-      "timestamp": "2026-12-23T17:48:15.415583564Z",
+      "timestamp": "2026-12-23T18:01:24.274184234Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -114,7 +204,7 @@
       "vulnerability": {
         "name": "CVE-2026-42496"
       },
-      "timestamp": "2026-12-23T17:48:14.808917683Z",
+      "timestamp": "2026-12-23T18:01:23.762285414Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -129,7 +219,7 @@
       "vulnerability": {
         "name": "CVE-2026-42497"
       },
-      "timestamp": "2026-12-23T17:48:14.868777183Z",
+      "timestamp": "2026-12-23T18:01:23.814738289Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -144,7 +234,7 @@
       "vulnerability": {
         "name": "CVE-2026-48959"
       },
-      "timestamp": "2026-12-23T17:48:14.929819932Z",
+      "timestamp": "2026-12-23T18:01:23.866666983Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -159,7 +249,7 @@
       "vulnerability": {
         "name": "CVE-2026-48962"
       },
-      "timestamp": "2026-12-23T17:48:14.990151454Z",
+      "timestamp": "2026-12-23T18:01:23.917502064Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -174,7 +264,7 @@
       "vulnerability": {
         "name": "CVE-2026-57432"
       },
-      "timestamp": "2026-12-23T17:48:15.050066487Z",
+      "timestamp": "2026-12-23T18:01:23.96892516Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -189,7 +279,7 @@
       "vulnerability": {
         "name": "CVE-2026-57433"
       },
-      "timestamp": "2026-12-23T17:48:15.110936745Z",
+      "timestamp": "2026-12-23T18:01:24.019081669Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -204,7 +294,7 @@
       "vulnerability": {
         "name": "CVE-2026-68914"
       },
-      "timestamp": "2026-12-23T17:48:14.686265553Z",
+      "timestamp": "2026-12-23T18:01:23.659551789Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -219,7 +309,7 @@
       "vulnerability": {
         "name": "CVE-2026-7017"
       },
-      "timestamp": "2026-12-23T17:48:15.170410639Z",
+      "timestamp": "2026-12-23T18:01:24.069581377Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -234,7 +324,7 @@
       "vulnerability": {
         "name": "CVE-2026-77568"
       },
-      "timestamp": "2026-12-23T17:48:14.746267677Z",
+      "timestamp": "2026-12-23T18:01:23.711138044Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -249,7 +339,7 @@
       "vulnerability": {
         "name": "CVE-2026-82560"
       },
-      "timestamp": "2026-12-23T17:48:14.625959613Z",
+      "timestamp": "2026-12-23T18:01:23.606393932Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -264,7 +354,7 @@
       "vulnerability": {
         "name": "CVE-2026-8376"
       },
-      "timestamp": "2026-12-23T17:48:15.231293834Z",
+      "timestamp": "2026-12-23T18:01:24.121208974Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"
@@ -279,7 +369,7 @@
       "vulnerability": {
         "name": "CVE-2026-9538"
       },
-      "timestamp": "2026-12-23T17:48:15.293167365Z",
+      "timestamp": "2026-12-23T18:01:24.171552037Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/perl-base"

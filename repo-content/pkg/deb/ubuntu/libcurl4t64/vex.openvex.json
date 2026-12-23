@@ -1,8 +1,8 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-4256fd8ed391723b094d5992b520b51b61a4cd5f90c4dc4d975b614dbaa5dd16",
+  "@id": "merged-vex-9ec55a8df533b14ab6639643fb4ef02996274f1c2e203eb8c47b0ee1cdc10af2",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-23T17:47:47.31029118Z",
+  "timestamp": "2026-12-23T18:01:00.267975364Z",
   "version": 1,
   "statements": [
     {
@@ -12,7 +12,7 @@
           "CURL-CVE-2025-0167"
         ]
       },
-      "timestamp": "2026-12-23T17:47:46.620082204Z",
+      "timestamp": "2026-12-23T18:00:59.533457404Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -30,7 +30,7 @@
           "CURL-CVE-2025-10148"
         ]
       },
-      "timestamp": "2026-12-23T17:47:46.681471922Z",
+      "timestamp": "2026-12-23T18:00:59.584790389Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -48,7 +48,7 @@
           "CURL-CVE-2025-14017"
         ]
       },
-      "timestamp": "2026-12-23T17:47:46.377619652Z",
+      "timestamp": "2026-12-23T18:00:59.328254487Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -66,7 +66,7 @@
           "CURL-CVE-2025-14524"
         ]
       },
-      "timestamp": "2026-12-23T17:47:46.438313176Z",
+      "timestamp": "2026-12-23T18:00:59.379094879Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -84,7 +84,7 @@
           "CURL-CVE-2025-14819"
         ]
       },
-      "timestamp": "2026-12-23T17:47:46.741298158Z",
+      "timestamp": "2026-12-23T18:00:59.635110568Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -102,7 +102,7 @@
           "CURL-CVE-2025-15079"
         ]
       },
-      "timestamp": "2026-12-23T17:47:46.499360474Z",
+      "timestamp": "2026-12-23T18:00:59.43075683Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -120,7 +120,7 @@
           "CURL-CVE-2025-15224"
         ]
       },
-      "timestamp": "2026-12-23T17:47:46.559099296Z",
+      "timestamp": "2026-12-23T18:00:59.482101503Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -133,12 +133,45 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-111951"
+      },
+      "timestamp": "2026-12-23T18:01:00.148675418Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libcurl4t64"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "When `curl -O -J` encounters a `Content-Disposition:` header lacking a usable `filename=`, it can prematurely open and truncate an existing file whose name matches the URL-derived output filename. If a later `Content-Disposition:` header specifies that same filename, curl terminates with return code 23, but the file has already been truncated, violating its documented no-overwrite behavior.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in the curl command-line tool's handling of the -O -J (remote-header-name) options, which can truncate an existing file when a Content-Disposition header lacks a usable filename; the libcurl library does not contain this code. Nothing in the runtime path of the Liquibase Secure images runs curl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. The only program in any image that loads libcurl is the curl command-line tool, which Liquibase never invokes (the image build itself downloads with wget), and the Liquibase CLI is a Java application that does not use libcurl. The images ship libcurl4t64 8.5.0-2ubuntu10.6 (5.0.3 and 5.1.0), 8.5.0-2ubuntu10.8 (5.1.1), 8.5.0-2ubuntu10.9 (5.2.0), 8.5.0-2ubuntu10.10 (5.2.1), 8.5.0-2ubuntu10.13 (5.2.2), 8.5.0-2ubuntu10.15 (6.0.0) and 8.5.0-2ubuntu10.16 (6.0.1 to 6.0.3); Ubuntu fixes this in 8.5.0-2ubuntu10.17."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-125700",
+        "aliases": [
+          "CURL-CVE-2026-125700"
+        ]
+      },
+      "timestamp": "2026-12-23T18:01:00.199395092Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libcurl4t64"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "A flaw in libcurl makes use an already freed list of headers when the transfer first sent an email over SMTP or IMAP, the header list is cleared and then the curl handle is duplicated.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is a use-after-free in libcurl, reached only when a transfer sends email over SMTP or IMAP, its header list is cleared and the curl handle is then duplicated. Nothing in the runtime path of the Liquibase Secure images runs curl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. The only program in any image that loads libcurl is the curl command-line tool, which Liquibase never invokes (the image build itself downloads with wget), and the Liquibase CLI is a Java application that does not use libcurl. The images ship libcurl4t64 8.5.0-2ubuntu10.6 (5.0.3 and 5.1.0), 8.5.0-2ubuntu10.8 (5.1.1), 8.5.0-2ubuntu10.9 (5.2.0), 8.5.0-2ubuntu10.10 (5.2.1), 8.5.0-2ubuntu10.13 (5.2.2), 8.5.0-2ubuntu10.15 (6.0.0) and 8.5.0-2ubuntu10.16 (6.0.1 to 6.0.3); Ubuntu fixes this in 8.5.0-2ubuntu10.17."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-1965",
         "aliases": [
           "CURL-CVE-2026-1965"
         ]
       },
-      "timestamp": "2026-12-23T17:47:46.317041218Z",
+      "timestamp": "2026-12-23T18:00:59.277850176Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -153,7 +186,7 @@
       "vulnerability": {
         "name": "CVE-2026-86409"
       },
-      "timestamp": "2026-12-23T17:47:46.801829982Z",
+      "timestamp": "2026-12-23T18:00:59.686396349Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -168,7 +201,7 @@
       "vulnerability": {
         "name": "CVE-2026-86414"
       },
-      "timestamp": "2026-12-23T17:47:46.862756594Z",
+      "timestamp": "2026-12-23T18:00:59.738608093Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -183,7 +216,7 @@
       "vulnerability": {
         "name": "CVE-2026-87862"
       },
-      "timestamp": "2026-12-23T17:47:46.923991736Z",
+      "timestamp": "2026-12-23T18:00:59.789017441Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -198,7 +231,7 @@
       "vulnerability": {
         "name": "CVE-2026-87863"
       },
-      "timestamp": "2026-12-23T17:47:46.985393776Z",
+      "timestamp": "2026-12-23T18:00:59.841089184Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -213,7 +246,7 @@
       "vulnerability": {
         "name": "CVE-2026-87864"
       },
-      "timestamp": "2026-12-23T17:47:47.046534186Z",
+      "timestamp": "2026-12-23T18:00:59.891938269Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -226,9 +259,27 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-8926",
+        "aliases": [
+          "CURL-CVE-2026-8926"
+        ]
+      },
+      "timestamp": "2026-12-23T18:01:00.250184579Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libcurl4t64"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "When asking curl to use a `.netrc` file to find credentials and at the same time specifying a URL with a username (without a password), like `https://user@example.com/`, curl could wrongly get and use the password for another user set in the `.netrc` file for that host if such a one exists and there is no match for the specified user.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in curl's .netrc credential lookup, reached only when curl is asked to read a .netrc file and is given a URL with a username but no password. Nothing in the runtime path of the Liquibase Secure images runs curl: the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI (a Java application started from a shell script) or a command the operator supplies. The only program in any image that loads libcurl is the curl command-line tool, which Liquibase never invokes (the image build itself downloads with wget), and the Liquibase CLI is a Java application that does not use libcurl. The images ship libcurl4t64 8.5.0-2ubuntu10.6 (5.0.3 and 5.1.0), 8.5.0-2ubuntu10.8 (5.1.1), 8.5.0-2ubuntu10.9 (5.2.0), 8.5.0-2ubuntu10.10 (5.2.1), 8.5.0-2ubuntu10.13 (5.2.2), 8.5.0-2ubuntu10.15 (6.0.0) and 8.5.0-2ubuntu10.16 (6.0.1 to 6.0.3); Ubuntu fixes this in 8.5.0-2ubuntu10.17."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-92388"
       },
-      "timestamp": "2026-12-23T17:47:47.107847822Z",
+      "timestamp": "2026-12-23T18:00:59.943052634Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -243,7 +294,7 @@
       "vulnerability": {
         "name": "CVE-2026-92389"
       },
-      "timestamp": "2026-12-23T17:47:47.16833219Z",
+      "timestamp": "2026-12-23T18:00:59.994314896Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -258,7 +309,7 @@
       "vulnerability": {
         "name": "CVE-2026-92391"
       },
-      "timestamp": "2026-12-23T17:47:47.228759309Z",
+      "timestamp": "2026-12-23T18:01:00.045683025Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
@@ -273,7 +324,7 @@
       "vulnerability": {
         "name": "CVE-2026-94266"
       },
-      "timestamp": "2026-12-23T17:47:47.288623926Z",
+      "timestamp": "2026-12-23T18:01:00.09688302Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libcurl4t64"
