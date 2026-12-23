@@ -350,6 +350,67 @@
       ]
     },
     {
+      "id": "CVE-2026-125700",
+      "description": "A flaw in libcurl makes use an already freed list of headers when the transfer first sent an email over SMTP or IMAP, the header list is cleared and then the curl handle is duplicated.",
+      "recommendation": "No action required. Liquibase Secure does not perform libcurl transfers at runtime.",
+      "ratings": [
+        {
+          "source": {
+            "name": "CISA-ADP"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "No process in the Liquibase Secure runtime path performs libcurl transfers, so the SMTP/IMAP header-list path is never reached.\n"
+        }
+      ],
+      "cwes": [
+        416
+      ],
+      "advisories": [
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-125700",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://curl.se/docs/CVE-2026-125700.html",
+          "title": "curl Security Advisory"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9886-1",
+          "title": "Ubuntu Security Notice USN-9886-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "libcurl4 is the libcurl shared library on Ubuntu jammy (Liquibase Secure 5.0.0 and 5.0.1, which ship 7.81.0-1ubuntu1.20 and 7.81.0-1ubuntu1.21, below the Ubuntu fix 7.81.0-1ubuntu1.32). The use-after-free needs a libcurl-based application that sends email over SMTP or IMAP, clears the header list and then duplicates the curl handle. In these images the only program that loads libcurl is the curl command-line tool, and nothing in the runtime path invokes it: the container entrypoint starts the Liquibase CLI or the lpm package manager, the JRE does not link libcurl (Liquibase's HTTP traffic goes through the JDK HTTP client), and lpm is a statically linked Go binary. curl is installed by the base image's package step only, and the release downloads during the image build use wget, so no libcurl transfer ever happens in Liquibase Secure.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-23T00:00:00Z",
+        "lastUpdated": "2026-12-23T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libcurl4",
+          "versions": [
+            {
+              "range": "vers:deb/<7.81.0-1ubuntu1.32",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2025-14524",
       "description": "When an OAuth2 bearer token is used for an HTTP(S) transfer, and that transfer performs a cross-protocol redirect to a second URL that uses an IMAP, LDAP, POP3 or SMTP scheme, curl might wrongly pass on the bearer token to the new target host.",
       "recommendation": "No action required. Liquibase Secure does not perform libcurl transfers at runtime.",
