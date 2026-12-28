@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-416010323598abea91cae4db5f2c3981985f4034d37badda0bc7f9bcb7855a10",
+  "@id": "merged-vex-57dcc231a3160a7b383cfd4732fd3f3820e51d2315eaf8da3c4b91e414247a13",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-23T20:19:22.062883975Z",
+  "timestamp": "2026-12-28T14:54:19.100788949Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2016-20013"
       },
-      "timestamp": "2026-12-23T20:19:20.711338535Z",
+      "timestamp": "2026-12-28T14:54:17.823377651Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -24,7 +24,7 @@
       "vulnerability": {
         "name": "CVE-2025-15281"
       },
-      "timestamp": "2026-12-23T20:19:21.619039046Z",
+      "timestamp": "2026-12-28T14:54:18.579731166Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -39,7 +39,7 @@
       "vulnerability": {
         "name": "CVE-2025-8058"
       },
-      "timestamp": "2026-12-23T20:19:21.439505846Z",
+      "timestamp": "2026-12-28T14:54:18.42894362Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -54,7 +54,7 @@
       "vulnerability": {
         "name": "CVE-2026-0861"
       },
-      "timestamp": "2026-12-23T20:19:21.499195447Z",
+      "timestamp": "2026-12-28T14:54:18.479940694Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -69,7 +69,7 @@
       "vulnerability": {
         "name": "CVE-2026-0915"
       },
-      "timestamp": "2026-12-23T20:19:21.558826629Z",
+      "timestamp": "2026-12-28T14:54:18.529381575Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -84,7 +84,7 @@
       "vulnerability": {
         "name": "CVE-2026-100290"
       },
-      "timestamp": "2026-12-23T20:19:21.919681941Z",
+      "timestamp": "2026-12-28T14:54:18.833748996Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -98,7 +98,7 @@
       "vulnerability": {
         "name": "CVE-2026-115819"
       },
-      "timestamp": "2026-12-23T20:19:22.040810806Z",
+      "timestamp": "2026-12-28T14:54:18.93318609Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -112,7 +112,7 @@
       "vulnerability": {
         "name": "CVE-2026-121758"
       },
-      "timestamp": "2026-12-23T20:19:21.79979328Z",
+      "timestamp": "2026-12-28T14:54:18.733123128Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -127,7 +127,7 @@
       "vulnerability": {
         "name": "CVE-2026-124024"
       },
-      "timestamp": "2026-12-23T20:19:21.860175393Z",
+      "timestamp": "2026-12-28T14:54:18.78407864Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -142,7 +142,7 @@
       "vulnerability": {
         "name": "CVE-2026-126765"
       },
-      "timestamp": "2026-12-23T20:19:21.980167914Z",
+      "timestamp": "2026-12-28T14:54:18.883430669Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -154,9 +154,54 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-146837"
+      },
+      "timestamp": "2026-12-28T14:54:18.983114217Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libc-bin"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "The catopen function in the GNU C Library version 2.0 and later accept LANG environment variable entries that contain '/' or that are equal to \"..\", unless the program is setuid or setgid (AT_SECURE). An attacker who can set LANG in the environment of a program that uses catopen can make it load a message catalog (.mo file) from an arbitrary location in the file system. A crafted .mo file can crash the program through out-of-range offsets, or supply translations whose format directives do not match the arguments passed by the program. That causes undefined behaviour in the printf family of functions and may allow arbitrary code execution with the privileges of the program. The safety of message catalogs relies on them being installed in trusted, read-only locations, and the directory traversal bypasses this. This is similar in impact as CVE-2026-84243.",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "The Liquibase Secure images 5.1.0 through 6.0.4 are built on Ubuntu 24.04 and ship glibc below Ubuntu's fixed version 2.39-0ubuntu8.14 (2.39-0ubuntu8.7 in 5.1.0 through 5.2.1, 2.39-0ubuntu8.9 in 5.2.2 through 6.0.1, 2.39-0ubuntu8.12 in 6.0.2 and 6.0.3, and 2.39-0ubuntu8.13 in 6.0.4), and the Java runtime loads libc.so.6 directly. Exploitation, however, requires an attacker who can set the LANG variable in the environment of a process that runs at a higher trust level than the attacker, without that process being setuid or setgid, and who can also place a crafted message catalog where that process can read it. The image runs a single one-shot Liquibase CLI process as the unprivileged liquibase user. Its environment is chosen by whoever starts the container, and that party already decides which command the container runs. The image runs no SSH server or other service that accepts environment variables from a less trusted client, so the environment never crosses a trust boundary. The image sets LANG to the fixed value en_US.UTF-8, which contains no path."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146838"
+      },
+      "timestamp": "2026-12-28T14:54:19.033310721Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libc-bin"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "MB_CUR_MAX is incorrectly set to 1 for the CP1255 character set, due to which calling wcrtomb or wcsrtombs with an input encoded this charset in the GNU C Library version 2.0 to 2.44 may result in a buffer overflow when the output buffer is calculated using MB_CUR_MAX. This character set is only used by the yi_US locale. The CP1258 character set also has the same issue, but is not supported by any locale.",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "The Liquibase Secure images 5.1.0 through 6.0.4 are built on Ubuntu 24.04 and ship glibc below Ubuntu's fixed version 2.39-0ubuntu8.14 (2.39-0ubuntu8.7 in 5.1.0 through 5.2.1, 2.39-0ubuntu8.9 in 5.2.2 through 6.0.1, 2.39-0ubuntu8.12 in 6.0.2 and 6.0.3, and 2.39-0ubuntu8.13 in 6.0.4). The flaw only applies to a process whose character-type locale uses the CP1255 character set, which only the yi_US locale uses (CP1258 is used by no locale). The image sets LC_ALL and LANG to en_US.UTF-8, which overrides every locale category with UTF-8, where MB_CUR_MAX is correct. The only locale generated during the image build is en_US.UTF-8, so a yi_US locale is not available in the image for a process to select. Using the CP1255 locale would require the party that starts the container to both generate the yi_US locale and override LC_ALL."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-148716"
+      },
+      "timestamp": "2026-12-28T14:54:19.083443646Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libc-bin"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "An application processing a crafted response from a compromised DNS server with RES_NOAAAA set in the GNU C Library versions 2.36 or later may potentially crash due to a read beyond buffer bounds. The __res_noaaaa internal function assumes a well formed DNS response and when it does not receive one, it fails to set its input result length variable, leaving it uninitialized. Subsequently, result processing internal routines may assume an incorrect response buffer length due to that variable being either uninitialized or stale and potentially read beyond the response buffer. Information from these reads is not user-available, so the worst case impact is an application crash.",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "The Liquibase Secure images 5.1.0 through 6.0.4 are built on Ubuntu 24.04 and ship glibc 2.39 (2.39-0ubuntu8.7 in 5.1.0 through 5.2.1, 2.39-0ubuntu8.9 in 5.2.2 through 6.0.1, 2.39-0ubuntu8.12 in 6.0.2 and 6.0.3, and 2.39-0ubuntu8.13 in 6.0.4), and the Java runtime's networking library loads libc.so.6 directly, so Java name lookups go through the glibc stub resolver. The flaw is only reached when the resolver runs with the RES_NOAAAA option, which is off by default and is enabled only through the no-aaaa option in resolv.conf or the RES_OPTIONS environment variable. The image does not set RES_OPTIONS, no image build step writes a resolver configuration, and resolv.conf is supplied at run time by the container runtime. Exploitation also requires a compromised DNS server, and the worst case is a crash of the one-shot CLI process, with no data disclosed."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-18374"
       },
-      "timestamp": "2026-12-23T20:19:20.406059038Z",
+      "timestamp": "2026-12-28T14:54:17.567002733Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -171,7 +216,7 @@
       "vulnerability": {
         "name": "CVE-2026-19499"
       },
-      "timestamp": "2026-12-23T20:19:20.283707329Z",
+      "timestamp": "2026-12-28T14:54:17.465113249Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -186,7 +231,7 @@
       "vulnerability": {
         "name": "CVE-2026-19542"
       },
-      "timestamp": "2026-12-23T20:19:20.344841997Z",
+      "timestamp": "2026-12-28T14:54:17.516472797Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -201,7 +246,7 @@
       "vulnerability": {
         "name": "CVE-2026-4046"
       },
-      "timestamp": "2026-12-23T20:19:20.528193606Z",
+      "timestamp": "2026-12-28T14:54:17.667455988Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -216,7 +261,7 @@
       "vulnerability": {
         "name": "CVE-2026-4437"
       },
-      "timestamp": "2026-12-23T20:19:21.012922389Z",
+      "timestamp": "2026-12-28T14:54:18.075344096Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -231,7 +276,7 @@
       "vulnerability": {
         "name": "CVE-2026-4438"
       },
-      "timestamp": "2026-12-23T20:19:21.075167209Z",
+      "timestamp": "2026-12-28T14:54:18.125719499Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -246,7 +291,7 @@
       "vulnerability": {
         "name": "CVE-2026-5435"
       },
-      "timestamp": "2026-12-23T20:19:20.770918618Z",
+      "timestamp": "2026-12-28T14:54:17.873085061Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -261,7 +306,7 @@
       "vulnerability": {
         "name": "CVE-2026-5450"
       },
-      "timestamp": "2026-12-23T20:19:21.259011551Z",
+      "timestamp": "2026-12-28T14:54:18.276246044Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -276,7 +321,7 @@
       "vulnerability": {
         "name": "CVE-2026-5928"
       },
-      "timestamp": "2026-12-23T20:19:21.136189736Z",
+      "timestamp": "2026-12-28T14:54:18.175555814Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -291,7 +336,7 @@
       "vulnerability": {
         "name": "CVE-2026-6238"
       },
-      "timestamp": "2026-12-23T20:19:21.197007751Z",
+      "timestamp": "2026-12-28T14:54:18.226221455Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -306,7 +351,7 @@
       "vulnerability": {
         "name": "CVE-2026-6368"
       },
-      "timestamp": "2026-12-23T20:19:20.466539201Z",
+      "timestamp": "2026-12-28T14:54:17.617138065Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -321,7 +366,7 @@
       "vulnerability": {
         "name": "CVE-2026-6791"
       },
-      "timestamp": "2026-12-23T20:19:20.832025901Z",
+      "timestamp": "2026-12-28T14:54:17.923779616Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -336,7 +381,7 @@
       "vulnerability": {
         "name": "CVE-2026-77117"
       },
-      "timestamp": "2026-12-23T20:19:20.891601501Z",
+      "timestamp": "2026-12-28T14:54:17.974228061Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -351,7 +396,7 @@
       "vulnerability": {
         "name": "CVE-2026-80489"
       },
-      "timestamp": "2026-12-23T20:19:20.951724004Z",
+      "timestamp": "2026-12-28T14:54:18.024054547Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -366,7 +411,7 @@
       "vulnerability": {
         "name": "CVE-2026-84243"
       },
-      "timestamp": "2026-12-23T20:19:21.739670819Z",
+      "timestamp": "2026-12-28T14:54:18.681876691Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -381,7 +426,7 @@
       "vulnerability": {
         "name": "CVE-2026-8674"
       },
-      "timestamp": "2026-12-23T20:19:20.589636408Z",
+      "timestamp": "2026-12-28T14:54:17.719262732Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -396,7 +441,7 @@
       "vulnerability": {
         "name": "CVE-2026-86805"
       },
-      "timestamp": "2026-12-23T20:19:21.319940739Z",
+      "timestamp": "2026-12-28T14:54:18.327248781Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -411,7 +456,7 @@
       "vulnerability": {
         "name": "CVE-2026-89092"
       },
-      "timestamp": "2026-12-23T20:19:20.650281787Z",
+      "timestamp": "2026-12-28T14:54:17.772364957Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -426,7 +471,7 @@
       "vulnerability": {
         "name": "CVE-2026-95818"
       },
-      "timestamp": "2026-12-23T20:19:21.379782609Z",
+      "timestamp": "2026-12-28T14:54:18.378102182Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
@@ -441,7 +486,7 @@
       "vulnerability": {
         "name": "CVE-2026-97399"
       },
-      "timestamp": "2026-12-23T20:19:21.679228603Z",
+      "timestamp": "2026-12-28T14:54:18.631056905Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc-bin"
