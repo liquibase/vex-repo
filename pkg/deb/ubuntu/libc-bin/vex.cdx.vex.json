@@ -1287,6 +1287,197 @@
       ]
     },
     {
+      "id": "CVE-2026-146837",
+      "description": "The catopen function in the GNU C Library version 2.0 and later accept LANG environment variable entries that contain '/' or that are equal to \"..\", unless the program is setuid or setgid (AT_SECURE). An attacker who can set LANG in the environment of a program that uses catopen can make it load a message catalog (.mo file) from an arbitrary location in the file system. A crafted .mo file can crash the program through out-of-range offsets, or supply translations whose format directives do not match the arguments passed by the program. That causes undefined behaviour in the printf family of functions and may allow arbitrary code execution with the privileges of the program. The safety of message catalogs relies on them being installed in trusted, read-only locations, and the directory traversal bypasses this. This is similar in impact as CVE-2026-84243.",
+      "recommendation": "No action required for the stock image. Do not pass a LANG value taken from an untrusted source into the container's environment.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation needs an environment that crosses a trust boundary into a non-setuid program. The image runs only the Liquibase CLI as an unprivileged user, with an environment set by the party that starts the container, and runs no service that accepts environment variables from clients.\n"
+        }
+      ],
+      "cwes": [
+        23
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-6x5v-fg4j-mr8r",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-146837",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0035;hb=HEAD",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0035"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9923-1",
+          "title": "Ubuntu Security Notice USN-9923-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The Liquibase Secure images 5.1.0 through 6.0.4 are built on Ubuntu 24.04 and ship glibc below Ubuntu's fixed version 2.39-0ubuntu8.14 (2.39-0ubuntu8.7 in 5.1.0 through 5.2.1, 2.39-0ubuntu8.9 in 5.2.2 through 6.0.1, 2.39-0ubuntu8.12 in 6.0.2 and 6.0.3, and 2.39-0ubuntu8.13 in 6.0.4), and the Java runtime loads libc.so.6 directly. Exploitation, however, requires an attacker who can set the LANG variable in the environment of a process that runs at a higher trust level than the attacker, without that process being setuid or setgid, and who can also place a crafted message catalog where that process can read it. The image runs a single one-shot Liquibase CLI process as the unprivileged liquibase user. Its environment is chosen by whoever starts the container, and that party already decides which command the container runs. The image runs no SSH server or other service that accepts environment variables from a less trusted client, so the environment never crosses a trust boundary. The image sets LANG to the fixed value en_US.UTF-8, which contains no path.",
+        "justification": "requires_environment",
+        "firstIssued": "2026-12-24T00:00:00Z",
+        "lastUpdated": "2026-12-24T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc-bin",
+          "versions": [
+            {
+              "range": "vers:deb/<2.39-0ubuntu8.14",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146838",
+      "description": "MB_CUR_MAX is incorrectly set to 1 for the CP1255 character set, due to which calling wcrtomb or wcsrtombs with an input encoded this charset in the GNU C Library version 2.0 to 2.44 may result in a buffer overflow when the output buffer is calculated using MB_CUR_MAX. This character set is only used by the yi_US locale. The CP1258 character set also has the same issue, but is not supported by any locale.",
+      "recommendation": "No action required for the stock image. Do not generate or select the yi_US (CP1255) locale in derived images.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.4,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The vulnerable path needs a process running in the CP1255 (yi_US) locale. The image fixes LC_ALL to en_US.UTF-8 and generates no other locale.\n"
+        }
+      ],
+      "cwes": [
+        122
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-rhjf-8fv9-8x68",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-146838",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0036;hb=HEAD",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0036"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9923-1",
+          "title": "Ubuntu Security Notice USN-9923-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The Liquibase Secure images 5.1.0 through 6.0.4 are built on Ubuntu 24.04 and ship glibc below Ubuntu's fixed version 2.39-0ubuntu8.14 (2.39-0ubuntu8.7 in 5.1.0 through 5.2.1, 2.39-0ubuntu8.9 in 5.2.2 through 6.0.1, 2.39-0ubuntu8.12 in 6.0.2 and 6.0.3, and 2.39-0ubuntu8.13 in 6.0.4). The flaw only applies to a process whose character-type locale uses the CP1255 character set, which only the yi_US locale uses (CP1258 is used by no locale). The image sets LC_ALL and LANG to en_US.UTF-8, which overrides every locale category with UTF-8, where MB_CUR_MAX is correct. The only locale generated during the image build is en_US.UTF-8, so a yi_US locale is not available in the image for a process to select. Using the CP1255 locale would require the party that starts the container to both generate the yi_US locale and override LC_ALL.",
+        "justification": "requires_configuration",
+        "firstIssued": "2026-12-24T00:00:00Z",
+        "lastUpdated": "2026-12-24T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc-bin",
+          "versions": [
+            {
+              "range": "vers:deb/<2.39-0ubuntu8.14",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-148716",
+      "description": "An application processing a crafted response from a compromised DNS server with RES_NOAAAA set in the GNU C Library versions 2.36 or later may potentially crash due to a read beyond buffer bounds. The __res_noaaaa internal function assumes a well formed DNS response and when it does not receive one, it fails to set its input result length variable, leaving it uninitialized. Subsequently, result processing internal routines may assume an incorrect response buffer length due to that variable being either uninitialized or stale and potentially read beyond the response buffer. Information from these reads is not user-available, so the worst case impact is an application crash.",
+      "recommendation": "No action required for the stock image. Do not enable the no-aaaa resolver option (resolv.conf or RES_OPTIONS) for the container.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 3.1,
+          "severity": "low",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The vulnerable path needs the non-default RES_NOAAAA resolver option, which the image does not set, and a compromised DNS server; the worst case is a crash of a one-shot CLI process.\n"
+        }
+      ],
+      "cwes": [
+        126
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-7g79-267w-xr22",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-148716",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0037;hb=HEAD",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0037"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The Liquibase Secure images 5.1.0 through 6.0.4 are built on Ubuntu 24.04 and ship glibc 2.39 (2.39-0ubuntu8.7 in 5.1.0 through 5.2.1, 2.39-0ubuntu8.9 in 5.2.2 through 6.0.1, 2.39-0ubuntu8.12 in 6.0.2 and 6.0.3, and 2.39-0ubuntu8.13 in 6.0.4), and the Java runtime's networking library loads libc.so.6 directly, so Java name lookups go through the glibc stub resolver. The flaw is only reached when the resolver runs with the RES_NOAAAA option, which is off by default and is enabled only through the no-aaaa option in resolv.conf or the RES_OPTIONS environment variable. The image does not set RES_OPTIONS, no image build step writes a resolver configuration, and resolv.conf is supplied at run time by the container runtime. Exploitation also requires a compromised DNS server, and the worst case is a crash of the one-shot CLI process, with no data disclosed.",
+        "justification": "requires_configuration",
+        "firstIssued": "2026-12-24T00:00:00Z",
+        "lastUpdated": "2026-12-24T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc-bin",
+          "versions": [
+            {
+              "range": "vers:deb/<2.39-0ubuntu8.14",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-4046",
       "description": "The iconv() function in the GNU C Library versions 2.43 and earlier may crash due to an assertion failure when converting inputs from the IBM1390 or IBM1399 character sets, which may be used to remotely crash an application. This vulnerability can be trivially mitigated by removing the IBM1390 and IBM1399 character sets from systems that do not need them.",
       "recommendation": "No action required. The stock Liquibase Secure runtime does not process IBM1390 or IBM1399 input through glibc iconv.",
