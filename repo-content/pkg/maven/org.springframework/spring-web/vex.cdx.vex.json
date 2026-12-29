@@ -185,6 +185,67 @@
           ]
         }
       ]
+    },
+    {
+      "id": "CVE-2026-47889",
+      "description": "A WebFlux application running on the Jetty 12 Core reactive adapter serializes response cookies without the sameSite attribute. Affected: Spring Framework 7.0.0 - 7.0.8, Spring Framework 6.2.0 - 6.2.19.",
+      "recommendation": "No action required. No Liquibase Secure image contains Jetty or WebFlux, and Liquibase Secure 6.0.0 and later do not ship spring-web.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Exploitation needs WebFlux on Jetty 12 Core. Neither Jetty nor spring-webflux ships in any image, and spring-web itself ships only inside a never-started 5.x license-tracking archive that runs Spring MVC on Tomcat.\n"
+        }
+      ],
+      "cwes": [
+        1275
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-53cv-4frm-9p27",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-47889",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://spring.io/security/cve-2026-47889",
+          "title": "Spring Security Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in Spring's Jetty 12 Core reactive adapter, which drops the sameSite attribute when a WebFlux application running on Jetty 12 Core serializes response cookies. Exploitation requires a WebFlux application served by Jetty 12. No Liquibase Secure image from 5.0.0 through 6.0.3 contains Jetty or spring-webflux. In images 5.0.0 through 5.2.2, spring-web (6.2.2 in 5.0.0 to 5.0.2, 6.2.12 in 5.0.3, 7.0.3 in 5.1.0, 7.0.6 in 5.1.1, 7.0.7 in 5.2.0, 7.0.8 in 5.2.1 and 5.2.2) is present only inside the bundled license-tracking Spring Boot application, a Spring MVC service on embedded Tomcat that ships as an unextracted tar.gz archive in the distribution directory. It is not on the Liquibase CLI classpath, and the container entrypoint never starts it. Images 6.0.0 through 6.0.3 do not ship spring-web at all.",
+        "justification": "requires_dependency",
+        "firstIssued": "2026-12-23T00:00:00Z",
+        "lastUpdated": "2026-12-23T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:maven/org.springframework/spring-web",
+          "versions": [
+            {
+              "range": "vers:maven/>=6.2.0|<6.2.20|>=7.0.0|<7.0.9",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

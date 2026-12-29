@@ -1714,6 +1714,67 @@
       ]
     },
     {
+      "id": "CVE-2026-118028",
+      "description": "Execution After Redirect (EAR) vulnerability in Apache Tomcat in RedirectValve affecting flags [F], [G] and [R]. This issue affects Apache Tomcat: from 11.0.0-M18 through 11.0.27, from 10.1.20 through 10.1.61, from 9.0.87 through 9.0.123. The following versions were EOL at the time the CVE was created but are known to be affected: 8.5.100. Other unsupported versions may also be affected. Users are recommended to upgrade to version 11.0.29, 10.1.62, 9.0.124, which fixes the issue. Note: Tomcat 11.0.28 was not released.",
+      "recommendation": "No action required. The Liquibase CLI does not run Tomcat, and Liquibase Secure 6.0.0 and later do not ship it.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 9.1,
+          "severity": "critical",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The flaw needs a running Tomcat server with RedirectValve configured. Tomcat ships only inside the 5.x license-tracking archive, which is never extracted or started, and the Liquibase CLI never starts a Tomcat server.\n"
+        }
+      ],
+      "cwes": [
+        698
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-hjgg-fgrg-v37h",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118028",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://tomcat.apache.org/security-11.html",
+          "title": "Apache Tomcat 11 Security"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is an execution-after-redirect in Tomcat's RedirectValve (flags F, G and R), fixed in Tomcat 11.0.29, 10.1.62 and 9.0.124. Exploitation requires a running Tomcat server with RedirectValve configured on it. The Liquibase CLI never starts a Tomcat server and does not load Tomcat. tomcat-embed-core ships only as the embedded server of the license-tracking application, a separately started Spring Boot service shipped in 5.x and removed in 6.0.0. Docker images 5.0.0 through 5.2.2 carry it as an unextracted archive under /liquibase/dist (liquibase-license-tracking-1.0.0-beta.tar.gz), which the container entrypoint never extracts or starts; it runs only if a user extracts and starts it. The application carries tomcat-embed-core 10.1.34 (5.0.0 to 5.0.2), 10.1.48 (5.0.3), 11.0.15 (5.1.0), 11.0.18 (5.1.1), 11.0.22 (5.2.0), 11.0.23 (5.2.1) or 11.0.24 (5.2.2), all in the affected range. RedirectValve is not part of the default configuration of Tomcat or of Spring Boot's embedded Tomcat. Docker images 6.0.0 through 6.0.3 contain no Tomcat.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-23T00:00:00Z",
+        "lastUpdated": "2026-12-23T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core",
+          "versions": [
+            {
+              "range": "vers:maven/=8.5.100|>=9.0.87|<9.0.124|>=10.1.20|<10.1.62|>=11.0.0-M18|<11.0.29",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-34483",
       "analysis": {
         "state": "not_affected",
