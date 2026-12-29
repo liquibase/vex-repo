@@ -370,6 +370,67 @@
       ]
     },
     {
+      "id": "CVE-2026-59313",
+      "description": "Spring MVC applications using the functional web framework are vulnerable to stream corruption when using Server-Sent Events (SSE). Affected versions: Spring Framework 7.0.0 - 7.0.8; 6.2.0 - 6.2.19; 6.1.0 - 6.1.28; 6.0.0 - 6.0.30; 5.3.0 - 5.3.49.",
+      "recommendation": "No action required. The Liquibase CLI does not run Spring MVC, and Liquibase Secure 6.0.0 and later do not ship spring-webmvc.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 9.8,
+          "severity": "critical",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Spring MVC ships only inside the 5.x license-tracking archive, which is never extracted or started in the image, and the Liquibase CLI serves no HTTP endpoints, so no SSE stream from a functional Spring MVC endpoint exists to corrupt.\n"
+        }
+      ],
+      "cwes": [
+        93
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-cqhh-73qg-8434",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59313",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://spring.io/security/cve-2026-59313",
+          "title": "Spring Security Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw corrupts Server-Sent Events streams written by a Spring MVC application that serves SSE through the functional web framework (RouterFunction handlers), fixed in Spring Framework 7.0.9. Exploitation needs that application to be running and serving SSE endpoints. The Liquibase CLI contains no Spring MVC code and never starts a web server. The scanner reports spring-webmvc from the license-tracking application, a separately started Spring Boot service shipped in 5.x and removed in 6.0.0. Docker images 5.0.0 through 5.2.2 carry it only inside an unextracted archive under /liquibase/dist (liquibase-license-tracking-1.0.0-beta.tar.gz); no image build step extracts it, and the container entrypoint runs the Liquibase CLI, not this application, so it runs only if a user extracts and starts it. The application bundles spring-webmvc 6.2.2 in 5.0.0 to 5.0.2, 6.2.12 in 5.0.3, 7.0.3 in 5.1.0, 7.0.6 in 5.1.1, 7.0.7 in 5.2.0 and 7.0.8 in 5.2.1 and 5.2.2, all in the affected range. Docker images 6.0.0 and later contain no spring-webmvc.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-28T00:00:00Z",
+        "lastUpdated": "2026-12-28T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:maven/org.springframework/spring-webmvc",
+          "versions": [
+            {
+              "range": "vers:maven/>=5.3.0|<5.3.50|>=6.0.0|<6.0.31|>=6.1.0|<6.1.29|>=6.2.0|<6.2.20|>=7.0.0|<7.0.9",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2026-47884",
       "description": "Use of XsltView in a Spring MVC application can result in SSRF and RCE attack if the application has an \"/**\" mapping that results in view rendering, and where the view name is not explicitly specified. Affected versions: Spring Framework 7.0.0 - 7.0.8; 6.2.0 - 6.2.19; 6.1.0 - 6.1.28; 6.0.0 - 6.0.30; 5.3.0 - 5.3.49; 5.2.25.RELEASE and earlier.",
       "recommendation": "No action required. No shipped component renders XsltView views or maps \"/**\" to view rendering.",
