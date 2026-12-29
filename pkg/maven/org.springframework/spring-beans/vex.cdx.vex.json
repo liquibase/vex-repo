@@ -1,0 +1,68 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "vulnerabilities": [
+    {
+      "id": "CVE-2026-59282",
+      "description": "Spring Framework applications that use Spring's data binding infrastructure to apply user-supplied property paths onto a target object may be vulnerable to a Denial of Service (DoS) attack. Affected versions: Spring Framework 7.0.0 - 7.0.8; 6.2.0 - 6.2.19; 6.1.0 - 6.1.28; 6.0.0 - 6.0.30; 5.3.0 - 5.3.49; 5.2.25.RELEASE and earlier.",
+      "recommendation": "No action required. The Liquibase CLI does not include Spring data binding, and Liquibase Secure 6.0.0 and later no longer ship the license-tracking application.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The Liquibase CLI ships no Spring Framework and performs no data binding; the only in-range spring-beans is inside the 5.x license-tracking application, which the image never extracts or starts, and 6.0.0 and later images contain no Spring jar.\n"
+        }
+      ],
+      "cwes": [
+        400
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-96vf-qc2m-7q49",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59282",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://spring.io/security/cve-2026-59282",
+          "title": "Spring Security Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is a denial of service in Spring's data binding when an application applies user-supplied property paths onto a target object; it is fixed in Spring Framework 7.0.9. The Liquibase CLI ships no Spring Framework: its Spring integration declares spring-beans as a provided, optional dependency for applications that embed Liquibase, and a source review found no use of BeanWrapper, DataBinder or PropertyAccessor anywhere in Liquibase. spring-beans ships only inside the license-tracking application, a separately started Spring Boot service shipped in 5.x and removed in 6.0.0. Docker images 5.1.0 through 5.2.2 carry it as an unextracted archive under /liquibase/dist (liquibase-license-tracking-1.0.0-beta.tar.gz), with spring-beans 7.0.3 in 5.1.0, 7.0.6 in 5.1.1, 7.0.7 in 5.2.0 and 7.0.8 in 5.2.1 and 5.2.2, all in range. No step of the image build extracts that archive, and the image entrypoint runs only the Liquibase CLI, so the application runs only if a user extracts and starts it. Images 6.0.0 and later contain no Spring jar at all.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-29T00:00:00Z",
+        "lastUpdated": "2026-12-29T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:maven/org.springframework/spring-beans",
+          "versions": [
+            {
+              "range": "vers:maven/<5.3.50|>=6.0.0|<6.0.31|>=6.1.0|<6.1.29|>=6.2.0|<6.2.20|>=7.0.0|<7.0.9",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
