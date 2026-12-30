@@ -22,8 +22,11 @@ jobs:
     name: Generate and update VEX content
     runs-on: ubuntu-latest
     steps:
+      # Without a ref, checkout uses the commit from when the run was triggered, which is stale after waiting in the queue.
       - name: Checkout vex-repo
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: main
 
       - name: Get the GitHub App credentials from vault
         uses: liquibase/build-logic/.github/actions/setup-aws-vault@2003fece51886ec69cda3df1cb4520b3ceeb2e0c # main
