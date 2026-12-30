@@ -7289,6 +7289,197 @@
       ]
     },
     {
+      "id": "CVE-2026-59414",
+      "description": "Request matchers created by EndpointRequest and PathRequest may not correctly handle paths with trailing slashes. This may prevent security matching rules from having the intended effect and leave a path unintentionally unsecured.",
+      "recommendation": "No action required. No shipped component bundles Spring Security, so the affected request matchers are never used, and Liquibase Secure 6.0.0 and later do not ship Spring Boot.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 9.1,
+          "severity": "critical",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Spring Boot ships only inside the 5.x license-tracking application, which bundles no Spring Security, so the vulnerable request matchers never secure any path.\n"
+        }
+      ],
+      "cwes": [
+        22
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-qrf8-rpgm-gx6r",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59414",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://spring.io/security/cve-2026-59414",
+          "title": "Spring Security Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in the Spring Security request matchers that Spring Boot builds through PathRequest and EndpointRequest, which may not match paths with a trailing slash and so leave a path that a security rule was meant to protect unsecured. These matchers implement Spring Security's RequestMatcher and only take effect in an application that uses Spring Security and configures security rules with them. The Liquibase CLI contains no Spring code. The scanner reports spring-boot-autoconfigure from the license-tracking application, a separately started Spring Boot service shipped in 5.x and removed in 6.0.0. Docker images 5.0.0 through 5.2.2 carry it as an unextracted archive under /liquibase/dist (liquibase-license-tracking-1.0.0-beta.tar.gz), which the container entrypoint never extracts or starts; it runs only if a user extracts and starts it. The application carries spring-boot-autoconfigure 3.4.2 in 5.0.0 to 5.0.2 and 3.5.7 in 5.0.3, both in the affected range, and 4.0.2 to 4.1.0 in 5.1.0 to 5.2.2. In Spring Boot 4.x these matchers moved out of spring-boot-autoconfigure into the separate spring-boot-security module, which the application does not bundle, and the 4.x jars it carries contain no security auto-configuration classes. No image bundles Spring Security or Spring Boot Actuator: no archive in any image, at any nesting depth, contains Spring Security classes. Without Spring Security the request matchers are never created and no security rule depends on them. Docker images 6.0.0 through 6.0.3 contain no Spring Boot.",
+        "justification": "requires_dependency",
+        "firstIssued": "2026-12-29T00:00:00Z",
+        "lastUpdated": "2026-12-29T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:maven/org.springframework.boot/spring-boot-autoconfigure",
+          "versions": [
+            {
+              "range": "vers:maven/<=2.7.18|>=3.0.0|<=3.4.13|>=3.5.0|<=3.5.16",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154739",
+      "description": "SQLite through 3.55.0 built with FTS5 contains a heap buffer overflow vulnerability that allows attackers able to execute SQL to corrupt heap memory via FTS5 tables with pgsz=65536. Attackers can issue a NEAR query whose truncated position list is rewritten past the buffer end in fts5ExprNearIsMatch(), potentially achieving code execution in the host process.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library; only GnuPG tools that Liquibase never runs load it.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.8,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3 is loaded only by GnuPG's gpg and keyboxd, which Liquibase never runs, so no Liquibase code path can issue an FTS5 query through it.\n"
+        }
+      ],
+      "cwes": [
+        122
+      ],
+      "advisories": [
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9927-1",
+          "title": "Ubuntu Security Notice USN-9927-1"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-154739",
+          "title": "Ubuntu Security Tracker"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154739",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/sqlite-through-3.55.0-heap-buffer-overflow-via-fts5-near-query",
+          "title": "VulnCheck Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This heap buffer overflow is in SQLite's FTS5 full-text search extension (fts5ExprNearIsMatch) and needs an attacker who can run SQL against an FTS5 table created with pgsz=65536 through a program that links the system libsqlite3. In every Liquibase Secure image from 5.1.0 through 6.0.4, the only programs that load the system libsqlite3 are GnuPG's gpg and keyboxd, which come from the base image. The base image runs gpg once at build time to verify the Temurin JRE download signature. At runtime the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI. Liquibase never invokes gpg or keyboxd and does not load the system libsqlite3. The Liquibase CLI is a Java application and lpm is a Go binary; neither links it. Every image ships an Ubuntu libsqlite3-0 build below the fixed 3.45.1-1ubuntu2.15 (3.45.1-1ubuntu2.5 to 3.45.1-1ubuntu2.12), so the protection rests on the library never being used, not on its version.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-30T00:00:00Z",
+        "lastUpdated": "2026-12-30T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.15",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154740",
+      "description": "SQLite through 3.55.0 built with FTS5 contains a heap buffer overflow vulnerability in fts5MergePrefixLists() that allows attackers to write past buffer bounds by supplying crafted FTS5 indexes. Attackers can provide a malicious database file or execute SQL building a malformed index, then trigger a prefix MATCH query to achieve code execution in the host process.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library; only GnuPG tools that Liquibase never runs load it.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.8,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3 is loaded only by GnuPG's gpg and keyboxd, which Liquibase never runs, so no Liquibase code path opens a database file or runs an FTS5 query through it.\n"
+        }
+      ],
+      "cwes": [
+        122
+      ],
+      "advisories": [
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9927-1",
+          "title": "Ubuntu Security Notice USN-9927-1"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-154740",
+          "title": "Ubuntu Security Tracker"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154740",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/sqlite-through-3.55.0-heap-buffer-overflow-via-fts5-fts5mergeprefixlists",
+          "title": "VulnCheck Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This heap buffer overflow is in SQLite's FTS5 full-text search extension (fts5MergePrefixLists) and needs a program that links the system libsqlite3 to open a crafted database file, or to run attacker-supplied SQL that builds a malformed FTS5 index, and then run a prefix MATCH query. In every Liquibase Secure image from 5.1.0 through 6.0.4, the only programs that load the system libsqlite3 are GnuPG's gpg and keyboxd, which come from the base image. The base image runs gpg once at build time to verify the Temurin JRE download signature. At runtime the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI. Liquibase never invokes gpg or keyboxd and does not load the system libsqlite3. The Liquibase CLI is a Java application and lpm is a Go binary; neither links it. Every image ships an Ubuntu libsqlite3-0 build below the fixed 3.45.1-1ubuntu2.15 (3.45.1-1ubuntu2.5 to 3.45.1-1ubuntu2.12), so the protection rests on the library never being used, not on its version.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-30T00:00:00Z",
+        "lastUpdated": "2026-12-30T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.15",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "GO-2025-4013",
       "analysis": {
         "state": "not_affected",
