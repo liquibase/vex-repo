@@ -672,6 +672,76 @@
       ]
     },
     {
+      "id": "CVE-2026-136270",
+      "description": "The OUTPUT_CHARSET environment variable is not sanitized and is passed to AT_SECURE programs in the GNU C Library versions 2.2 to 2.44, which may allow an attacker to pass a crafted value for the variable, resulting in a privilege escalation. Re-encoding a translated message into a charset that is not ASCII-compatible can produce printf directives that the translation did not contain. The attacker must be able to influence the environment on the target system and to execute standard setuid programs on it.",
+      "recommendation": "No action required for the stock image. If you build your own image on top of Liquibase Secure 5.0.0 to 6.0.3 and install language packs for util-linux, shadow or Linux-PAM, upgrade to Liquibase Secure 6.0.4 or later, or run the container with privilege escalation turned off (--security-opt no-new-privileges with Docker, or allowPrivilegeEscalation: false in Kubernetes).",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.8,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "OUTPUT_CHARSET only takes effect when a translated message is loaded. The stock images contain no translation catalog for any of their setuid or setgid programs or for glibc, and the liquibase user cannot add one.\n"
+        }
+      ],
+      "cwes": [
+        184,
+        270
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-g874-wh2f-r32g",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-136270",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0033",
+          "title": "glibc Security Advisory GLIBC-SA-2026-0033"
+        },
+        {
+          "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=33f8312522b07750cfbab8f1533b71f4e2c61f11",
+          "title": "glibc fix (2.39 branch)"
+        },
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9730-1",
+          "title": "Ubuntu Security Notice USN-9730-1"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in glibc's message translation (gettext): OUTPUT_CHARSET selects the charset a translated message is re-encoded into, so a setuid program is exposed only when a translation catalog is loaded for it. The 5.0.0 to 6.0.3 images ship an affected glibc (2.35-0ubuntu3.10 or 3.11 on Ubuntu 22.04 in 5.0.0 and 5.0.1, 2.39-0ubuntu8.6 to 8.12 on Ubuntu 24.04 in 5.0.2 to 6.0.3) and 12 setuid or setgid programs from the Ubuntu base image (su, passwd, mount, umount, newgrp, chfn, chsh, gpasswd, chage, expiry, unix_chkpwd and pam_extrausers_chkpwd), but the only translation catalogs in those images are for coreutils. None of the 12 programs belongs to coreutils, and there is no catalog for glibc itself, so their messages are never translated and never re-encoded. The liquibase user cannot add a catalog: no directory under /usr/share/locale or /usr/lib/locale is writable, and glibc already ignores NLSPATH and LOCPATH in setuid programs. Checked on every published tag from 5.0.0 to 6.0.3; no exploit was attempted. Liquibase Secure 6.0.4 ships glibc 2.39-0ubuntu8.13, which includes the fix, and no setuid or setgid programs.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-30T00:00:00Z",
+        "lastUpdated": "2026-12-30T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libc6",
+          "versions": [
+            {
+              "range": "vers:deb/<2.39-0ubuntu8.13",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "CVE-2016-20013",
       "description": "sha256crypt and sha512crypt through 0.6 allow attackers to cause a denial of service (CPU consumption) because the algorithm's runtime is proportional to the square of the length of the password.",
       "recommendation": "No action required. The JVM never calls glibc's crypt() function.",

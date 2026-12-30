@@ -63,6 +63,68 @@
           ]
         }
       ]
+    },
+    {
+      "id": "CVE-2026-86600",
+      "description": "In affected Snowflake drivers, WORKLOAD_IDENTITY authentication requests a cloud workload-identity token and attaches it to the login request without verifying that the configured host is a Snowflake endpoint. An attacker who can modify the connection configuration can cause the driver to mint a fresh attestation and send it to a host they control. The captured token can be replayed to Snowflake for its remaining lifetime in accounts where that workload identity is already registered. On Azure, the token audience is also taken from connection configuration. Combined with an attacker-controlled host, the driver can request a Managed Identity access token scoped to a non-Snowflake Azure resource and deliver it to the attacker. Successful exploitation requires WORKLOAD_IDENTITY authentication on a workload that already has an ambient cloud identity. Patched driver versions restrict this authenticator to recognized Snowflake hosts.",
+      "recommendation": "No action required unless you configure authenticator=WORKLOAD_IDENTITY in your Snowflake connection. If you do, protect the Liquibase connection configuration from untrusted modification and use Liquibase Secure 6.0.1 or later, which ships snowflake-jdbc 4.3.4 or later.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 8.2,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:N/I:N/A:N",
+          "justification": "Liquibase never enables the WORKLOAD_IDENTITY authenticator; it is active only when the operator configures it, and exploitation also requires an attacker able to rewrite that operator-supplied connection configuration. Liquibase Secure 6.0.1 and later also ship a fixed driver.\n"
+        }
+      ],
+      "cwes": [
+        441,
+        522
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-q57w-g8rw-8595",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-86600",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://docs.snowflake.com/en/release-notes/clients-drivers/jdbc-2026#version-434-sep-03-2026",
+          "title": "Snowflake JDBC Driver 4.3.4 release notes"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is only in the Snowflake driver's WORKLOAD_IDENTITY authenticator, and it needs two things: that authenticator selected in the connection configuration, and an attacker who can change that configuration (the host) to point at a server they control. Liquibase never selects WORKLOAD_IDENTITY itself. Its Snowflake connection handling sets the driver authenticator only to \"oauth\" (when OAuth authentication is configured) or passes a private key for key-pair authentication; a source review found no reference to WORKLOAD_IDENTITY anywhere in Liquibase. The authenticator is only active when a user puts it in their own JDBC URL or driver properties, and the connection configuration is supplied by the operator running Liquibase, not by remote input. Version history of the published images: 5.0.0 to 5.0.3 ship snowflake-jdbc 3.26.1, 5.1.0 to 5.2.0 ship 4.0.1, 5.2.1 ships 4.3.1, 5.2.2 ships 4.3.2 and 6.0.0 ships 4.3.3, all in the affected range; the 5.x images also carry a copy inside the bundled license-tracking application archive. 6.0.1 ships 4.3.4 and 6.0.2 and 6.0.3 ship 4.4.0, which include the fix.",
+        "justification": "requires_configuration",
+        "firstIssued": "2026-12-29T00:00:00Z",
+        "lastUpdated": "2026-12-29T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:maven/net.snowflake/snowflake-jdbc",
+          "versions": [
+            {
+              "range": "vers:maven/>=3.24.0|<4.3.4",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,15 +1,15 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-7b84e9ab0dbe47de758c846d660fa86aaeaf18063c3417717b29fc8958d1b824",
+  "@id": "merged-vex-5f12d097bff67c62bcd6d2dff7f0f02bfdd1a7361de0e28308594b2a1c814855",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-30T15:00:41.953700729Z",
+  "timestamp": "2026-12-30T16:11:17.283072365Z",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
         "name": "CVE-2016-20013"
       },
-      "timestamp": "2026-12-30T15:00:41.092318707Z",
+      "timestamp": "2026-12-30T16:11:16.660209042Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -24,7 +24,7 @@
       "vulnerability": {
         "name": "CVE-2025-15281"
       },
-      "timestamp": "2026-12-30T15:00:41.40361482Z",
+      "timestamp": "2026-12-30T16:11:16.8757721Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -39,7 +39,7 @@
       "vulnerability": {
         "name": "CVE-2025-8058"
       },
-      "timestamp": "2026-12-30T15:00:41.248219632Z",
+      "timestamp": "2026-12-30T16:11:16.767016651Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -54,7 +54,7 @@
       "vulnerability": {
         "name": "CVE-2026-0861"
       },
-      "timestamp": "2026-12-30T15:00:41.299597681Z",
+      "timestamp": "2026-12-30T16:11:16.803812333Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -69,7 +69,7 @@
       "vulnerability": {
         "name": "CVE-2026-0915"
       },
-      "timestamp": "2026-12-30T15:00:41.351607499Z",
+      "timestamp": "2026-12-30T16:11:16.839149444Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -84,7 +84,7 @@
       "vulnerability": {
         "name": "CVE-2026-100290"
       },
-      "timestamp": "2026-12-30T15:00:41.666465432Z",
+      "timestamp": "2026-12-30T16:11:17.05354744Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -98,7 +98,7 @@
       "vulnerability": {
         "name": "CVE-2026-115819"
       },
-      "timestamp": "2026-12-30T15:00:41.76922641Z",
+      "timestamp": "2026-12-30T16:11:17.126191894Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -112,7 +112,7 @@
       "vulnerability": {
         "name": "CVE-2026-121758"
       },
-      "timestamp": "2026-12-30T15:00:41.561579431Z",
+      "timestamp": "2026-12-30T16:11:16.982154068Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -127,7 +127,7 @@
       "vulnerability": {
         "name": "CVE-2026-124024"
       },
-      "timestamp": "2026-12-30T15:00:41.614844619Z",
+      "timestamp": "2026-12-30T16:11:17.017959713Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -142,7 +142,7 @@
       "vulnerability": {
         "name": "CVE-2026-126765"
       },
-      "timestamp": "2026-12-30T15:00:41.717937198Z",
+      "timestamp": "2026-12-30T16:11:17.089342556Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -154,9 +154,24 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-136270"
+      },
+      "timestamp": "2026-12-30T16:11:17.269688821Z",
+      "products": [
+        {
+          "@id": "pkg:deb/ubuntu/libc6"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "The OUTPUT_CHARSET environment variable is not sanitized and is passed to AT_SECURE programs in the GNU C Library versions 2.2 to 2.44, which may allow an attacker to pass a crafted value for the variable, resulting in a privilege escalation. Re-encoding a translated message into a charset that is not ASCII-compatible can produce printf directives that the translation did not contain. The attacker must be able to influence the environment on the target system and to execute standard setuid programs on it.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is in glibc's message translation (gettext): OUTPUT_CHARSET selects the charset a translated message is re-encoded into, so a setuid program is exposed only when a translation catalog is loaded for it. The 5.0.0 to 6.0.3 images ship an affected glibc (2.35-0ubuntu3.10 or 3.11 on Ubuntu 22.04 in 5.0.0 and 5.0.1, 2.39-0ubuntu8.6 to 8.12 on Ubuntu 24.04 in 5.0.2 to 6.0.3) and 12 setuid or setgid programs from the Ubuntu base image (su, passwd, mount, umount, newgrp, chfn, chsh, gpasswd, chage, expiry, unix_chkpwd and pam_extrausers_chkpwd), but the only translation catalogs in those images are for coreutils. None of the 12 programs belongs to coreutils, and there is no catalog for glibc itself, so their messages are never translated and never re-encoded. The liquibase user cannot add a catalog: no directory under /usr/share/locale or /usr/lib/locale is writable, and glibc already ignores NLSPATH and LOCPATH in setuid programs. Checked on every published tag from 5.0.0 to 6.0.3; no exploit was attempted. Liquibase Secure 6.0.4 ships glibc 2.39-0ubuntu8.13, which includes the fix, and no setuid or setgid programs."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-146837"
       },
-      "timestamp": "2026-12-30T15:00:41.821853198Z",
+      "timestamp": "2026-12-30T16:11:17.162999547Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -171,7 +186,7 @@
       "vulnerability": {
         "name": "CVE-2026-146838"
       },
-      "timestamp": "2026-12-30T15:00:41.874346097Z",
+      "timestamp": "2026-12-30T16:11:17.198927681Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -186,7 +201,7 @@
       "vulnerability": {
         "name": "CVE-2026-148716"
       },
-      "timestamp": "2026-12-30T15:00:41.935386987Z",
+      "timestamp": "2026-12-30T16:11:17.234620804Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -201,7 +216,7 @@
       "vulnerability": {
         "name": "CVE-2026-18374"
       },
-      "timestamp": "2026-12-30T15:00:40.938025065Z",
+      "timestamp": "2026-12-30T16:11:16.552620029Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -216,7 +231,7 @@
       "vulnerability": {
         "name": "CVE-2026-84243"
       },
-      "timestamp": "2026-12-30T15:00:41.510262994Z",
+      "timestamp": "2026-12-30T16:11:16.946416998Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -231,7 +246,7 @@
       "vulnerability": {
         "name": "CVE-2026-8674"
       },
-      "timestamp": "2026-12-30T15:00:40.988611216Z",
+      "timestamp": "2026-12-30T16:11:16.58830751Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -246,7 +261,7 @@
       "vulnerability": {
         "name": "CVE-2026-86805"
       },
-      "timestamp": "2026-12-30T15:00:41.144158038Z",
+      "timestamp": "2026-12-30T16:11:16.695760555Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -261,7 +276,7 @@
       "vulnerability": {
         "name": "CVE-2026-89092"
       },
-      "timestamp": "2026-12-30T15:00:41.040688675Z",
+      "timestamp": "2026-12-30T16:11:16.624419107Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -276,7 +291,7 @@
       "vulnerability": {
         "name": "CVE-2026-95818"
       },
-      "timestamp": "2026-12-30T15:00:41.196488757Z",
+      "timestamp": "2026-12-30T16:11:16.731074911Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
@@ -291,7 +306,7 @@
       "vulnerability": {
         "name": "CVE-2026-97399"
       },
-      "timestamp": "2026-12-30T15:00:41.458030846Z",
+      "timestamp": "2026-12-30T16:11:16.911050168Z",
       "products": [
         {
           "@id": "pkg:deb/ubuntu/libc6"
