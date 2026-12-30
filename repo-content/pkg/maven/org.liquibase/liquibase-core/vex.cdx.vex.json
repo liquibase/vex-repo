@@ -7289,6 +7289,67 @@
       ]
     },
     {
+      "id": "CVE-2026-59414",
+      "description": "Request matchers created by EndpointRequest and PathRequest may not correctly handle paths with trailing slashes. This may prevent security matching rules from having the intended effect and leave a path unintentionally unsecured.",
+      "recommendation": "No action required. No shipped component bundles Spring Security, so the affected request matchers are never used, and Liquibase Secure 6.0.0 and later do not ship Spring Boot.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 9.1,
+          "severity": "critical",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "Spring Boot ships only inside the 5.x license-tracking application, which bundles no Spring Security, so the vulnerable request matchers never secure any path.\n"
+        }
+      ],
+      "cwes": [
+        22
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-qrf8-rpgm-gx6r",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59414",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://spring.io/security/cve-2026-59414",
+          "title": "Spring Security Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is in the Spring Security request matchers that Spring Boot builds through PathRequest and EndpointRequest, which may not match paths with a trailing slash and so leave a path that a security rule was meant to protect unsecured. These matchers implement Spring Security's RequestMatcher and only take effect in an application that uses Spring Security and configures security rules with them. The Liquibase CLI contains no Spring code. The scanner reports spring-boot-autoconfigure from the license-tracking application, a separately started Spring Boot service shipped in 5.x and removed in 6.0.0. Docker images 5.0.0 through 5.2.2 carry it as an unextracted archive under /liquibase/dist (liquibase-license-tracking-1.0.0-beta.tar.gz), which the container entrypoint never extracts or starts; it runs only if a user extracts and starts it. The application carries spring-boot-autoconfigure 3.4.2 in 5.0.0 to 5.0.2 and 3.5.7 in 5.0.3, both in the affected range, and 4.0.2 to 4.1.0 in 5.1.0 to 5.2.2. In Spring Boot 4.x these matchers moved out of spring-boot-autoconfigure into the separate spring-boot-security module, which the application does not bundle, and the 4.x jars it carries contain no security auto-configuration classes. No image bundles Spring Security or Spring Boot Actuator: no archive in any image, at any nesting depth, contains Spring Security classes. Without Spring Security the request matchers are never created and no security rule depends on them. Docker images 6.0.0 through 6.0.3 contain no Spring Boot.",
+        "justification": "requires_dependency",
+        "firstIssued": "2026-12-29T00:00:00Z",
+        "lastUpdated": "2026-12-29T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:maven/org.springframework.boot/spring-boot-autoconfigure",
+          "versions": [
+            {
+              "range": "vers:maven/<=2.7.18|>=3.0.0|<=3.4.13|>=3.5.0|<=3.5.16",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "GO-2025-4013",
       "analysis": {
         "state": "not_affected",
