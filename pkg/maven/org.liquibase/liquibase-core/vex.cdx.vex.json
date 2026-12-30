@@ -7350,6 +7350,136 @@
       ]
     },
     {
+      "id": "CVE-2026-154739",
+      "description": "SQLite through 3.55.0 built with FTS5 contains a heap buffer overflow vulnerability that allows attackers able to execute SQL to corrupt heap memory via FTS5 tables with pgsz=65536. Attackers can issue a NEAR query whose truncated position list is rewritten past the buffer end in fts5ExprNearIsMatch(), potentially achieving code execution in the host process.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library; only GnuPG tools that Liquibase never runs load it.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.8,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3 is loaded only by GnuPG's gpg and keyboxd, which Liquibase never runs, so no Liquibase code path can issue an FTS5 query through it.\n"
+        }
+      ],
+      "cwes": [
+        122
+      ],
+      "advisories": [
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9927-1",
+          "title": "Ubuntu Security Notice USN-9927-1"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-154739",
+          "title": "Ubuntu Security Tracker"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154739",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/sqlite-through-3.55.0-heap-buffer-overflow-via-fts5-near-query",
+          "title": "VulnCheck Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This heap buffer overflow is in SQLite's FTS5 full-text search extension (fts5ExprNearIsMatch) and needs an attacker who can run SQL against an FTS5 table created with pgsz=65536 through a program that links the system libsqlite3. In every Liquibase Secure image from 5.1.0 through 6.0.4, the only programs that load the system libsqlite3 are GnuPG's gpg and keyboxd, which come from the base image. The base image runs gpg once at build time to verify the Temurin JRE download signature. At runtime the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI. Liquibase never invokes gpg or keyboxd and does not load the system libsqlite3. The Liquibase CLI is a Java application and lpm is a Go binary; neither links it. Every image ships an Ubuntu libsqlite3-0 build below the fixed 3.45.1-1ubuntu2.15 (3.45.1-1ubuntu2.5 to 3.45.1-1ubuntu2.12), so the protection rests on the library never being used, not on its version.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-30T00:00:00Z",
+        "lastUpdated": "2026-12-30T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.15",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154740",
+      "description": "SQLite through 3.55.0 built with FTS5 contains a heap buffer overflow vulnerability in fts5MergePrefixLists() that allows attackers to write past buffer bounds by supplying crafted FTS5 indexes. Attackers can provide a malicious database file or execute SQL building a malformed index, then trigger a prefix MATCH query to achieve code execution in the host process.",
+      "recommendation": "No action required. Liquibase Secure does not use the system SQLite library; only GnuPG tools that Liquibase never runs load it.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 7.8,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:N",
+          "justification": "The system libsqlite3 is loaded only by GnuPG's gpg and keyboxd, which Liquibase never runs, so no Liquibase code path opens a database file or runs an FTS5 query through it.\n"
+        }
+      ],
+      "cwes": [
+        122
+      ],
+      "advisories": [
+        {
+          "url": "https://ubuntu.com/security/notices/USN-9927-1",
+          "title": "Ubuntu Security Notice USN-9927-1"
+        },
+        {
+          "url": "https://ubuntu.com/security/CVE-2026-154740",
+          "title": "Ubuntu Security Tracker"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154740",
+          "title": "NVD Entry"
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/sqlite-through-3.55.0-heap-buffer-overflow-via-fts5-fts5mergeprefixlists",
+          "title": "VulnCheck Advisory"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "This heap buffer overflow is in SQLite's FTS5 full-text search extension (fts5MergePrefixLists) and needs a program that links the system libsqlite3 to open a crafted database file, or to run attacker-supplied SQL that builds a malformed FTS5 index, and then run a prefix MATCH query. In every Liquibase Secure image from 5.1.0 through 6.0.4, the only programs that load the system libsqlite3 are GnuPG's gpg and keyboxd, which come from the base image. The base image runs gpg once at build time to verify the Temurin JRE download signature. At runtime the container runs as the unprivileged liquibase user, and its entrypoint runs only the Liquibase CLI. Liquibase never invokes gpg or keyboxd and does not load the system libsqlite3. The Liquibase CLI is a Java application and lpm is a Go binary; neither links it. Every image ships an Ubuntu libsqlite3-0 build below the fixed 3.45.1-1ubuntu2.15 (3.45.1-1ubuntu2.5 to 3.45.1-1ubuntu2.12), so the protection rests on the library never being used, not on its version.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-30T00:00:00Z",
+        "lastUpdated": "2026-12-30T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:deb/ubuntu/libsqlite3-0",
+          "versions": [
+            {
+              "range": "vers:deb/<3.45.1-1ubuntu2.15",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "GO-2025-4013",
       "analysis": {
         "state": "not_affected",
