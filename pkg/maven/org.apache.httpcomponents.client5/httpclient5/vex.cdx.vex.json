@@ -62,6 +62,63 @@
           ]
         }
       ]
+    },
+    {
+      "id": "CVE-2026-71290",
+      "description": "Improper TLS hostname verification in Apache HttpComponents Client 5.4 and later. The HostnameVerificationPolicy BUILTIN setting has no effect when used with the async version of HttpClient, so an attacker who can intercept traffic between the client and the server can impersonate the server with a valid certificate for a different domain. The classic version of HttpClient is not affected. Fixed in 5.6.4.",
+      "recommendation": "No action required. Liquibase Secure 6.0.0 and later also ship httpclient5 5.6.4, which includes the fix.",
+      "ratings": [
+        {
+          "source": {
+            "name": "NVD"
+          },
+          "score": 9.1,
+          "severity": "critical",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "Liquibase"
+          },
+          "score": 0,
+          "severity": "none",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+          "justification": "The only async client in the shipped images is the Databricks JDBC driver's, on a copy of httpclient5 that is either below the affected range or keeps the client hostname verifier (policy BOTH). Every copy that defaults to BUILTIN is used through the classic client, which is not affected.\n"
+        }
+      ],
+      "cwes": [
+        295
+      ],
+      "advisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-72q8-9rgw-5g6j",
+          "title": "GitHub Advisory"
+        },
+        {
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-71290",
+          "title": "NVD Entry"
+        }
+      ],
+      "analysis": {
+        "state": "not_affected",
+        "detail": "The flaw is only in the async HttpClient, and only when the BUILTIN hostname verification policy is in effect. Liquibase code does not build an async client. A scan of every jar in the 5.1.0 to 5.2.2 images found one caller of the async client: the Databricks JDBC driver, which uses its own relocated copy of httpclient5 with the default TLS settings. That copy is 5.3.1 up to Liquibase Secure 5.2.0, below the affected range, and 5.5.2 in 5.2.1 and 5.2.2, where the default policy is BOTH, so the client's own hostname verifier still runs. The copies at 5.6.1 and 5.6.2, where BUILTIN is the default (liquibase-checks in 5.2.0; liquibase-checks, the AWS, Cassandra and MongoDB extensions in 5.2.1 and 5.2.2), are used only through the classic client by the phileas library, the Astra SDK and the AWS SDK Apache 5 HTTP client. Liquibase Secure 5.0.x ships httpclient5 5.3 only. 6.0.0 and later ship 5.6.4 in every copy.",
+        "justification": "code_not_reachable",
+        "firstIssued": "2026-12-30T00:00:00Z",
+        "lastUpdated": "2026-12-30T00:00:00Z"
+      },
+      "affects": [
+        {
+          "ref": "pkg:maven/org.apache.httpcomponents.client5/httpclient5",
+          "versions": [
+            {
+              "range": "vers:maven/>=5.4|<5.6.4",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

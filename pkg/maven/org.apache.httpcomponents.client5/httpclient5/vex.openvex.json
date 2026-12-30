@@ -1,8 +1,8 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://openvex.dev/docs/public/vex-78db2c6b31b4e517ad997077eba7f90e160390c50e864b91c41e4fc455cc4cb7",
+  "@id": "merged-vex-52194f400316c16eb62919b70733297ddf8b4a705141bc0564578e62a9c39302",
   "author": "Liquibase Security Team",
-  "timestamp": "2026-12-30T15:01:28.543172464Z",
+  "timestamp": "2026-12-30T16:11:49.702825554Z",
   "version": 1,
   "statements": [
     {
@@ -12,7 +12,7 @@
           "GHSA-hjcp-jmpx-g3qm"
         ]
       },
-      "timestamp": "2026-12-30T15:01:28.543173315Z",
+      "timestamp": "2026-12-30T16:11:49.653533055Z",
       "products": [
         {
           "@id": "pkg:maven/org.apache.httpcomponents.client5/httpclient5"
@@ -22,6 +22,24 @@
       "status_notes": "Apache HttpComponents Client, when using the classic (blocking) I/O model, fails to release the underlying connection back to the connection manager if the response contains an invalid or unsupported Content-Encoding header value. Repeated requests to a malicious or misbehaving server leak connections and eventually exhaust the connection pool, producing a denial of service. The async I/O model is not affected. Fixed in version 5.6.3.",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
       "impact_statement": "httpclient5 is already pinned to 5.6.4 (past the 5.6.3 fix), but that alone only holds until a future downgrade, so we also checked reachability of the classic (blocking) client this CVE affects. Two usages exist: a bundled PII-detection filter, which is unreachable - it requires a policy-loading path Liquibase's checks engine never invokes - and the AWS SDK's synchronous Secrets Manager client, which is real but only ever talks to AWS's own TLS-authenticated endpoint. Exploitation needs that server to repeatedly send malformed Content-Encoding responses, so a remote attacker can't trigger this without already controlling or intercepting trusted AWS traffic - the same precondition used for the related Netty HTTP/2 CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-71290",
+        "aliases": [
+          "GHSA-72q8-9rgw-5g6j"
+        ]
+      },
+      "timestamp": "2026-12-30T16:11:49.689732489Z",
+      "products": [
+        {
+          "@id": "pkg:maven/org.apache.httpcomponents.client5/httpclient5"
+        }
+      ],
+      "status": "not_affected",
+      "status_notes": "Improper TLS hostname verification in Apache HttpComponents Client 5.4 and later. The HostnameVerificationPolicy BUILTIN setting has no effect when used with the async version of HttpClient, so an attacker who can intercept traffic between the client and the server can impersonate the server with a valid certificate for a different domain. The classic version of HttpClient is not affected. Fixed in 5.6.4.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The flaw is only in the async HttpClient, and only when the BUILTIN hostname verification policy is in effect. Liquibase code does not build an async client. A scan of every jar in the 5.1.0 to 5.2.2 images found one caller of the async client: the Databricks JDBC driver, which uses its own relocated copy of httpclient5 with the default TLS settings. That copy is 5.3.1 up to Liquibase Secure 5.2.0, below the affected range, and 5.5.2 in 5.2.1 and 5.2.2, where the default policy is BOTH, so the client's own hostname verifier still runs. The copies at 5.6.1 and 5.6.2, where BUILTIN is the default (liquibase-checks in 5.2.0; liquibase-checks, the AWS, Cassandra and MongoDB extensions in 5.2.1 and 5.2.2), are used only through the classic client by the phileas library, the Astra SDK and the AWS SDK Apache 5 HTTP client. Liquibase Secure 5.0.x ships httpclient5 5.3 only. 6.0.0 and later ship 5.6.4 in every copy."
     }
   ]
 }
